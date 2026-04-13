@@ -7,32 +7,100 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { Send, Trash2 } from "lucide-react";
+import { Send, Trash2, Copy } from "lucide-react";
 import { useState } from "react";
-
-const mockUsers = [
-  { email: "j***@gmail.com", status: "Paid", date: "2026-04-12" },
-  { email: "m***@yahoo.com", status: "Free", date: "2026-04-11" },
-  { email: "s***@outlook.com", status: "Paid", date: "2026-04-10" },
-  { email: "a***@gmail.com", status: "Free", date: "2026-04-09" },
-  { email: "r***@proton.me", status: "Paid", date: "2026-04-08" },
-];
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getProject, getProjectSignups, updateProject, deleteProject, getProjectStats } from "@/lib/firestore";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 const ProjectDetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<"all" | "paid" | "free">("all");
+  const [emailSubject, setEmailSubject] = useState("");
+  const [emailBody, setEmailBody] = useState("");
+  const [emailTarget, setEmailTarget] = useState<"all" | "paid" | "free">("all");
+  const [sending, setSending] = useState(false);
 
-  const filtered = filter === "all" ? mockUsers : mockUsers.filter((u) => u.status.toLowerCase() === filter);
+  const { data: project, isLoading } = useQuery({
+    queryKey: ["project", id],
+    queryFn: () => getProject(id!),
+    enabled: !!id,
+  });
+
+  const { data: signups = [] } = useQuery({
+    queryKey: ["signups", id],
+    queryFn: () => getProjectSignups(id!),
+    enabled: !!id,
+  });
+
+  const { data: stats } = useQuery({
+    queryKey: ["projectStats", id],
+    queryFn: () => getProjectStats(id!),
+    enabled: !!id,
+  });
+
+  const filtered = filter === "all" ? signups : signups.filter((u) => u.plan === filter);
+
+  const handleSendEmail = async () => {
+    if (!emailSubject || !emailBody) { toast.error("Subject and body required"); return; }
+    setSending(true);
+    try {
+      const { error } = await supabase.functions.invoke("send-email", {
+        body: { projectId: id, subject: emailSubject, body: emailBody, target: emailTarget },
+      });
+      if (error) throw error;
+      toast.success("Broadcast sent!");
+      setEmailSubject("");
+      setEmailBody("");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to send");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteProject(id!);
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      toast.success("Project deleted");
+      navigate("/dashboard/projects");
+    } catch { toast.error("Failed to delete"); }
+  };
+
+  const waitlistUrl = `${window.location.origin}/waitlist/${id}`;
+
+  if (isLoading) {
+    return <div className="flex justify-center py-12"><div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>;
+  }
+
+  if (!project) {
+    return <div className="text-center py-12 text-muted-foreground">Project not found</div>;
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">AI Writing Tool</h1>
-          <p className="text-sm text-muted-foreground mt-1">Project details and management</p>
+          <h1 className="text-2xl font-bold">{project.name}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{project.description}</p>
         </div>
-        <Badge className="bg-primary/10 text-primary">Active</Badge>
+        <Badge className="bg-primary/10 text-primary capitalize">{project.status}</Badge>
       </div>
+
+      {/* Waitlist link */}
+      <Card className="glass rounded-2xl p-4 border-border flex items-center justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <p className="text-xs text-muted-foreground mb-1">Waitlist signup link</p>
+          <p className="text-sm font-mono truncate">{waitlistUrl}</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(waitlistUrl); toast.success("Copied!"); }}>
+          <Copy className="h-4 w-4" /> Copy
+        </Button>
+      </Card>
 
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList className="bg-secondary">
@@ -45,9 +113,9 @@ const ProjectDetailPage = () => {
         <TabsContent value="overview">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { label: "Total Users", value: "847" },
-              { label: "Paid Users", value: "124" },
-              { label: "Conversion", value: "14.6%" },
+              { label: "Total Users", value: String(stats?.total || 0) },
+              { label: "Paid Users", value: String(stats?.paid || 0) },
+              { label: "Conversion", value: `${stats?.conversion || 0}%` },
             ].map((s) => (
               <Card key={s.label} className="glass rounded-2xl p-5 border-border">
                 <p className="text-xs text-muted-foreground mb-1">{s.label}</p>
@@ -61,48 +129,54 @@ const ProjectDetailPage = () => {
           <Card className="glass rounded-2xl border-border overflow-hidden">
             <div className="p-4 flex gap-2 border-b border-border">
               {(["all", "paid", "free"] as const).map((f) => (
-                <Button key={f} variant={filter === f ? "default" : "ghost"} size="sm" onClick={() => setFilter(f)} className="capitalize text-xs">
-                  {f}
-                </Button>
+                <Button key={f} variant={filter === f ? "default" : "ghost"} size="sm" onClick={() => setFilter(f)} className="capitalize text-xs">{f}</Button>
               ))}
             </div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date Joined</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((u, i) => (
-                  <TableRow key={i}>
-                    <TableCell className="font-mono text-sm">{u.email}</TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className={`text-[11px] ${u.status === "Paid" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
-                        {u.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">{u.date}</TableCell>
+            {filtered.length === 0 ? (
+              <div className="p-8 text-center text-muted-foreground text-sm">No signups yet</div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Plan</TableHead>
+                    <TableHead>Date Joined</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filtered.map((u) => (
+                    <TableRow key={u.id}>
+                      <TableCell className="font-mono text-sm">{u.email}</TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className={`text-[11px] ${u.plan === "paid" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                          {u.plan}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground text-sm">
+                        {u.createdAt?.toDate?.()?.toLocaleDateString() || "—"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </Card>
         </TabsContent>
 
         <TabsContent value="emails">
           <Card className="glass rounded-2xl p-6 border-border space-y-4">
             <h3 className="text-sm font-medium">Create Broadcast</h3>
-            <Input placeholder="Subject line" className="bg-secondary border-border" />
-            <Textarea placeholder="Email body..." rows={5} className="bg-secondary border-border" />
+            <Input placeholder="Subject line" value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} className="bg-secondary border-border" />
+            <Textarea placeholder="Email body..." rows={5} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} className="bg-secondary border-border" />
             <div className="flex gap-2">
-              {["Paid Users", "Free Users", "All Users"].map((t) => (
-                <Button key={t} variant="outline" size="sm" className="text-xs">{t}</Button>
+              {(["all", "paid", "free"] as const).map((t) => (
+                <Button key={t} variant={emailTarget === t ? "default" : "outline"} size="sm" className="text-xs capitalize" onClick={() => setEmailTarget(t)}>
+                  {t} Users
+                </Button>
               ))}
             </div>
-            <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={() => toast.success("Broadcast sent!")}>
-              <Send className="h-4 w-4" /> Send Broadcast
+            <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={handleSendEmail} disabled={sending}>
+              <Send className="h-4 w-4" /> {sending ? "Sending..." : "Send Broadcast"}
             </Button>
             <p className="text-[11px] text-muted-foreground">Emails are sent via backend. Individual addresses are never exposed.</p>
           </Card>
@@ -112,15 +186,21 @@ const ProjectDetailPage = () => {
           <Card className="glass rounded-2xl p-6 border-border space-y-4">
             <div>
               <label className="text-sm font-medium mb-1.5 block">Project Name</label>
-              <Input defaultValue="AI Writing Tool" className="bg-secondary border-border" />
+              <Input defaultValue={project.name} id="projName" className="bg-secondary border-border" />
             </div>
             <div>
               <label className="text-sm font-medium mb-1.5 block">Description</label>
-              <Textarea defaultValue="AI-powered writing assistant for creators" className="bg-secondary border-border" />
+              <Textarea defaultValue={project.description} id="projDesc" className="bg-secondary border-border" />
             </div>
             <div className="flex gap-3 pt-2">
-              <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={() => toast.success("Saved!")}>Save Changes</Button>
-              <Button variant="destructive" onClick={() => toast.success("Project deleted")}>
+              <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={async () => {
+                const name = (document.getElementById("projName") as HTMLInputElement)?.value;
+                const description = (document.getElementById("projDesc") as HTMLTextAreaElement)?.value;
+                await updateProject(id!, { name, description } as any);
+                queryClient.invalidateQueries({ queryKey: ["project", id] });
+                toast.success("Saved!");
+              }}>Save Changes</Button>
+              <Button variant="destructive" onClick={handleDelete}>
                 <Trash2 className="h-4 w-4" /> Delete Project
               </Button>
             </div>
