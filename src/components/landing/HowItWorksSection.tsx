@@ -20,12 +20,12 @@ const HowItWorksSection = () => {
   return (
     <section id="how-it-works" className="py-24 border-t border-border">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
-        <div className="mb-16">
+        <div className="text-center mb-16">
           <p className="text-xs tracking-[0.15em] uppercase text-primary mb-6">
             How It Works
           </p>
-          <h2 className="text-3xl sm:text-4xl font-light text-foreground leading-tight max-w-lg" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-            Three steps to <span className="italic">validated</span> demand
+          <h2 className="text-3xl sm:text-4xl font-light text-foreground leading-tight mx-auto" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+            Three steps to <span className="italic text-primary glow-text">validated</span> demand
           </h2>
         </div>
 

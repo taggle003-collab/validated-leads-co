@@ -6,16 +6,16 @@ const PricingSection = () => {
   return (
     <section id="pricing" className="py-24 border-t border-border">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
-        <div className="mb-16">
+        <div className="text-center mb-16">
           <p className="text-xs tracking-[0.15em] uppercase text-primary mb-6">
             Pricing
           </p>
-          <h2 className="text-3xl sm:text-4xl font-light text-foreground leading-tight max-w-md" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-            Simple, <span className="italic">transparent</span> pricing
+          <h2 className="text-3xl sm:text-4xl font-light text-foreground leading-tight mx-auto" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+            Simple, <span className="italic text-primary glow-text">transparent</span> pricing
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-px bg-border rounded-xl overflow-hidden border border-border max-w-2xl">
+        <div className="grid md:grid-cols-2 gap-px bg-border rounded-xl overflow-hidden border border-border max-w-2xl mx-auto">
           {/* Free */}
           <div className="p-8 md:p-10 bg-background flex flex-col">
             <p className="text-xs text-muted-foreground uppercase tracking-wider mb-4">Starter</p>
