@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import AnimatedShaderBackground from '@/components/ui/animated-shader-background';
 
 export function HeroSection() {
   return (
@@ -10,10 +11,13 @@ export function HeroSection() {
       <HeroHeader />
       <main>
         <section className="relative min-h-screen flex items-end pb-32 overflow-hidden">
-          {/* Ambient light effect - Resend style */}
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1200px] h-[400px] bg-gradient-to-t from-primary/[0.04] via-primary/[0.02] to-transparent rounded-full blur-[100px]" />
+          {/* Animated shader background */}
+          <AnimatedShaderBackground />
           
-          <div className="relative w-full max-w-6xl mx-auto px-6 md:px-10">
+          {/* Dark overlay for text readability */}
+          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-background via-background/80 to-background/40" />
+          
+          <div className="relative z-[2] w-full max-w-6xl mx-auto px-6 md:px-10">
             <div className="max-w-2xl">
               <Link 
                 to="/dashboard"
