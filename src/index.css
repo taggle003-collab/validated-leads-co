@@ -5,54 +5,43 @@
 @layer base {
   :root {
     --background: 0 0% 0%;
-    --foreground: 0 0% 78%;
+    --foreground: 0 0% 85%;
 
-    --card: 0 0% 5%;
-    --card-foreground: 0 0% 78%;
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 85%;
 
-    --popover: 0 0% 5%;
-    --popover-foreground: 0 0% 78%;
+    --popover: 0 0% 4%;
+    --popover-foreground: 0 0% 85%;
 
-    --primary: 0 0% 78%;
+    --primary: 145 65% 52%;
     --primary-foreground: 0 0% 0%;
 
-    --secondary: 0 0% 10%;
+    --secondary: 0 0% 8%;
     --secondary-foreground: 0 0% 72%;
 
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 50%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 48%;
 
-    --accent: 0 0% 18%;
-    --accent-foreground: 0 0% 85%;
+    --accent: 145 65% 42%;
+    --accent-foreground: 0 0% 98%;
 
     --destructive: 0 60% 50%;
     --destructive-foreground: 0 0% 95%;
 
-    --border: 0 0% 14%;
-    --input: 0 0% 14%;
-    --ring: 0 0% 50%;
+    --border: 0 0% 12%;
+    --input: 0 0% 12%;
+    --ring: 145 65% 52%;
 
-    --radius: 1rem;
+    --radius: 0.75rem;
 
     --sidebar-background: 0 0% 3%;
     --sidebar-foreground: 0 0% 78%;
-    --sidebar-primary: 0 0% 78%;
+    --sidebar-primary: 145 65% 52%;
     --sidebar-primary-foreground: 0 0% 0%;
     --sidebar-accent: 0 0% 10%;
     --sidebar-accent-foreground: 0 0% 78%;
-    --sidebar-border: 0 0% 14%;
-    --sidebar-ring: 0 0% 50%;
-
-    /* Custom tokens */
-    --neon: 0 0% 78%;
-    --neon-blue: 0 0% 65%;
-    --neon-cyan: 0 0% 55%;
-    --glass: 0 0% 100% / 0.04;
-    --glass-border: 0 0% 100% / 0.08;
-
-    --gradient-primary: linear-gradient(135deg, hsl(0 0% 85%), hsl(0 0% 65%));
-    --gradient-glow: linear-gradient(135deg, hsl(0 0% 78% / 0.1), hsl(0 0% 65% / 0.1));
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 7%), hsl(0 0% 3%));
+    --sidebar-border: 0 0% 12%;
+    --sidebar-ring: 145 65% 52%;
   }
 }
 
@@ -63,23 +52,30 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
 
 @layer utilities {
   .glass {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10;
+    @apply bg-card/80 backdrop-blur-xl border border-border;
   }
 
   .gradient-text {
-    @apply text-foreground;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
   }
 
   .glow {
-    box-shadow: 0 0 30px -10px hsl(0 0% 78% / 0.15);
+    box-shadow: 0 0 40px -12px hsl(145 65% 52% / 0.25);
   }
 
   .glow-sm {
-    box-shadow: 0 0 15px -5px hsl(0 0% 78% / 0.1);
+    box-shadow: 0 0 20px -8px hsl(145 65% 52% / 0.15);
+  }
+
+  .stripe-grid {
+    background-image: linear-gradient(hsl(0 0% 12%) 1px, transparent 1px),
+                       linear-gradient(90deg, hsl(0 0% 12%) 1px, transparent 1px);
+    background-size: 60px 60px;
   }
 }
