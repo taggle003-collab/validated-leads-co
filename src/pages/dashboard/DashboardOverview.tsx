@@ -28,14 +28,15 @@ const DashboardOverview = () => {
   const totalUsers = signups.length;
   const paidUsers = signups.filter((s) => s.plan === "paid").length;
   const revenue = payments.filter((p) => p.status === "completed").reduce((sum, p) => sum + p.amount, 0);
+  const creatorRevenue = revenue * 0.9; // Creator gets 90%, platform takes 10%
   const conversion = totalUsers > 0 ? ((paidUsers / totalUsers) * 100).toFixed(1) : "0";
 
   const stats = [
     { label: "Total Projects", value: String(projects.length), icon: FolderKanban },
     { label: "Waitlist Users", value: totalUsers.toLocaleString(), icon: Users },
-    { label: "Paid Users ($1)", value: String(paidUsers), icon: DollarSign },
+    { label: "Paid (Priority)", value: String(paidUsers), icon: DollarSign },
     { label: "Conversion Rate", value: `${conversion}%`, icon: TrendingUp },
-    { label: "Revenue", value: `$${revenue}`, icon: Activity },
+    { label: "Your Earnings", value: `$${creatorRevenue.toFixed(2)}`, icon: Activity },
   ];
 
   return (
