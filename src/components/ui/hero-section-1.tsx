@@ -9,45 +9,43 @@ export function HeroSection() {
     <>
       <HeroHeader />
       <main>
-        <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-          {/* Subtle gradient background */}
-          <div className="absolute inset-0 stripe-grid opacity-30" />
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-primary/5 rounded-full blur-[120px]" />
+        <section className="relative min-h-screen flex items-end pb-32 overflow-hidden">
+          {/* Ambient light effect - Resend style */}
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1200px] h-[400px] bg-gradient-to-t from-primary/[0.04] via-primary/[0.02] to-transparent rounded-full blur-[100px]" />
           
-          <div className="relative mx-auto max-w-4xl px-6 text-center pt-20">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs text-primary mb-8">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-              Now in public beta
+          <div className="relative w-full max-w-6xl mx-auto px-6 md:px-10">
+            <div className="max-w-2xl">
+              <Link 
+                to="/dashboard"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors mb-8 group"
+              >
+                Now in public beta
+                <ChevronRight className="size-3 text-muted-foreground group-hover:text-primary transition-colors" />
+              </Link>
+
+              <h1 className="text-5xl sm:text-6xl md:text-[5rem] font-light tracking-tight text-foreground leading-[1.05]" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+                Waitlists for{' '}
+                <br />
+                <span className="italic">real</span> demand
+              </h1>
+
+              <p className="mt-8 text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed">
+                The best way to validate ideas before you build. Charge $1 to separate real customers from tire-kickers.
+              </p>
+
+              <div className="mt-10 flex items-center gap-4">
+                <Button size="lg" className="rounded-lg" asChild>
+                  <Link to="/dashboard">
+                    Get Started
+                  </Link>
+                </Button>
+                <Button size="lg" variant="ghost" className="text-muted-foreground hover:text-foreground" asChild>
+                  <Link to="/waitlist/demo">
+                    See Demo
+                  </Link>
+                </Button>
+              </div>
             </div>
-
-            <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight text-foreground leading-[1.05]">
-              Validate demand
-              <br />
-              <span className="gradient-text">before you build</span>
-            </h1>
-
-            <p className="mt-6 text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
-              Charge $1 for early access. Instantly separate real customers 
-              from tire-kickers. Launch with confidence.
-            </p>
-
-            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button size="xl" className="w-full sm:w-auto" asChild>
-                <Link to="/dashboard">
-                  Start for free
-                  <ArrowRight className="ml-2 size-4" />
-                </Link>
-              </Button>
-              <Button size="xl" variant="outline" className="w-full sm:w-auto" asChild>
-                <Link to="/waitlist/demo">
-                  See live demo
-                </Link>
-              </Button>
-            </div>
-
-            <p className="mt-6 text-sm text-muted-foreground">
-              No credit card required · Free forever plan
-            </p>
           </div>
         </section>
       </main>
@@ -73,26 +71,18 @@ const HeroHeader = () => {
 
   return (
     <header>
-      <nav className="fixed z-20 w-full">
-        <div
-          className={cn(
-            'mx-auto max-w-6xl px-6 py-4 transition-all duration-300',
-            isScrolled && 'py-3'
-          )}
-        >
-          <div
-            className={cn(
-              'flex items-center justify-between rounded-2xl px-6 py-3 transition-all duration-300',
-              isScrolled
-                ? 'bg-card/90 backdrop-blur-xl border border-border shadow-lg shadow-background/50'
-                : ''
-            )}
-          >
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-xs">V</span>
-              </div>
-              <span className="text-foreground font-semibold text-sm">Validated</span>
+      <nav
+        className={cn(
+          'fixed z-20 w-full transition-all duration-300 border-b',
+          isScrolled
+            ? 'bg-background/80 backdrop-blur-xl border-border'
+            : 'bg-transparent border-transparent'
+        )}
+      >
+        <div className="max-w-6xl mx-auto px-6 md:px-10">
+          <div className="flex items-center justify-between h-14">
+            <Link to="/" className="flex items-center gap-2">
+              <span className="text-foreground font-semibold text-sm tracking-tight">Validated</span>
             </Link>
 
             <button
@@ -105,7 +95,7 @@ const HeroHeader = () => {
             </button>
 
             <div className="hidden lg:flex items-center gap-8">
-              <ul className="flex gap-8 text-sm">
+              <ul className="flex gap-6 text-[13px]">
                 {menuItems.map((item, index) => (
                   <li key={index}>
                     <a
@@ -119,13 +109,12 @@ const HeroHeader = () => {
               </ul>
 
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="sm" asChild>
+                <Button variant="ghost" size="sm" className="text-muted-foreground text-[13px]" asChild>
                   <Link to="/dashboard">Log in</Link>
                 </Button>
-                <Button size="sm" asChild>
+                <Button size="sm" className="text-[13px] rounded-lg" asChild>
                   <Link to="/dashboard">
                     Get Started
-                    <ChevronRight className="ml-1 size-3.5" />
                   </Link>
                 </Button>
               </div>
@@ -134,7 +123,7 @@ const HeroHeader = () => {
             {/* Mobile menu */}
             <div
               className={cn(
-                'bg-card fixed inset-x-0 top-0 z-10 h-fit w-full border-b border-border p-6 pt-24 transition-all duration-300 lg:hidden',
+                'bg-background fixed inset-x-0 top-0 z-10 h-fit w-full border-b border-border p-6 pt-20 transition-all duration-300 lg:hidden',
                 menuState ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
               )}
             >

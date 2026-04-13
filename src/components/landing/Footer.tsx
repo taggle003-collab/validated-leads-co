@@ -1,38 +1,43 @@
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const Footer = () => {
   return (
     <footer className="border-t border-border">
-      <div className="max-w-5xl mx-auto px-6 py-12">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div>
-            <div className="flex items-center gap-2.5 mb-3">
-              <div className="h-6 w-6 rounded-md bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-[10px]">V</span>
-              </div>
-              <span className="text-foreground font-semibold text-sm">Validated</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Validate demand before you build.
-            </p>
-          </div>
-
-          <div className="flex gap-8 text-sm text-muted-foreground">
-            <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
-            <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-            <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
-            <Link to="/dashboard" className="hover:text-foreground transition-colors">Dashboard</Link>
-          </div>
-        </div>
-
-        <div className="mt-10 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Validated. All rights reserved.
+      {/* CTA band */}
+      <div className="py-20 border-b border-border">
+        <div className="max-w-6xl mx-auto px-6 md:px-10">
+          <h2 className="text-3xl sm:text-4xl font-light text-foreground mb-6" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+            Ready to validate?
+          </h2>
+          <p className="text-muted-foreground mb-8 max-w-md">
+            Stop guessing. Start measuring real demand from day one.
           </p>
-          <div className="flex gap-6 text-xs text-muted-foreground">
-            <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
-            <a href="#" className="hover:text-foreground transition-colors">Terms</a>
+          <Button size="lg" className="rounded-lg" asChild>
+            <Link to="/dashboard">
+              Get Started
+              <ArrowRight className="ml-2 size-4" />
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      {/* Bottom */}
+      <div className="max-w-6xl mx-auto px-6 md:px-10 py-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="flex items-center gap-6">
+            <span className="text-foreground font-semibold text-sm">Validated</span>
+            <div className="flex gap-6 text-[13px] text-muted-foreground">
+              <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
+              <a href="#features" className="hover:text-foreground transition-colors">Features</a>
+              <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
+              <Link to="/dashboard" className="hover:text-foreground transition-colors">Dashboard</Link>
+            </div>
           </div>
+          <p className="text-xs text-muted-foreground">
+            © {new Date().getFullYear()} Validated
+          </p>
         </div>
       </div>
     </footer>
