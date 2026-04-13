@@ -22,31 +22,23 @@ const ProblemSection = () => {
   return (
     <section id="features" className="py-24 border-t border-border">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
-        <p className="text-xs tracking-[0.15em] uppercase text-primary mb-6">
-          The Problem
-        </p>
-        <div className="grid lg:grid-cols-[1fr_1.5fr] gap-16">
-          <div>
-            <h2 className="text-3xl sm:text-4xl font-light text-foreground leading-tight" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-              Traditional waitlists are <span className="italic">broken</span>
-            </h2>
-          </div>
-          <div className="space-y-0">
-            {problems.map((problem, i) => (
-              <div
-                key={i}
-                className="flex gap-5 py-7 border-b border-border last:border-0 first:pt-0"
-              >
-                <div className="shrink-0 mt-0.5">
-                  <problem.icon className="h-[18px] w-[18px] text-muted-foreground" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium text-foreground mb-1.5">{problem.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{problem.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="text-center mb-16">
+          <p className="text-xs tracking-[0.15em] uppercase text-primary mb-6">
+            The Problem
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-light text-foreground leading-tight mx-auto" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+            Traditional waitlists are <span className="italic text-primary glow-text">broken</span>
+          </h2>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden border border-border">
+          {problems.map((problem, i) => (
+            <div key={i} className="p-8 bg-background">
+              <problem.icon className="h-5 w-5 text-muted-foreground mb-5" />
+              <h3 className="text-sm font-medium text-foreground mb-2">{problem.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{problem.description}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

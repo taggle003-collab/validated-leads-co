@@ -7,11 +7,11 @@ const Footer = () => {
     <footer className="border-t border-border">
       {/* CTA band */}
       <div className="py-20 border-b border-border">
-        <div className="max-w-6xl mx-auto px-6 md:px-10">
+        <div className="max-w-6xl mx-auto px-6 md:px-10 text-center">
           <h2 className="text-3xl sm:text-4xl font-light text-foreground mb-6" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-            Ready to validate?
+            Ready to <span className="italic text-primary glow-text">validate</span>?
           </h2>
-          <p className="text-muted-foreground mb-8 max-w-md">
+          <p className="text-muted-foreground mb-8 max-w-md mx-auto">
             Stop guessing. Start measuring real demand from day one.
           </p>
           <Button size="lg" className="rounded-lg" asChild>
