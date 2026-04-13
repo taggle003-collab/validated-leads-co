@@ -9,38 +9,44 @@ export function HeroSection() {
     <>
       <HeroHeader />
       <main>
-        <section className="min-h-[90vh] flex items-center justify-center">
-          <div className="mx-auto max-w-3xl px-6 text-center">
-            <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-6">
-              Paid waitlist validation
-            </p>
+        <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+          {/* Subtle gradient background */}
+          <div className="absolute inset-0 stripe-grid opacity-30" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-primary/5 rounded-full blur-[120px]" />
+          
+          <div className="relative mx-auto max-w-4xl px-6 text-center pt-20">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs text-primary mb-8">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+              Now in public beta
+            </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-[1.1]">
-              Stop collecting
+            <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight text-foreground leading-[1.05]">
+              Validate demand
               <br />
-              fake waitlist users
+              <span className="gradient-text">before you build</span>
             </h1>
 
-            <p className="mt-6 text-base text-muted-foreground max-w-lg mx-auto leading-relaxed">
-              Charge $1 for early access and instantly separate real customers from tire-kickers. Build with confidence.
+            <p className="mt-6 text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
+              Charge $1 for early access. Instantly separate real customers 
+              from tire-kickers. Launch with confidence.
             </p>
 
-            <div className="mt-10 flex items-center justify-center gap-3">
-              <Button size="lg" asChild>
+            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Button size="xl" className="w-full sm:w-auto" asChild>
                 <Link to="/dashboard">
-                  Create Waitlist
+                  Start for free
                   <ArrowRight className="ml-2 size-4" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild>
+              <Button size="xl" variant="outline" className="w-full sm:w-auto" asChild>
                 <Link to="/waitlist/demo">
-                  See Demo
+                  See live demo
                 </Link>
               </Button>
             </div>
 
-            <p className="mt-6 text-xs text-muted-foreground">
-              Free to start · No credit card required
+            <p className="mt-6 text-sm text-muted-foreground">
+              No credit card required · Free forever plan
             </p>
           </div>
         </section>
@@ -60,27 +66,33 @@ const HeroHeader = () => {
   const [isScrolled, setIsScrolled] = React.useState(false);
 
   React.useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
     <header>
-      <nav className="fixed z-20 w-full px-4">
+      <nav className="fixed z-20 w-full">
         <div
           className={cn(
-            'mx-auto mt-2 max-w-5xl rounded-xl px-4 py-3 transition-all duration-300 lg:px-6',
-            isScrolled
-              ? 'border border-border bg-background/80 backdrop-blur-md'
-              : 'border border-transparent'
+            'mx-auto max-w-6xl px-6 py-4 transition-all duration-300',
+            isScrolled && 'py-3'
           )}
         >
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2">
-              <span className="text-foreground font-semibold text-sm tracking-tight">Validated Waitlist</span>
+          <div
+            className={cn(
+              'flex items-center justify-between rounded-2xl px-6 py-3 transition-all duration-300',
+              isScrolled
+                ? 'bg-card/90 backdrop-blur-xl border border-border shadow-lg shadow-background/50'
+                : ''
+            )}
+          >
+            <Link to="/" className="flex items-center gap-2.5">
+              <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center">
+                <span className="text-primary-foreground font-bold text-xs">V</span>
+              </div>
+              <span className="text-foreground font-semibold text-sm">Validated</span>
             </Link>
 
             <button
@@ -98,7 +110,7 @@ const HeroHeader = () => {
                   <li key={index}>
                     <a
                       href={item.href}
-                      className="text-muted-foreground hover:text-foreground transition-colors duration-150"
+                      className="text-muted-foreground hover:text-foreground transition-colors duration-200"
                     >
                       {item.name}
                     </a>
@@ -106,9 +118,9 @@ const HeroHeader = () => {
                 ))}
               </ul>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <Button variant="ghost" size="sm" asChild>
-                  <Link to="/dashboard">Login</Link>
+                  <Link to="/dashboard">Log in</Link>
                 </Button>
                 <Button size="sm" asChild>
                   <Link to="/dashboard">
@@ -122,7 +134,7 @@ const HeroHeader = () => {
             {/* Mobile menu */}
             <div
               className={cn(
-                'bg-background fixed inset-x-0 top-0 z-10 h-fit w-full border-b border-border p-6 pt-20 transition-all duration-300 lg:hidden',
+                'bg-card fixed inset-x-0 top-0 z-10 h-fit w-full border-b border-border p-6 pt-24 transition-all duration-300 lg:hidden',
                 menuState ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
               )}
             >
@@ -141,7 +153,7 @@ const HeroHeader = () => {
               </ul>
               <div className="flex flex-col gap-2">
                 <Button variant="outline" size="sm" asChild>
-                  <Link to="/dashboard">Login</Link>
+                  <Link to="/dashboard">Log in</Link>
                 </Button>
                 <Button size="sm" asChild>
                   <Link to="/dashboard">Get Started</Link>

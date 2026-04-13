@@ -1,25 +1,27 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Zap } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 const Navbar = () => {
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-border">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
-            <Zap className="h-4 w-4 text-primary-foreground" />
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-card/90 backdrop-blur-xl border-b border-border">
+      <div className="container mx-auto flex h-14 items-center justify-between px-6">
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center">
+            <span className="text-primary-foreground font-bold text-xs">V</span>
           </div>
-          <span className="text-foreground">Validated</span>
-          <span className="gradient-text">Waitlist</span>
+          <span className="text-foreground font-semibold text-sm">Validated</span>
         </Link>
 
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="sm" asChild>
             <Link to="/dashboard">Dashboard</Link>
           </Button>
-          <Button variant="hero" size="sm" asChild>
-            <Link to="/dashboard">Create Waitlist</Link>
+          <Button size="sm" asChild>
+            <Link to="/dashboard">
+              Create Waitlist
+              <ChevronRight className="ml-1 size-3.5" />
+            </Link>
           </Button>
         </div>
       </div>
