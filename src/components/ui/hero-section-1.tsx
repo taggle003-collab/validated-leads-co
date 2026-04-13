@@ -10,45 +10,44 @@ export function HeroSection() {
     <>
       <HeroHeader />
       <main>
-        <section className="relative min-h-screen flex items-end pb-32 overflow-hidden">
+        <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
           {/* Animated shader background */}
           <AnimatedShaderBackground />
           
           {/* Dark overlay for text readability */}
           <div className="absolute inset-0 z-[1] bg-gradient-to-t from-background via-background/80 to-background/40" />
           
-          <div className="relative z-[2] w-full max-w-6xl mx-auto px-6 md:px-10">
-            <div className="max-w-2xl">
-              <Link 
-                to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors mb-8 group"
-              >
-                Now in public beta
-                <ChevronRight className="size-3 text-muted-foreground group-hover:text-primary transition-colors" />
-              </Link>
+          <div className="relative z-[2] w-full max-w-4xl mx-auto px-6 md:px-10 text-center">
+            <Link 
+              to="/dashboard"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors mb-8 group"
+            >
+              Now in public beta
+              <ChevronRight className="size-3 text-muted-foreground group-hover:text-primary transition-colors" />
+            </Link>
 
-              <h1 className="text-5xl sm:text-6xl md:text-[5rem] font-light tracking-tight text-foreground leading-[1.05]" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-                Waitlists for{' '}
-                <br />
-                <span className="italic">real</span> demand
-              </h1>
+            <h1 className="text-5xl sm:text-6xl md:text-[5rem] font-light tracking-tight text-foreground leading-[1.05]" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+              Waitlists for{' '}
+              <br />
+              <span className="italic text-primary glow-text">real</span>{' '}
+              <span className="text-primary glow-text">demand</span>
+            </h1>
 
-              <p className="mt-8 text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed">
-                The best way to validate ideas before you build. Charge $1 to separate real customers from tire-kickers.
-              </p>
+            <p className="mt-8 text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed mx-auto">
+              The best way to validate ideas before you build. Charge $1 to separate real customers from tire-kickers.
+            </p>
 
-              <div className="mt-10 flex items-center gap-4">
-                <Button size="lg" className="rounded-lg" asChild>
-                  <Link to="/dashboard">
-                    Get Started
-                  </Link>
-                </Button>
-                <Button size="lg" variant="ghost" className="text-muted-foreground hover:text-foreground" asChild>
-                  <Link to="/waitlist/demo">
-                    See Demo
-                  </Link>
-                </Button>
-              </div>
+            <div className="mt-10 flex items-center justify-center gap-4">
+              <Button size="lg" className="rounded-lg" asChild>
+                <Link to="/dashboard">
+                  Get Started
+                </Link>
+              </Button>
+              <Button size="lg" variant="ghost" className="text-muted-foreground hover:text-foreground" asChild>
+                <Link to="/waitlist/demo">
+                  See Demo
+                </Link>
+              </Button>
             </div>
           </div>
         </section>
