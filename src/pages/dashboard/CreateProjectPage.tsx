@@ -1,0 +1,69 @@
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+
+const CreateProjectPage = () => {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    name: "", description: "", slug: "", earlyAccessDate: "", launchDate: "",
+  });
+
+  const handleCreate = () => {
+    if (!form.name) { toast.error("Project name is required"); return; }
+    toast.success("Project created!");
+    navigate("/dashboard/projects");
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Create Project</h1>
+        <p className="text-sm text-muted-foreground mt-1">Set up a new waitlist project</p>
+      </div>
+
+      <Card className="glass rounded-2xl p-6 border-border">
+        <div className="space-y-5">
+          <div>
+            <label className="text-sm font-medium mb-1.5 block">Project Name</label>
+            <Input placeholder="My Awesome Product" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-secondary border-border" />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1.5 block">Description</label>
+            <Textarea placeholder="What are you building?" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="bg-secondary border-border" />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1.5 block">Custom URL Slug</label>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">/waitlist/</span>
+              <Input placeholder="my-product" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="bg-secondary border-border" />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm font-medium mb-1.5 block">Early Access Date (Paid)</label>
+              <Input type="date" value={form.earlyAccessDate} onChange={(e) => setForm({ ...form, earlyAccessDate: e.target.value })} className="bg-secondary border-border" />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1.5 block">Launch Date (Free)</label>
+              <Input type="date" value={form.launchDate} onChange={(e) => setForm({ ...form, launchDate: e.target.value })} className="bg-secondary border-border" />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-3 mt-6">
+          <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={handleCreate}>
+            Save Project
+          </Button>
+          <Button variant="outline" onClick={handleCreate}>Publish</Button>
+          <Button variant="ghost" onClick={() => navigate("/dashboard/projects")}>Cancel</Button>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export default CreateProjectPage;

@@ -65,9 +65,9 @@ const AnimatedShaderBackground = () => {
             v = p + cos(i * i + (iTime + p.x * 0.08) * 0.025 + i * vec2(13.0, 11.0)) * 3.5 + vec2(sin(iTime * 3.0 + i) * 0.003, cos(iTime * 3.5 - i) * 0.003);
             float tailNoise = fbm(v + vec2(iTime * 0.5, i)) * 0.3 * (1.0 - (i / 25.0));
             vec4 ac = vec4(
-              0.02 + 0.08 * sin(i * 0.2 + iTime * 0.4),
-              0.25 + 0.35 * cos(i * 0.3 + iTime * 0.5),
-              0.12 + 0.18 * sin(i * 0.4 + iTime * 0.3),
+              0.30 + 0.15 * sin(i * 0.2 + iTime * 0.4),
+              0.05 + 0.10 * cos(i * 0.3 + iTime * 0.5),
+              0.45 + 0.25 * sin(i * 0.4 + iTime * 0.3),
               1.0
             );
             vec4 cc = ac * exp(sin(i * i + iTime * 0.8)) / length(max(v, vec2(v.x * f * 0.015, v.y * 1.5)));
