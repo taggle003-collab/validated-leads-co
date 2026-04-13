@@ -13,7 +13,7 @@ const AnimatedShaderBackground = () => {
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'low-power' });
 
     const rect = container.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio, 1);
+    const dpr = Math.min(window.devicePixelRatio, 0.5);
     renderer.setPixelRatio(dpr);
     renderer.setSize(rect.width, rect.height);
     container.appendChild(renderer.domElement);
@@ -46,7 +46,7 @@ const AnimatedShaderBackground = () => {
           float v = 0.0, a = 0.3;
           vec2 shift = vec2(100);
           mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.5));
-          for (int i = 0; i < 3; ++i) {
+          for (int i = 0; i < 2; ++i) {
             v += a * noise(x);
             x = rot * x * 2.0 + shift;
             a *= 0.4;
@@ -55,27 +55,24 @@ const AnimatedShaderBackground = () => {
         }
 
         void main() {
-          vec2 shake = vec2(sin(iTime * 1.2) * 0.005, cos(iTime * 2.1) * 0.005);
-          vec2 p = ((gl_FragCoord.xy + shake * iResolution.xy) - iResolution.xy * 0.5) / iResolution.y * mat2(6.0, -4.0, 4.0, 6.0);
+          vec2 p = (gl_FragCoord.xy - iResolution.xy * 0.5) / iResolution.y * mat2(6.0, -4.0, 4.0, 6.0);
           vec2 v;
           vec4 o = vec4(0.0);
-          float f = 2.0 + fbm(p + vec2(iTime * 5.0, 0.0)) * 0.5;
 
-          for (float i = 0.0; i < 25.0; i++) {
-            v = p + cos(i * i + (iTime + p.x * 0.08) * 0.025 + i * vec2(13.0, 11.0)) * 3.5 + vec2(sin(iTime * 3.0 + i) * 0.003, cos(iTime * 3.5 - i) * 0.003);
-            float tailNoise = fbm(v + vec2(iTime * 0.5, i)) * 0.3 * (1.0 - (i / 25.0));
+          for (float i = 0.0; i < 12.0; i++) {
+            v = p + cos(i * i + iTime * 0.025 + i * vec2(13.0, 11.0)) * 3.5;
             vec4 ac = vec4(
               0.04 + 0.08 * sin(i * 0.2 + iTime * 0.4),
               0.45 + 0.20 * cos(i * 0.3 + iTime * 0.5),
               0.25 + 0.15 * sin(i * 0.4 + iTime * 0.3),
               1.0
             );
-            vec4 cc = ac * exp(sin(i * i + iTime * 0.8)) / length(max(v, vec2(v.x * f * 0.015, v.y * 1.5)));
-            float tf = smoothstep(0.0, 1.0, i / 25.0) * 0.6;
-            o += cc * (1.0 + tailNoise * 0.8) * tf;
+            vec4 cc = ac * exp(sin(i * i + iTime * 0.8)) / length(max(v, vec2(v.x * 0.03, v.y * 1.5)));
+            float tf = smoothstep(0.0, 1.0, i / 12.0) * 0.6;
+            o += cc * tf;
           }
 
-          o = tanh(pow(o / 100.0, vec4(1.6)));
+          o = tanh(pow(o / 50.0, vec4(1.6)));
           gl_FragColor = o * 1.2;
         }
       `
