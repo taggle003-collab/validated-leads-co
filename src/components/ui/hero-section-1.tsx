@@ -33,7 +33,7 @@ export function HeroSection() {
       <main className="overflow-hidden">
         <section>
           <div className="relative pt-24 md:pt-36">
-            <div className="absolute inset-0 -z-10 size-full [background:radial-gradient(125%_125%_at_50%_10%,transparent_40%,hsl(var(--primary))_100%)]" />
+            <div className="absolute inset-0 -z-10 size-full" />
             <div className="absolute inset-x-0 top-0 -z-10 h-24 bg-gradient-to-b from-background to-transparent" />
             <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-background to-transparent" />
 
