@@ -24,7 +24,12 @@ const WaitlistUsersPage = () => {
   });
 
   const projectMap = Object.fromEntries(projects.map((p) => [p.id, p.name]));
-  const filtered = filter === "all" ? signups : signups.filter((s) => s.plan === filter);
+  const sorted = [...signups].sort((a, b) => {
+    if (a.plan === "paid" && b.plan !== "paid") return -1;
+    if (a.plan !== "paid" && b.plan === "paid") return 1;
+    return 0;
+  });
+  const filtered = filter === "all" ? sorted : sorted.filter((s) => s.plan === filter);
 
   if (isLoading) {
     return <div className="flex justify-center py-12"><div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>;
@@ -64,9 +69,15 @@ const WaitlistUsersPage = () => {
                   <TableCell className="font-mono text-sm">{s.email}</TableCell>
                   <TableCell className="text-sm">{projectMap[s.projectId] || s.projectId}</TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className={`text-[11px] ${s.plan === "paid" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
-                      {s.plan}
-                    </Badge>
+                    {s.plan === "paid" ? (
+                      <Badge className="text-[11px] bg-gradient-to-r from-yellow-400/20 to-amber-500/20 border-yellow-400/30 text-yellow-400">
+                        ⭐ Priority
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary" className="text-[11px] bg-muted text-muted-foreground">
+                        Free
+                      </Badge>
+                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground text-sm">{s.createdAt?.toDate?.()?.toLocaleDateString() || "—"}</TableCell>
                 </TableRow>

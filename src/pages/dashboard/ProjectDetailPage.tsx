@@ -42,7 +42,13 @@ const ProjectDetailPage = () => {
     enabled: !!id,
   });
 
-  const filtered = filter === "all" ? signups : signups.filter((u) => u.plan === filter);
+  // Sort paid users first (priority position), then by date
+  const sorted = [...signups].sort((a, b) => {
+    if (a.plan === "paid" && b.plan !== "paid") return -1;
+    if (a.plan !== "paid" && b.plan === "paid") return 1;
+    return 0;
+  });
+  const filtered = filter === "all" ? sorted : sorted.filter((u) => u.plan === filter);
 
   const handleSendEmail = async () => {
     if (!emailSubject || !emailBody) { toast.error("Subject and body required"); return; }
@@ -148,9 +154,15 @@ const ProjectDetailPage = () => {
                     <TableRow key={u.id}>
                       <TableCell className="font-mono text-sm">{u.email}</TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className={`text-[11px] ${u.plan === "paid" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
-                          {u.plan}
-                        </Badge>
+                      {u.plan === "paid" ? (
+                          <Badge className="text-[11px] bg-gradient-to-r from-yellow-400/20 to-amber-500/20 border-yellow-400/30 text-yellow-400">
+                            ⭐ Priority
+                          </Badge>
+                        ) : (
+                          <Badge variant="secondary" className="text-[11px] bg-muted text-muted-foreground">
+                            Free
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell className="text-muted-foreground text-sm">
                         {u.createdAt?.toDate?.()?.toLocaleDateString() || "—"}
