@@ -82,27 +82,6 @@ export function HeroSection() {
                   </div>
                 </AnimatedGroup>
 
-                <AnimatedGroup
-                  variants={{
-                    container: {
-                      hidden: { opacity: 0 },
-                      visible: {
-                        opacity: 1,
-                        transition: { staggerChildren: 0.05, delayChildren: 0.75 },
-                      },
-                    },
-                    ...transitionVariants,
-                  }}
-                  className="mt-12 sm:mt-20"
-                >
-                  <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl border border-border bg-card">
-                    <img
-                      src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=2878&q=80"
-                      alt="App dashboard screenshot"
-                      className="w-full opacity-80"
-                    />
-                  </div>
-                </AnimatedGroup>
               </div>
             </div>
           </div>
