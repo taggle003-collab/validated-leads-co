@@ -1,4 +1,3 @@
-import Navbar from "@/components/Navbar";
 import { HeroSection } from "@/components/ui/hero-section-1";
 import ProblemSection from "@/components/landing/ProblemSection";
 import SolutionSection from "@/components/landing/SolutionSection";
@@ -8,8 +7,7 @@ import Footer from "@/components/landing/Footer";
 
 const Index = () => {
   return (
-    <div className="min-h-screen">
-      <Navbar />
+    <div className="min-h-screen bg-background">
       <HeroSection />
       <ProblemSection />
       <SolutionSection />

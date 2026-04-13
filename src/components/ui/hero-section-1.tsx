@@ -33,21 +33,17 @@ export function HeroSection() {
       <main className="overflow-hidden">
         <section>
           <div className="relative pt-24 md:pt-36">
-            <div className="absolute inset-0 -z-10 size-full" />
-            <div className="absolute inset-x-0 top-0 -z-10 h-24 bg-gradient-to-b from-background to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-background to-transparent" />
-
             <div className="mx-auto max-w-7xl px-6">
               <div className="text-center sm:mx-auto lg:mr-auto lg:mt-0">
                 <AnimatedGroup preset="slide">
                   <Link
                     to="#"
-                    className="hover:bg-muted mx-auto flex w-fit items-center gap-4 rounded-full border border-border bg-muted/50 p-1 pr-3 shadow-md shadow-primary/5 transition-colors duration-300"
+                    className="mx-auto flex w-fit items-center gap-4 rounded-full border border-border bg-secondary/50 p-1 pr-3 transition-colors duration-300 hover:bg-secondary"
                   >
-                    <span className="bg-primary text-primary-foreground block rounded-full px-4 py-1 text-xs font-semibold">
+                    <span className="block rounded-full bg-foreground text-background px-4 py-1 text-xs font-semibold">
                       New
                     </span>
-                    <span className="text-sm text-foreground">Introducing Support for AI Models</span>
+                    <span className="text-sm text-muted-foreground">Validate real demand before you build</span>
                     <ChevronRight className="size-4 text-muted-foreground" />
                   </Link>
 
@@ -57,7 +53,7 @@ export function HeroSection() {
                     as="h1"
                     className="mt-8 text-balance text-4xl font-bold md:text-7xl lg:mt-16 text-foreground"
                   >
-                    Modern Solutions for Customer Engagement
+                    Stop collecting fake waitlist users
                   </TextEffect>
 
                   <TextEffect
@@ -67,19 +63,19 @@ export function HeroSection() {
                     delay={0.5}
                     className="mx-auto mt-8 max-w-2xl text-balance text-lg text-muted-foreground"
                   >
-                    Highly customizable components for building modern websites and applications that look and feel the way you mean it.
+                    Charge $1 for early access and instantly separate real customers from tire-kickers. Build with confidence.
                   </TextEffect>
 
                   <div className="mt-12 flex flex-col items-center justify-center gap-2 sm:flex-row">
                     <Button size="lg" asChild>
                       <Link to="/dashboard">
-                        <span className="text-nowrap">Start Building</span>
+                        <span className="text-nowrap">Create Waitlist</span>
                         <ArrowRight className="ml-1 size-4" />
                       </Link>
                     </Button>
                     <Button size="lg" variant="ghost" asChild>
-                      <Link to="#" className="text-muted-foreground">
-                        Request a demo
+                      <Link to="/waitlist/demo" className="text-muted-foreground">
+                        See Demo
                         <ArrowRight className="ml-1 size-4" />
                       </Link>
                     </Button>
@@ -99,11 +95,11 @@ export function HeroSection() {
                   }}
                   className="mt-12 sm:mt-20"
                 >
-                  <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl border border-border bg-background shadow-lg">
+                  <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl border border-border bg-card">
                     <img
                       src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=2878&q=80"
                       alt="App dashboard screenshot"
-                      className="w-full"
+                      className="w-full opacity-80"
                     />
                   </div>
                 </AnimatedGroup>
@@ -113,70 +109,19 @@ export function HeroSection() {
 
           <div className="mx-auto max-w-7xl px-6 py-16">
             <div className="text-center">
-              <span className="text-muted-foreground font-medium">
-                Meet Our Customers
+              <span className="text-muted-foreground text-sm font-medium">
+                Trusted by forward-thinking teams
               </span>
             </div>
             <AnimatedGroup
               preset="blur"
               className="mt-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-8"
             >
-              <img
-                className="h-5 w-fit dark:invert opacity-60"
-                src="https://html.tailus.io/blocks/customers/nvidia.svg"
-                alt="Nvidia Logo"
-                height="20"
-                width="auto"
-              />
-              <img
-                className="h-5 w-fit dark:invert opacity-60"
-                src="https://html.tailus.io/blocks/customers/column.svg"
-                alt="Column Logo"
-                height="20"
-                width="auto"
-              />
-              <img
-                className="h-5 w-fit dark:invert opacity-60"
-                src="https://html.tailus.io/blocks/customers/github.svg"
-                alt="GitHub Logo"
-                height="20"
-                width="auto"
-              />
-              <img
-                className="h-5 w-fit dark:invert opacity-60"
-                src="https://html.tailus.io/blocks/customers/nike.svg"
-                alt="Nike Logo"
-                height="20"
-                width="auto"
-              />
-              <img
-                className="h-5 w-fit dark:invert opacity-60"
-                src="https://html.tailus.io/blocks/customers/lemonsqueezy.svg"
-                alt="Lemon Squeezy Logo"
-                height="20"
-                width="auto"
-              />
-              <img
-                className="h-5 w-fit dark:invert opacity-60"
-                src="https://html.tailus.io/blocks/customers/laravel.svg"
-                alt="Laravel Logo"
-                height="20"
-                width="auto"
-              />
-              <img
-                className="h-5 w-fit dark:invert opacity-60"
-                src="https://html.tailus.io/blocks/customers/lilly.svg"
-                alt="Lilly Logo"
-                height="20"
-                width="auto"
-              />
-              <img
-                className="h-5 w-fit dark:invert opacity-60"
-                src="https://html.tailus.io/blocks/customers/openai.svg"
-                alt="OpenAI Logo"
-                height="20"
-                width="auto"
-              />
+              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/nvidia.svg" alt="Nvidia Logo" height="20" width="auto" />
+              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/column.svg" alt="Column Logo" height="20" width="auto" />
+              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/github.svg" alt="GitHub Logo" height="20" width="auto" />
+              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/nike.svg" alt="Nike Logo" height="20" width="auto" />
+              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/openai.svg" alt="OpenAI Logo" height="20" width="auto" />
             </AnimatedGroup>
           </div>
         </section>
@@ -186,10 +131,9 @@ export function HeroSection() {
 }
 
 const menuItems = [
-  { name: 'Features', href: '#link' },
-  { name: 'Solution', href: '#link' },
-  { name: 'Pricing', href: '#link' },
-  { name: 'About', href: '#link' },
+  { name: 'Features', href: '#features' },
+  { name: 'How It Works', href: '#how-it-works' },
+  { name: 'Pricing', href: '#pricing' },
 ];
 
 const HeroHeader = () => {
@@ -206,20 +150,18 @@ const HeroHeader = () => {
 
   return (
     <header>
-      <nav
-        data-state={isScrolled ? 'scrolled' : 'top'}
-        className="fixed z-20 w-full px-2"
-      >
+      <nav className="fixed z-20 w-full px-2">
         <div
           className={cn(
             'mx-auto mt-2 max-w-6xl rounded-2xl border border-transparent px-4 py-2 transition-all duration-300 lg:px-8',
-            isScrolled && 'border-border bg-background/80 backdrop-blur-lg shadow-sm'
+            isScrolled && 'border-border bg-background/80 backdrop-blur-lg'
           )}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Link to="/" aria-label="home" className="flex items-center space-x-2">
                 <Logo />
+                <span className="text-foreground font-semibold text-sm">Validated Waitlist</span>
               </Link>
 
               <button
@@ -236,12 +178,12 @@ const HeroHeader = () => {
               <ul className="flex gap-8 text-sm">
                 {menuItems.map((item, index) => (
                   <li key={index}>
-                    <Link
-                      to={item.href}
+                    <a
+                      href={item.href}
                       className="text-muted-foreground hover:text-foreground block duration-150"
                     >
                       {item.name}
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -249,7 +191,7 @@ const HeroHeader = () => {
 
             <div
               className={cn(
-                'bg-background fixed inset-x-0 top-0 z-10 mb-6 h-fit w-full flex-wrap gap-6 rounded-3xl border border-border p-6 shadow-2xl shadow-primary/5 transition-[opacity,transform,display] duration-300 md:flex-nowrap lg:relative lg:flex lg:w-fit lg:gap-0 lg:space-y-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none',
+                'bg-background fixed inset-x-0 top-0 z-10 mb-6 h-fit w-full flex-wrap gap-6 rounded-3xl border border-border p-6 transition-[opacity,transform,display] duration-300 md:flex-nowrap lg:relative lg:flex lg:w-fit lg:gap-0 lg:space-y-0 lg:border-transparent lg:bg-transparent lg:p-0',
                 menuState ? 'visible flex translate-y-16 opacity-100 lg:translate-y-0' : 'invisible hidden translate-y-8 opacity-0 lg:visible lg:flex lg:translate-y-0 lg:opacity-100'
               )}
             >
@@ -257,12 +199,12 @@ const HeroHeader = () => {
                 <ul className="space-y-6 text-base">
                   {menuItems.map((item, index) => (
                     <li key={index}>
-                      <Link
-                        to={item.href}
+                      <a
+                        href={item.href}
                         className="text-muted-foreground hover:text-foreground block duration-150"
                       >
                         {item.name}
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -271,9 +213,6 @@ const HeroHeader = () => {
               <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-fit lg:gap-2">
                 <Button variant="outline" size="sm" asChild>
                   <Link to="/dashboard">Login</Link>
-                </Button>
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/dashboard">Sign Up</Link>
                 </Button>
                 <Button size="sm" asChild>
                   <Link to="/dashboard">
@@ -293,7 +232,7 @@ const HeroHeader = () => {
 const Logo = ({ className }: { className?: string }) => {
   return (
     <svg
-      className={cn('size-7 text-primary', className)}
+      className={cn('size-6 text-foreground', className)}
       viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -301,7 +240,7 @@ const Logo = ({ className }: { className?: string }) => {
       <path
         d="M12 2L2 7L12 12L22 7L12 2Z"
         fill="currentColor"
-        opacity="0.8"
+        opacity="0.6"
       />
       <path
         d="M2 17L12 22L22 17"
