@@ -107,23 +107,6 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="mx-auto max-w-7xl px-6 py-16">
-            <div className="text-center">
-              <span className="text-muted-foreground text-sm font-medium">
-                Trusted by forward-thinking teams
-              </span>
-            </div>
-            <AnimatedGroup
-              preset="blur"
-              className="mt-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-8"
-            >
-              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/nvidia.svg" alt="Nvidia Logo" height="20" width="auto" />
-              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/column.svg" alt="Column Logo" height="20" width="auto" />
-              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/github.svg" alt="GitHub Logo" height="20" width="auto" />
-              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/nike.svg" alt="Nike Logo" height="20" width="auto" />
-              <img className="h-5 w-fit dark:invert opacity-30" src="https://html.tailus.io/blocks/customers/openai.svg" alt="OpenAI Logo" height="20" width="auto" />
-            </AnimatedGroup>
-          </div>
         </section>
       </main>
     </>
