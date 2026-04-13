@@ -88,12 +88,13 @@ const AnimatedShaderBackground = () => {
     let frameId: number;
     let lastTime = 0;
     const interval = 1000 / 30;
+    const startTime = performance.now();
 
     const animate = (ts: number) => {
       frameId = requestAnimationFrame(animate);
       if (ts - lastTime < interval) return;
       lastTime = ts;
-      material.uniforms.iTime.value += 0.016;
+      material.uniforms.iTime.value = (ts - startTime) / 1000;
       renderer.render(scene, camera);
     };
     frameId = requestAnimationFrame(animate);
