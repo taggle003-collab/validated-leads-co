@@ -1,12 +1,8 @@
-import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-
 const steps = [
   {
     number: "01",
     title: "Create your waitlist",
-    description: "Set up your project in under a minute. Add a name, description, and optional payment.",
+    description: "Set up your project in under a minute. Add a name, description, and optional $1 payment.",
   },
   {
     number: "02",
@@ -15,7 +11,7 @@ const steps = [
   },
   {
     number: "03",
-    title: "Launch with data",
+    title: "Launch with confidence",
     description: "See who paid, who's engaged, and launch to validated demand — not vanity metrics.",
   },
 ];
@@ -23,42 +19,30 @@ const steps = [
 const HowItWorksSection = () => {
   return (
     <section id="how-it-works" className="py-24 border-t border-border">
-      <div className="max-w-5xl mx-auto px-6">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <p className="text-xs font-medium tracking-[0.2em] uppercase text-primary mb-4">
-              How It Works
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 leading-tight">
-              Three steps to validated demand
-            </h2>
-            <p className="text-muted-foreground leading-relaxed mb-8">
-              Stop guessing. Start measuring real intent from day one.
-            </p>
-            <Button size="lg" asChild>
-              <Link to="/dashboard">
-                Get started now
-                <ArrowRight className="ml-2 size-4" />
-              </Link>
-            </Button>
-          </div>
+      <div className="max-w-6xl mx-auto px-6 md:px-10">
+        <div className="mb-16">
+          <p className="text-xs tracking-[0.15em] uppercase text-primary mb-6">
+            How It Works
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-light text-foreground leading-tight max-w-lg" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+            Three steps to <span className="italic">validated</span> demand
+          </h2>
+        </div>
 
-          <div className="space-y-0">
-            {steps.map((step, i) => (
-              <div
-                key={i}
-                className="group flex gap-6 py-8 border-b border-border last:border-0 first:pt-0"
-              >
-                <div className="shrink-0 h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <span className="text-sm font-bold text-primary">{step.number}</span>
-                </div>
-                <div>
-                  <h3 className="text-base font-semibold text-foreground mb-1.5">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="grid md:grid-cols-3 gap-0 border border-border rounded-xl overflow-hidden">
+          {steps.map((step, i) => (
+            <div
+              key={i}
+              className={cn(
+                "p-8 md:p-10 bg-background",
+                i < steps.length - 1 && "border-b md:border-b-0 md:border-r border-border"
+              )}
+            >
+              <span className="text-xs font-mono text-primary mb-6 block">{step.number}</span>
+              <h3 className="text-base font-medium text-foreground mb-3">{step.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -66,3 +50,7 @@ const HowItWorksSection = () => {
 };
 
 export default HowItWorksSection;
+
+function cn(...classes: (string | boolean | undefined)[]) {
+  return classes.filter(Boolean).join(' ');
+}

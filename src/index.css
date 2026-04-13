@@ -5,22 +5,22 @@
 @layer base {
   :root {
     --background: 0 0% 0%;
-    --foreground: 0 0% 85%;
+    --foreground: 0 0% 93%;
 
     --card: 0 0% 4%;
-    --card-foreground: 0 0% 85%;
+    --card-foreground: 0 0% 93%;
 
     --popover: 0 0% 4%;
-    --popover-foreground: 0 0% 85%;
+    --popover-foreground: 0 0% 93%;
 
     --primary: 145 65% 52%;
     --primary-foreground: 0 0% 0%;
 
-    --secondary: 0 0% 8%;
-    --secondary-foreground: 0 0% 72%;
+    --secondary: 0 0% 7%;
+    --secondary-foreground: 0 0% 63%;
 
     --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 48%;
+    --muted-foreground: 0 0% 45%;
 
     --accent: 145 65% 42%;
     --accent-foreground: 0 0% 98%;
@@ -28,11 +28,11 @@
     --destructive: 0 60% 50%;
     --destructive-foreground: 0 0% 95%;
 
-    --border: 0 0% 12%;
-    --input: 0 0% 12%;
+    --border: 0 0% 10%;
+    --input: 0 0% 10%;
     --ring: 145 65% 52%;
 
-    --radius: 0.75rem;
+    --radius: 0.625rem;
 
     --sidebar-background: 0 0% 3%;
     --sidebar-foreground: 0 0% 78%;
@@ -40,7 +40,7 @@
     --sidebar-primary-foreground: 0 0% 0%;
     --sidebar-accent: 0 0% 10%;
     --sidebar-accent-foreground: 0 0% 78%;
-    --sidebar-border: 0 0% 12%;
+    --sidebar-border: 0 0% 10%;
     --sidebar-ring: 145 65% 52%;
   }
 }
@@ -71,11 +71,5 @@
 
   .glow-sm {
     box-shadow: 0 0 20px -8px hsl(145 65% 52% / 0.15);
-  }
-
-  .stripe-grid {
-    background-image: linear-gradient(hsl(0 0% 12%) 1px, transparent 1px),
-                       linear-gradient(90deg, hsl(0 0% 12%) 1px, transparent 1px);
-    background-size: 60px 60px;
   }
 }
