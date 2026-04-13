@@ -5,17 +5,33 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { createProject } from "@/lib/firestore";
+import { useQueryClient } from "@tanstack/react-query";
 
 const CreateProjectPage = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     name: "", description: "", slug: "", earlyAccessDate: "", launchDate: "",
   });
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!form.name) { toast.error("Project name is required"); return; }
-    toast.success("Project created!");
-    navigate("/dashboard/projects");
+    if (!user) return;
+    setLoading(true);
+    try {
+      await createProject(user.uid, form);
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      toast.success("Project created!");
+      navigate("/dashboard/projects");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to create project");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -55,10 +71,9 @@ const CreateProjectPage = () => {
         </div>
 
         <div className="flex gap-3 mt-6">
-          <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={handleCreate}>
-            Save Project
+          <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={handleCreate} disabled={loading}>
+            {loading ? "Creating..." : "Save Project"}
           </Button>
-          <Button variant="outline" onClick={handleCreate}>Publish</Button>
           <Button variant="ghost" onClick={() => navigate("/dashboard/projects")}>Cancel</Button>
         </div>
       </Card>
