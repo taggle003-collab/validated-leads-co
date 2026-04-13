@@ -13,7 +13,7 @@
     --popover: 0 0% 4%;
     --popover-foreground: 0 0% 93%;
 
-    --primary: 265 90% 60%;
+    --primary: 160 84% 39%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 7%;
@@ -22,7 +22,7 @@
     --muted: 0 0% 10%;
     --muted-foreground: 0 0% 45%;
 
-    --accent: 210 100% 55%;
+    --accent: 152 76% 52%;
     --accent-foreground: 0 0% 98%;
 
     --destructive: 0 60% 50%;
@@ -30,18 +30,18 @@
 
     --border: 0 0% 10%;
     --input: 0 0% 10%;
-    --ring: 265 90% 60%;
+    --ring: 160 84% 39%;
 
     --radius: 0.75rem;
 
     --sidebar-background: 0 0% 3%;
     --sidebar-foreground: 0 0% 78%;
-    --sidebar-primary: 265 90% 60%;
+    --sidebar-primary: 160 84% 39%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 0 0% 10%;
     --sidebar-accent-foreground: 0 0% 78%;
     --sidebar-border: 0 0% 10%;
-    --sidebar-ring: 265 90% 60%;
+    --sidebar-ring: 160 84% 39%;
   }
 }
 
@@ -66,15 +66,15 @@
   }
 
   .glow {
-    box-shadow: 0 0 40px -12px hsl(265 90% 60% / 0.25);
+    box-shadow: 0 0 40px -12px hsl(160 84% 39% / 0.25);
   }
 
   .glow-sm {
-    box-shadow: 0 0 20px -8px hsl(265 90% 60% / 0.15);
+    box-shadow: 0 0 20px -8px hsl(160 84% 39% / 0.15);
   }
 
   .glow-text {
-    text-shadow: 0 0 20px hsl(265 90% 60% / 0.35), 0 0 40px hsl(265 90% 60% / 0.15);
+    text-shadow: 0 0 20px hsl(160 84% 39% / 0.35), 0 0 40px hsl(160 84% 39% / 0.15);
   }
 }
 
