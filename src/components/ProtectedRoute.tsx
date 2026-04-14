@@ -1,8 +1,21 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, loading } = useAuth();
+  const { user, loading, isDemo, enableDemoMode } = useAuth();
+
+  // Auto-enable demo mode in preview/development
+  useEffect(() => {
+    if (!loading && !user && !isDemo) {
+      const isPreview = window.location.hostname.includes("lovable.app") || 
+                        window.location.hostname === "localhost" ||
+                        window.location.hostname === "127.0.0.1";
+      if (isPreview) {
+        enableDemoMode();
+      }
+    }
+  }, [loading, user, isDemo, enableDemoMode]);
 
   if (loading) {
     return (
@@ -12,7 +25,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user && !isDemo) return <Navigate to="/login" replace />;
   return <>{children}</>;
 };
 

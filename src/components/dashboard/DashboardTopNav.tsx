@@ -1,16 +1,18 @@
 import { Bell, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function DashboardTopNav() {
   const navigate = useNavigate();
+  const { profile, user, logout } = useAuth();
 
   return (
     <header className="h-14 border-b border-border flex items-center justify-between px-4 gap-4 bg-background/80 backdrop-blur-md sticky top-0 z-30">
@@ -35,7 +37,13 @@ export function DashboardTopNav() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="h-9 w-9">
               <Avatar className="h-7 w-7 bg-primary/20">
-                <AvatarFallback className="bg-primary/20 text-primary text-xs">A</AvatarFallback>
+                {profile?.profileImage ? (
+                  <AvatarImage src={profile.profileImage} alt="Profile" />
+                ) : (
+                  <AvatarFallback className="bg-primary/20 text-primary text-xs">
+                    {profile?.name?.[0] || user?.email?.[0] || "U"}
+                  </AvatarFallback>
+                )}
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
@@ -43,7 +51,7 @@ export function DashboardTopNav() {
             <DropdownMenuItem onClick={() => navigate("/dashboard/settings")}>Profile</DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate("/dashboard/settings")}>Settings</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive">Logout</DropdownMenuItem>
+            <DropdownMenuItem className="text-destructive" onClick={() => { logout(); navigate("/"); }}>Logout</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

@@ -9,6 +9,7 @@ import { CreditCard, Zap, CheckCircle2, Users, Crown, Star } from "lucide-react"
 import { getProject, addWaitlistSignup, addPayment, getProjectStats } from "@/lib/firestore";
 import type { Project } from "@/lib/firestore";
 import { supabase } from "@/integrations/supabase/client";
+import { checkRateLimit, formatRemainingTime } from "@/lib/rateLimit";
 
 const WaitlistSignup = () => {
   const { projectId } = useParams();
@@ -67,6 +68,8 @@ const WaitlistSignup = () => {
     if (!email || !email.includes("@")) { toast.error("Please enter a valid email"); return; }
     if (!selectedPlan) { toast.error("Please select an option"); return; }
     if (!projectId) return;
+    const { allowed, remainingMs } = checkRateLimit("waitlist_signup", 3, 10 * 60 * 1000);
+    if (!allowed) { toast.error(`Too many signups. Try again in ${formatRemainingTime(remainingMs)}`); return; }
 
     setLoading(true);
     try {

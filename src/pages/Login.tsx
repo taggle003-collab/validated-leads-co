@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Mail, Lock, ArrowRight } from "lucide-react";
+import { checkRateLimit, formatRemainingTime } from "@/lib/rateLimit";
 import Navbar from "@/components/Navbar";
 
 const Login = () => {
@@ -18,6 +19,8 @@ const Login = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) { toast.error("Fill in all fields"); return; }
+    const { allowed, remainingMs } = checkRateLimit("login", 5, 15 * 60 * 1000);
+    if (!allowed) { toast.error(`Too many attempts. Try again in ${formatRemainingTime(remainingMs)}`); return; }
     setLoading(true);
     try {
       await login(email, password);
