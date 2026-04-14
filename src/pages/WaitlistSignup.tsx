@@ -32,7 +32,8 @@ const WaitlistSignup = () => {
     }
 
     (async () => {
-      const storedProject = await getProject(projectId);
+      // Try by ID first, then by slug
+      const storedProject = await getProject(projectId) || await getProjectBySlug(projectId);
       const previewProject = decodeProjectPreview(searchParams.get("preview"), projectId);
       const fallbackProject = projectId === "demo" ? createDemoProject(projectId) : null;
       const resolvedProject = storedProject || previewProject || fallbackProject;
