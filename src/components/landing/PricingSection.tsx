@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Check, Crown, Zap, ArrowRight } from "lucide-react";
 
 const PricingSection = () => {
   return (
@@ -13,20 +13,28 @@ const PricingSection = () => {
           <h2 className="text-3xl sm:text-4xl font-light text-foreground leading-tight mx-auto" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
             Simple, <span className="italic text-primary glow-text">transparent</span> pricing
           </h2>
+          <p className="text-muted-foreground mt-4 max-w-lg mx-auto text-sm">
+            No monthly fees. We only earn when you earn. Create unlimited waitlist projects for free.
+          </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-px bg-border rounded-xl overflow-hidden border border-border max-w-2xl mx-auto">
-          {/* Free */}
+        <div className="grid md:grid-cols-2 gap-px bg-border rounded-xl overflow-hidden border border-border max-w-3xl mx-auto">
+          {/* Free tier */}
           <div className="p-8 md:p-10 bg-background flex flex-col">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-4">Starter</p>
+            <div className="flex items-center gap-2 mb-4">
+              <Zap className="h-4 w-4 text-muted-foreground" />
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">Starter</p>
+            </div>
             <p className="text-4xl font-light text-foreground mb-1" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>$0</p>
-            <p className="text-sm text-muted-foreground mb-8">Free forever</p>
+            <p className="text-sm text-muted-foreground mb-8">Free forever, no credit card</p>
             <ul className="space-y-3 mb-10 flex-1">
               {[
-                "Unlimited free signups",
-                "Basic analytics",
-                "Email broadcasts",
+                "Unlimited waitlist projects",
+                "Free + paid signup options",
+                "Basic analytics dashboard",
+                "Email broadcasts to users",
                 "Public waitlist page",
+                "Copy-paste signup link",
               ].map((f) => (
                 <li key={f} className="flex items-start gap-2.5 text-sm text-muted-foreground">
                   <Check className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
@@ -35,39 +43,64 @@ const PricingSection = () => {
               ))}
             </ul>
             <Button variant="outline" className="w-full rounded-lg" asChild>
-              <Link to="/dashboard">Get started</Link>
+              <Link to="/dashboard">Get started free</Link>
             </Button>
           </div>
 
-          {/* Pro */}
-          <div className="p-8 md:p-10 bg-background flex flex-col">
+          {/* Revenue model */}
+          <div className="p-8 md:p-10 bg-background flex flex-col relative">
+            <div className="absolute top-0 right-0 bg-gradient-to-l from-yellow-400 to-amber-500 text-background text-[10px] font-bold px-3 py-1 rounded-bl-lg">
+              EARN MONEY
+            </div>
             <div className="flex items-center gap-2 mb-4">
-              <p className="text-xs text-foreground uppercase tracking-wider">Pro</p>
-              <span className="text-[10px] text-primary border border-primary/20 rounded-full px-2 py-0.5 bg-primary/5">
-                Popular
-              </span>
+              <Crown className="h-4 w-4 text-yellow-400" />
+              <p className="text-xs text-foreground uppercase tracking-wider font-medium">With Paid Waitlists</p>
             </div>
             <p className="text-4xl font-light text-foreground mb-1" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-              10%
+              $0.90
             </p>
-            <p className="text-sm text-muted-foreground mb-8">Commission on paid signups</p>
-            <ul className="space-y-3 mb-10 flex-1">
+            <p className="text-sm text-muted-foreground mb-8">You earn per $1 paid signup</p>
+            <ul className="space-y-3 mb-6 flex-1">
               {[
-                "Everything in Starter",
-                "$1 paid validation",
-                "Conversion analytics",
-                "Priority email delivery",
-                "Custom branding",
+                "Users pay $1 for early access",
+                "You get 90% ($0.90 per signup)",
+                "We take only 10% ($0.10)",
+                "Validates real demand with money",
+                "Paid users get priority + badge",
+                "Conversion analytics & insights",
               ].map((f) => (
                 <li key={f} className="flex items-start gap-2.5 text-sm text-muted-foreground">
-                  <Check className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                  <Check className="h-3.5 w-3.5 text-yellow-400 shrink-0 mt-0.5" />
                   {f}
                 </li>
               ))}
             </ul>
+            <div className="rounded-lg bg-secondary/80 border border-border p-3 mb-4">
+              <p className="text-xs text-muted-foreground">Example: 500 paid signups = <strong className="text-yellow-400">$450 for you</strong></p>
+            </div>
             <Button className="w-full rounded-lg" asChild>
-              <Link to="/dashboard">Start free</Link>
+              <Link to="/dashboard/projects/new">
+                Create paid waitlist <ArrowRight className="h-4 w-4 ml-1" />
+              </Link>
             </Button>
+          </div>
+        </div>
+
+        {/* How the $1 payment works */}
+        <div className="max-w-3xl mx-auto mt-12">
+          <p className="text-center text-xs text-muted-foreground uppercase tracking-wider mb-6">How it works for your users</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            {[
+              { step: "1", title: "They visit your waitlist", desc: "Share your unique link. Users see your product description and two options." },
+              { step: "2", title: "Free or $1 early access", desc: "Free = access on launch day. $1 = priority access before everyone else + founding badge." },
+              { step: "3", title: "You validate & earn", desc: "If people pay $1, they really want it. You earn $0.90 per signup, we take $0.10." },
+            ].map((s) => (
+              <div key={s.step} className="text-center">
+                <div className="h-8 w-8 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center mx-auto mb-3">{s.step}</div>
+                <p className="text-sm font-medium mb-1">{s.title}</p>
+                <p className="text-xs text-muted-foreground">{s.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

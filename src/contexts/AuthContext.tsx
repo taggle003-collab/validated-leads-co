@@ -1,17 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import {
-  User,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-  GoogleAuthProvider,
-  signInWithPopup,
-  sendPasswordResetEmail,
-  updateProfile,
-} from "firebase/auth";
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { createContext, useContext, useState, ReactNode } from "react";
 
 export interface UserProfile {
   name: string;
@@ -24,7 +11,7 @@ export interface UserProfile {
 }
 
 interface AuthContextType {
-  user: User | null;
+  user: { uid: string; displayName: string; email: string } | null;
   loading: boolean;
   isDemo: boolean;
   profile: UserProfile | null;
@@ -46,138 +33,49 @@ export const useAuth = () => {
   return ctx;
 };
 
-const DEMO_PROFILE: UserProfile = {
-  name: "Demo User",
-  email: "demo@example.com",
-  description: "This is a demo account for preview purposes.",
-  profileImage: "",
-  link: "",
-  role: "creator",
-  createdAt: null,
+const DEMO_USER = { uid: "demo", displayName: "Demo User", email: "demo@example.com" };
+
+const loadProfile = (): UserProfile => {
+  try {
+    const saved = localStorage.getItem("wl_profile");
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  return {
+    name: "Demo User",
+    email: "demo@example.com",
+    description: "This is a demo account for preview purposes.",
+    profileImage: "",
+    link: "",
+    role: "creator",
+    createdAt: null,
+  };
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (u) => {
-      setUser(u);
-      if (u) {
-        await loadProfile(u.uid);
-      } else {
-        setProfile(null);
-      }
-      setLoading(false);
-    });
-    return unsub;
-  }, []);
-
-  const loadProfile = async (uid: string) => {
-    try {
-      const ref = doc(db, "users", uid);
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        setProfile(snap.data() as UserProfile);
-      }
-    } catch (err) {
-      console.error("Failed to load profile:", err);
-    }
-  };
-
-  const refreshProfile = async () => {
-    if (isDemo) return;
-    if (user) await loadProfile(user.uid);
-  };
-
-  const ensureProfile = async (u: User, name?: string) => {
-    const ref = doc(db, "users", u.uid);
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      const newProfile: UserProfile = {
-        email: u.email || "",
-        name: name || u.displayName || "",
-        description: "",
-        profileImage: "",
-        link: "",
-        createdAt: serverTimestamp(),
-        role: "creator",
-      };
-      await setDoc(ref, newProfile);
-      setProfile(newProfile);
-    } else {
-      setProfile(snap.data() as UserProfile);
-    }
-  };
-
-  const login = async (email: string, password: string) => {
-    const cred = await signInWithEmailAndPassword(auth, email, password);
-    await ensureProfile(cred.user);
-  };
-
-  const signup = async (email: string, password: string, name: string) => {
-    const cred = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(cred.user, { displayName: name });
-    await ensureProfile(cred.user, name);
-  };
-
-  const loginWithGoogle = async () => {
-    const provider = new GoogleAuthProvider();
-    const cred = await signInWithPopup(auth, provider);
-    await ensureProfile(cred.user);
-  };
-
-  const logout = async () => {
-    if (isDemo) {
-      setIsDemo(false);
-      setProfile(null);
-      return;
-    }
-    await signOut(auth);
-  };
-
-  const resetPassword = (email: string) =>
-    sendPasswordResetEmail(auth, email, {
-      url: window.location.origin + "/login",
-    });
+  // Always in demo mode for now — Firebase auth removed temporarily
+  const [profile, setProfile] = useState<UserProfile>(loadProfile);
 
   const updateUserProfile = async (data: Partial<UserProfile>) => {
-    if (isDemo) {
-      setProfile((prev) => (prev ? { ...prev, ...data } : null));
-      return;
-    }
-    if (!user) throw new Error("Not authenticated");
-    const ref = doc(db, "users", user.uid);
-    await updateDoc(ref, data);
-    setProfile((prev) => (prev ? { ...prev, ...data } : null));
-    if (data.name) {
-      await updateProfile(user, { displayName: data.name });
-    }
-  };
-
-  const enableDemoMode = () => {
-    setIsDemo(true);
-    setProfile(DEMO_PROFILE);
-    setLoading(false);
+    const updated = { ...profile, ...data };
+    setProfile(updated);
+    localStorage.setItem("wl_profile", JSON.stringify(updated));
   };
 
   return (
     <AuthContext.Provider
       value={{
-        user: isDemo ? ({ uid: "demo", displayName: "Demo User", email: "demo@example.com" } as any) : user,
-        loading,
-        isDemo,
+        user: DEMO_USER as any,
+        loading: false,
+        isDemo: true,
         profile,
-        login,
-        signup,
-        loginWithGoogle,
-        logout,
-        resetPassword,
+        login: async () => {},
+        signup: async () => {},
+        loginWithGoogle: async () => {},
+        logout: async () => { /* will implement later */ },
+        resetPassword: async () => {},
         updateUserProfile,
-        refreshProfile,
-        enableDemoMode,
+        refreshProfile: async () => {},
+        enableDemoMode: () => {},
       }}
     >
       {children}
