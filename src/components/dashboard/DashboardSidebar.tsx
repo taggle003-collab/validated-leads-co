@@ -8,7 +8,7 @@ import {
   SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
   SidebarFooter, useSidebar,
 } from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -29,7 +29,7 @@ export function DashboardSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const location = useLocation();
-  const { user, logout } = useAuth();
+  const { user, logout, profile } = useAuth();
   const navigate = useNavigate();
 
   const isActive = (path: string) => location.pathname === path;
@@ -74,12 +74,16 @@ export function DashboardSidebar() {
         {!collapsed ? (
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8 bg-primary/20">
-              <AvatarFallback className="bg-primary/20 text-primary text-xs">
-                {user?.displayName?.[0] || user?.email?.[0] || "U"}
-              </AvatarFallback>
+              {profile?.profileImage ? (
+                <AvatarImage src={profile.profileImage} alt="Profile" />
+              ) : (
+                <AvatarFallback className="bg-primary/20 text-primary text-xs">
+                  {profile?.name?.[0] || user?.displayName?.[0] || user?.email?.[0] || "U"}
+                </AvatarFallback>
+              )}
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{user?.displayName || "User"}</p>
+              <p className="text-sm font-medium truncate">{profile?.name || user?.displayName || "User"}</p>
               <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
             </div>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={handleLogout}>
@@ -88,9 +92,13 @@ export function DashboardSidebar() {
           </div>
         ) : (
           <Avatar className="h-8 w-8 bg-primary/20 mx-auto">
-            <AvatarFallback className="bg-primary/20 text-primary text-xs">
-              {user?.displayName?.[0] || "U"}
-            </AvatarFallback>
+            {profile?.profileImage ? (
+              <AvatarImage src={profile.profileImage} alt="Profile" />
+            ) : (
+              <AvatarFallback className="bg-primary/20 text-primary text-xs">
+                {profile?.name?.[0] || user?.displayName?.[0] || "U"}
+              </AvatarFallback>
+            )}
           </Avatar>
         )}
       </SidebarFooter>
