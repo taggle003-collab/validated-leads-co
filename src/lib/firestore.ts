@@ -21,6 +21,10 @@ export interface Project {
   slug: string;
   earlyAccessDate: string;
   launchDate: string;
+  tagline: string;
+  features: string[];
+  websiteUrl: string;
+  category: string;
   status: "active" | "launched" | "draft";
   userId: string;
   createdAt: string;
