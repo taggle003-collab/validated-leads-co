@@ -79,7 +79,7 @@ const WaitlistUsersPage = () => {
                       </Badge>
                     )}
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">{s.createdAt?.toDate?.()?.toLocaleDateString() || "—"}</TableCell>
+                  <TableCell className="text-muted-foreground text-sm">{s.createdAt ? new Date(s.createdAt).toLocaleDateString() : "—"}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

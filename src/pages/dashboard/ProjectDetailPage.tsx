@@ -165,7 +165,7 @@ const ProjectDetailPage = () => {
                         )}
                       </TableCell>
                       <TableCell className="text-muted-foreground text-sm">
-                        {u.createdAt?.toDate?.()?.toLocaleDateString() || "—"}
+                        {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
                       </TableCell>
                     </TableRow>
                   ))}

@@ -73,7 +73,7 @@ const PaymentsPage = () => {
                       {p.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">{p.createdAt?.toDate?.()?.toLocaleDateString() || "—"}</TableCell>
+                  <TableCell className="text-muted-foreground text-sm">{p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "—"}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

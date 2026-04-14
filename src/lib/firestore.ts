@@ -1,8 +1,17 @@
-import {
-  collection, doc, addDoc, updateDoc, deleteDoc, getDocs, getDoc,
-  query, where, orderBy, serverTimestamp, Timestamp,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
+// localStorage-based data layer (replaces Firebase Firestore)
+// Will be migrated to Supabase/Firebase later
+
+const getStore = <T>(key: string): T[] => {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "[]");
+  } catch { return []; }
+};
+
+const setStore = <T>(key: string, data: T[]) => {
+  localStorage.setItem(key, JSON.stringify(data));
+};
+
+const genId = () => crypto.randomUUID?.() || Math.random().toString(36).slice(2);
 
 // === PROJECTS ===
 export interface Project {
@@ -14,37 +23,42 @@ export interface Project {
   launchDate: string;
   status: "active" | "launched" | "draft";
   userId: string;
-  createdAt: Timestamp;
+  createdAt: string;
 }
 
 export const createProject = async (userId: string, data: Omit<Project, "id" | "userId" | "createdAt" | "status">) => {
-  const ref = await addDoc(collection(db, "projects"), {
+  const projects = getStore<Project>("wl_projects");
+  const project: Project = {
     ...data,
+    id: genId(),
     userId,
     status: "active",
-    createdAt: serverTimestamp(),
-  });
-  return ref.id;
+    createdAt: new Date().toISOString(),
+  };
+  projects.unshift(project);
+  setStore("wl_projects", projects);
+  return project.id;
 };
 
 export const getUserProjects = async (userId: string) => {
-  const q = query(collection(db, "projects"), where("userId", "==", userId), orderBy("createdAt", "desc"));
-  const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Project));
+  return getStore<Project>("wl_projects").filter((p) => p.userId === userId);
 };
 
 export const getProject = async (projectId: string) => {
-  const snap = await getDoc(doc(db, "projects", projectId));
-  if (!snap.exists()) return null;
-  return { id: snap.id, ...snap.data() } as Project;
+  return getStore<Project>("wl_projects").find((p) => p.id === projectId) || null;
 };
 
 export const updateProject = async (projectId: string, data: Partial<Project>) => {
-  await updateDoc(doc(db, "projects", projectId), data);
+  const projects = getStore<Project>("wl_projects");
+  const idx = projects.findIndex((p) => p.id === projectId);
+  if (idx >= 0) {
+    projects[idx] = { ...projects[idx], ...data };
+    setStore("wl_projects", projects);
+  }
 };
 
 export const deleteProject = async (projectId: string) => {
-  await deleteDoc(doc(db, "projects", projectId));
+  setStore("wl_projects", getStore<Project>("wl_projects").filter((p) => p.id !== projectId));
 };
 
 // === WAITLIST SIGNUPS ===
@@ -53,39 +67,25 @@ export interface WaitlistSignup {
   projectId: string;
   email: string;
   plan: "paid" | "free";
-  createdAt: Timestamp;
+  createdAt: string;
 }
 
 export const addWaitlistSignup = async (projectId: string, email: string, plan: "paid" | "free") => {
-  const ref = await addDoc(collection(db, "waitlist_signups"), {
-    projectId,
-    email,
-    plan,
-    createdAt: serverTimestamp(),
-  });
-  return ref.id;
+  const signups = getStore<WaitlistSignup>("wl_signups");
+  const signup: WaitlistSignup = { id: genId(), projectId, email, plan, createdAt: new Date().toISOString() };
+  signups.unshift(signup);
+  setStore("wl_signups", signups);
+  return signup.id;
 };
 
 export const getProjectSignups = async (projectId: string) => {
-  const q = query(collection(db, "waitlist_signups"), where("projectId", "==", projectId), orderBy("createdAt", "desc"));
-  const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as WaitlistSignup));
+  return getStore<WaitlistSignup>("wl_signups").filter((s) => s.projectId === projectId);
 };
 
 export const getUserAllSignups = async (userId: string) => {
   const projects = await getUserProjects(userId);
-  const projectIds = projects.map((p) => p.id);
-  if (projectIds.length === 0) return [];
-  // Firestore 'in' supports up to 30
-  const chunks = [];
-  for (let i = 0; i < projectIds.length; i += 30) chunks.push(projectIds.slice(i, i + 30));
-  const all: WaitlistSignup[] = [];
-  for (const chunk of chunks) {
-    const q = query(collection(db, "waitlist_signups"), where("projectId", "in", chunk), orderBy("createdAt", "desc"));
-    const snap = await getDocs(q);
-    all.push(...snap.docs.map((d) => ({ id: d.id, ...d.data() } as WaitlistSignup)));
-  }
-  return all;
+  const ids = new Set(projects.map((p) => p.id));
+  return getStore<WaitlistSignup>("wl_signups").filter((s) => ids.has(s.projectId));
 };
 
 // === PAYMENTS ===
@@ -97,36 +97,25 @@ export interface Payment {
   status: "completed" | "pending" | "failed";
   provider: string;
   providerId?: string;
-  createdAt: Timestamp;
+  createdAt: string;
 }
 
 export const addPayment = async (data: Omit<Payment, "id" | "createdAt">) => {
-  const ref = await addDoc(collection(db, "payments"), {
-    ...data,
-    createdAt: serverTimestamp(),
-  });
-  return ref.id;
+  const payments = getStore<Payment>("wl_payments");
+  const payment: Payment = { ...data, id: genId(), createdAt: new Date().toISOString() };
+  payments.unshift(payment);
+  setStore("wl_payments", payments);
+  return payment.id;
 };
 
 export const getUserPayments = async (userId: string) => {
   const projects = await getUserProjects(userId);
-  const projectIds = projects.map((p) => p.id);
-  if (projectIds.length === 0) return [];
-  const chunks = [];
-  for (let i = 0; i < projectIds.length; i += 30) chunks.push(projectIds.slice(i, i + 30));
-  const all: Payment[] = [];
-  for (const chunk of chunks) {
-    const q = query(collection(db, "payments"), where("projectId", "in", chunk), orderBy("createdAt", "desc"));
-    const snap = await getDocs(q);
-    all.push(...snap.docs.map((d) => ({ id: d.id, ...d.data() } as Payment)));
-  }
-  return all;
+  const ids = new Set(projects.map((p) => p.id));
+  return getStore<Payment>("wl_payments").filter((p) => ids.has(p.projectId));
 };
 
 export const getProjectPayments = async (projectId: string) => {
-  const q = query(collection(db, "payments"), where("projectId", "==", projectId), orderBy("createdAt", "desc"));
-  const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Payment));
+  return getStore<Payment>("wl_payments").filter((p) => p.projectId === projectId);
 };
 
 // === STATS HELPERS ===
