@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Mail, Lock, User, ArrowRight } from "lucide-react";
+import { checkRateLimit, formatRemainingTime } from "@/lib/rateLimit";
 import Navbar from "@/components/Navbar";
 
 const Signup = () => {
@@ -20,6 +21,8 @@ const Signup = () => {
     e.preventDefault();
     if (!name || !email || !password) { toast.error("Fill in all fields"); return; }
     if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
+    const { allowed, remainingMs } = checkRateLimit("signup", 3, 15 * 60 * 1000);
+    if (!allowed) { toast.error(`Too many attempts. Try again in ${formatRemainingTime(remainingMs)}`); return; }
     setLoading(true);
     try {
       await signup(email, password, name);
