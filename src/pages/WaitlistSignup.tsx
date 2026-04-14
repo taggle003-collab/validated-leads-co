@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { CreditCard, Zap, CheckCircle2, Users, Crown, Star, Globe, Calendar, ArrowRight, Shield, Sparkles } from "lucide-react";
-import { getProject, addWaitlistSignup, addPayment, getProjectStats } from "@/lib/firestore";
+import { getProject, getProjectBySlug, addWaitlistSignup, addPayment, getProjectStats } from "@/lib/firestore";
 import type { Project } from "@/lib/firestore";
 import { supabase } from "@/integrations/supabase/client";
 import { checkRateLimit, formatRemainingTime } from "@/lib/rateLimit";
@@ -32,7 +32,8 @@ const WaitlistSignup = () => {
     }
 
     (async () => {
-      const storedProject = await getProject(projectId);
+      // Try by ID first, then by slug
+      const storedProject = await getProject(projectId) || await getProjectBySlug(projectId);
       const previewProject = decodeProjectPreview(searchParams.get("preview"), projectId);
       const fallbackProject = projectId === "demo" ? createDemoProject(projectId) : null;
       const resolvedProject = storedProject || previewProject || fallbackProject;

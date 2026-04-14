@@ -78,16 +78,15 @@ const ProjectDetailPage = () => {
     } catch { toast.error("Failed to delete"); }
   };
 
-  const waitlistUrl = id ? (() => {
-    const url = new URL(`/waitlist/${id}`, window.location.origin);
+  const waitlistUrl = (() => {
+    const slug = project?.slug || id || "demo";
+    const url = new URL(`/waitlist/${slug}`, window.location.origin);
     const preview = encodeProjectPreview(project ?? null);
-
     if (preview) {
       url.searchParams.set("preview", preview);
     }
-
     return url.toString();
-  })() : `${window.location.origin}/waitlist/demo`;
+  })();
 
   if (isLoading) {
     return <div className="flex justify-center py-12"><div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>;

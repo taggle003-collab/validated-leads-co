@@ -52,6 +52,10 @@ export const getProject = async (projectId: string) => {
   return getStore<Project>("wl_projects").find((p) => p.id === projectId) || null;
 };
 
+export const getProjectBySlug = async (slug: string) => {
+  return getStore<Project>("wl_projects").find((p) => p.slug === slug) || null;
+};
+
 export const updateProject = async (projectId: string, data: Partial<Project>) => {
   const projects = getStore<Project>("wl_projects");
   const idx = projects.findIndex((p) => p.id === projectId);
