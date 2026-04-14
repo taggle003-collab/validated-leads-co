@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProject, getProjectSignups, updateProject, deleteProject, getProjectStats } from "@/lib/firestore";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { encodeProjectPreview } from "@/lib/projectPreview";
 
 const ProjectDetailPage = () => {
   const { id } = useParams();
@@ -77,14 +78,41 @@ const ProjectDetailPage = () => {
     } catch { toast.error("Failed to delete"); }
   };
 
-  const waitlistUrl = `${window.location.origin}/waitlist/${id}`;
+  const waitlistUrl = id ? (() => {
+    const url = new URL(`/waitlist/${id}`, window.location.origin);
+    const preview = encodeProjectPreview(project ?? null);
+
+    if (preview) {
+      url.searchParams.set("preview", preview);
+    }
+
+    return url.toString();
+  })() : `${window.location.origin}/waitlist/demo`;
 
   if (isLoading) {
     return <div className="flex justify-center py-12"><div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>;
   }
 
   if (!project) {
-    return <div className="text-center py-12 text-muted-foreground">Project not found</div>;
+    return (
+      <Card className="glass rounded-2xl border-border p-8 text-center max-w-xl mx-auto space-y-4">
+        <div className="space-y-2">
+          <h1 className="text-2xl font-bold">Project not found</h1>
+          <p className="text-sm text-muted-foreground">
+            This preview link no longer has local project data. Create a fresh waitlist or open the sample page to test the experience.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={() => navigate("/dashboard/projects/new")}>
+            Create New Project
+          </Button>
+          <Button variant="outline" onClick={() => window.location.assign("/waitlist/demo")}>
+            Open Sample Waitlist
+          </Button>
+        </div>
+      </Card>
+    );
   }
 
   return (
