@@ -16,12 +16,21 @@ serve(async (req) => {
       throw new Error("DODO_PAYMENTS_API_KEY is not configured");
     }
 
-    const { projectId, email, projectName } = await req.json();
+    const { projectId, email, projectName, projectPreview } = await req.json();
     if (!projectId || !email || !email.includes("@")) {
       return new Response(JSON.stringify({ error: "Invalid input" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    const origin = req.headers.get("origin") || "https://id-preview--a963a71a-a54b-49d4-a8e0-6edc882f669f.lovable.app";
+    const returnUrl = new URL(`/waitlist/${projectId}`, origin);
+    returnUrl.searchParams.set("payment", "success");
+    returnUrl.searchParams.set("email", email);
+
+    if (projectPreview) {
+      returnUrl.searchParams.set("preview", projectPreview);
     }
 
     // Create a payment link via Dodo Payments
@@ -57,7 +66,7 @@ serve(async (req) => {
           email: email,
           type: "early_access",
         },
-        return_url: `${req.headers.get("origin") || "https://id-preview--a963a71a-a54b-49d4-a8e0-6edc882f669f.lovable.app"}/waitlist/${projectId}?payment=success&email=${encodeURIComponent(email)}`,
+         return_url: returnUrl.toString(),
       }),
     });
 

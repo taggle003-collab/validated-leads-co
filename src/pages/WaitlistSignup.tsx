@@ -10,6 +10,7 @@ import { getProject, addWaitlistSignup, addPayment, getProjectStats } from "@/li
 import type { Project } from "@/lib/firestore";
 import { supabase } from "@/integrations/supabase/client";
 import { checkRateLimit, formatRemainingTime } from "@/lib/rateLimit";
+import { createDemoProject, decodeProjectPreview, encodeProjectPreview } from "@/lib/projectPreview";
 
 const WaitlistSignup = () => {
   const { projectId } = useParams();
@@ -25,18 +26,34 @@ const WaitlistSignup = () => {
   const [paymentSuccess, setPaymentSuccess] = useState(false);
 
   useEffect(() => {
-    if (!projectId) return;
+    if (!projectId) {
+      setPageLoading(false);
+      return;
+    }
+
     (async () => {
-      const p = await getProject(projectId);
-      setProject(p);
-      if (p) {
+      const storedProject = await getProject(projectId);
+      const previewProject = decodeProjectPreview(searchParams.get("preview"), projectId);
+      const fallbackProject = projectId === "demo" ? createDemoProject(projectId) : null;
+      const resolvedProject = storedProject || previewProject || fallbackProject;
+
+      setProject(resolvedProject);
+
+      if (resolvedProject) {
         const stats = await getProjectStats(projectId);
-        setSignupCount(stats.total);
-        setPaidCount(stats.paid);
+
+        if (stats.total > 0 || storedProject || previewProject) {
+          setSignupCount(stats.total);
+          setPaidCount(stats.paid);
+        } else if (projectId === "demo") {
+          setSignupCount(128);
+          setPaidCount(31);
+        }
       }
+
       setPageLoading(false);
     })();
-  }, [projectId]);
+  }, [projectId, searchParams]);
 
   useEffect(() => {
     const paymentStatus = searchParams.get("payment");
@@ -68,7 +85,7 @@ const WaitlistSignup = () => {
     try {
       if (selectedPlan === "paid") {
         const { data, error } = await supabase.functions.invoke("create-checkout", {
-          body: { projectId, email, projectName: project?.name },
+          body: { projectId, email, projectName: project?.name, projectPreview: encodeProjectPreview(project) },
         });
         if (error) throw error;
         if (data?.payment_link) { window.location.href = data.payment_link; return; }
@@ -95,11 +112,22 @@ const WaitlistSignup = () => {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">Waitlist not found</h1>
-          <p className="text-muted-foreground mt-2">This waitlist doesn't exist or has been removed.</p>
-        </div>
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <Card className="w-full max-w-lg rounded-2xl border-border p-8 text-center">
+          <h1 className="text-2xl font-bold">Waitlist preview expired</h1>
+          <p className="text-muted-foreground mt-2">
+            This link was opened without saved preview data. Open the sample waitlist to test the page, or create a new one from your dashboard.
+          </p>
+
+          <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+            <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={() => window.location.assign("/waitlist/demo")}>
+              Open sample waitlist
+            </Button>
+            <Button variant="outline" onClick={() => window.location.assign("/dashboard/projects/new")}>
+              Create a new waitlist
+            </Button>
+          </div>
+        </Card>
       </div>
     );
   }
