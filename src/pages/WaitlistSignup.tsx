@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { CreditCard, Zap, CheckCircle2, Users, Crown, Star } from "lucide-react";
+import { CreditCard, Zap, CheckCircle2, Users, Crown, Star, Globe, Calendar, ArrowRight, Shield, Sparkles } from "lucide-react";
 import { getProject, addWaitlistSignup, addPayment, getProjectStats } from "@/lib/firestore";
 import type { Project } from "@/lib/firestore";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,7 +38,6 @@ const WaitlistSignup = () => {
     })();
   }, [projectId]);
 
-  // Handle payment success callback
   useEffect(() => {
     const paymentStatus = searchParams.get("payment");
     const paymentEmail = searchParams.get("email");
@@ -46,13 +45,7 @@ const WaitlistSignup = () => {
       (async () => {
         try {
           await addWaitlistSignup(projectId, paymentEmail, "paid");
-          await addPayment({
-            projectId,
-            email: paymentEmail,
-            amount: 1,
-            status: "completed",
-            provider: "dodo",
-          });
+          await addPayment({ projectId, email: paymentEmail, amount: 1, status: "completed", provider: "dodo" });
           setEmail(paymentEmail);
           setSelectedPlan("paid");
           setPaymentSuccess(true);
@@ -66,7 +59,7 @@ const WaitlistSignup = () => {
 
   const handleSubmit = async () => {
     if (!email || !email.includes("@")) { toast.error("Please enter a valid email"); return; }
-    if (!selectedPlan) { toast.error("Please select an option"); return; }
+    if (!selectedPlan) { toast.error("Please select a plan"); return; }
     if (!projectId) return;
     const { allowed, remainingMs } = checkRateLimit("waitlist_signup", 3, 10 * 60 * 1000);
     if (!allowed) { toast.error(`Too many signups. Try again in ${formatRemainingTime(remainingMs)}`); return; }
@@ -74,15 +67,11 @@ const WaitlistSignup = () => {
     setLoading(true);
     try {
       if (selectedPlan === "paid") {
-        // Create checkout session via Dodo Payments
         const { data, error } = await supabase.functions.invoke("create-checkout", {
           body: { projectId, email, projectName: project?.name },
         });
         if (error) throw error;
-        if (data?.payment_link) {
-          window.location.href = data.payment_link;
-          return;
-        }
+        if (data?.payment_link) { window.location.href = data.payment_link; return; }
         throw new Error("Failed to create payment link");
       } else {
         await addWaitlistSignup(projectId, email, "free");
@@ -98,7 +87,7 @@ const WaitlistSignup = () => {
 
   if (pageLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -106,10 +95,9 @@ const WaitlistSignup = () => {
 
   if (!project) {
     return (
-      <div className="min-h-screen">
-        <Navbar />
-        <div className="container mx-auto px-4 pt-32 text-center">
-          <h1 className="text-2xl font-bold">Project not found</h1>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold">Waitlist not found</h1>
           <p className="text-muted-foreground mt-2">This waitlist doesn't exist or has been removed.</p>
         </div>
       </div>
@@ -117,129 +105,263 @@ const WaitlistSignup = () => {
   }
 
   if (submitted) {
-    return (
-      <div className="min-h-screen">
-        <Navbar />
-        <div className="container mx-auto px-4 pt-32 flex items-center justify-center">
-          <Card className="glass rounded-2xl p-10 max-w-md text-center border-primary/20 glow">
-            <div className="flex justify-center mb-6">
-              <div className={`flex h-16 w-16 items-center justify-center rounded-full ${
-                selectedPlan === "paid" 
-                  ? "bg-gradient-to-br from-yellow-400 to-amber-500" 
-                  : "bg-gradient-to-br from-primary to-accent"
-              } animate-pulse-glow`}>
-                {selectedPlan === "paid" ? (
-                  <Star className="h-8 w-8 text-white" />
-                ) : (
-                  <CheckCircle2 className="h-8 w-8 text-primary-foreground" />
-                )}
-              </div>
-            </div>
-            {selectedPlan === "paid" && (
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-yellow-400/20 to-amber-500/20 border border-yellow-400/30 px-3 py-1 text-xs font-semibold text-yellow-400 mb-4">
-                <Crown className="h-3 w-3" /> Priority Member
-              </div>
-            )}
-            <h2 className="text-2xl font-bold mb-2">
-              {selectedPlan === "paid" ? "You're in! 🎉" : "You're on the list!"}
-            </h2>
-            <p className="text-muted-foreground mb-4">
-              {selectedPlan === "paid"
-                ? `Welcome to early access for ${project.name}. You'll get priority access${project.earlyAccessDate ? ` on ${project.earlyAccessDate}` : ""} before everyone else!`
-                : `You'll get access to ${project.name} when it launches.${project.launchDate ? ` Expected: ${project.launchDate}` : ""}`}
-            </p>
-            {selectedPlan === "paid" && (
-              <div className="bg-primary/5 border border-primary/20 rounded-xl p-3 mb-4">
-                <p className="text-xs text-primary font-medium">✨ Priority perks unlocked</p>
-                <p className="text-xs text-muted-foreground mt-1">Early access · Priority support · Founding member badge</p>
-              </div>
-            )}
-            <p className="text-sm text-muted-foreground">
-              We'll send updates to <span className="text-foreground font-medium">{email}</span>
-            </p>
-          </Card>
-        </div>
-      </div>
-    );
+    return <SuccessView project={project} email={email} selectedPlan={selectedPlan} />;
   }
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <div className="container mx-auto px-4 pt-28 pb-12">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary mb-4">
-              <Users className="h-3 w-3" />
-              {signupCount.toLocaleString()} people on the waitlist
-              {paidCount > 0 && <span className="text-yellow-400">· {paidCount} priority</span>}
+    <div className="min-h-screen bg-background">
+      {/* Hero Section */}
+      <div className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
+        <div className="container mx-auto px-4 pt-16 pb-8 relative">
+          <div className="max-w-3xl mx-auto text-center">
+            {project.category && (
+              <Badge variant="outline" className="mb-4 text-xs border-primary/30 text-primary">
+                {project.category}
+              </Badge>
+            )}
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4">{project.name}</h1>
+            {project.tagline && (
+              <p className="text-lg sm:text-xl text-muted-foreground mb-6">{project.tagline}</p>
+            )}
+            <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+              <div className="flex items-center gap-1.5">
+                <Users className="h-4 w-4" />
+                <span>{signupCount.toLocaleString()} on the waitlist</span>
+              </div>
+              {paidCount > 0 && (
+                <div className="flex items-center gap-1.5 text-yellow-400">
+                  <Crown className="h-4 w-4" />
+                  <span>{paidCount} priority members</span>
+                </div>
+              )}
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold mb-4">{project.name}</h1>
-            <p className="text-muted-foreground max-w-lg mx-auto">{project.description}</p>
           </div>
+        </div>
+      </div>
 
-          <div className="mb-6">
-            <Input type="email" placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-secondary border-border h-12 text-base rounded-xl" />
-          </div>
+      <div className="container mx-auto px-4 pb-16">
+        <div className="max-w-3xl mx-auto space-y-10">
 
-          <div className="grid sm:grid-cols-2 gap-4 mb-6">
-            <Card className={`rounded-2xl p-6 cursor-pointer transition-all duration-200 relative overflow-hidden ${selectedPlan === "paid" ? "border-yellow-400/50 bg-yellow-400/5 shadow-lg shadow-yellow-400/10" : "glass hover:border-yellow-400/30"}`} onClick={() => setSelectedPlan("paid")}>
-              {selectedPlan === "paid" && (
-                <div className="absolute top-0 right-0 bg-gradient-to-l from-yellow-400 to-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-bl-lg">
-                  RECOMMENDED
-                </div>
-              )}
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500">
-                  <Crown className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <p className="font-semibold">Early Access</p>
-                  <p className="text-yellow-400 text-sm font-bold">$1</p>
-                </div>
+          {/* About Section */}
+          <section>
+            <h2 className="text-xl font-semibold mb-3">About</h2>
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{project.description}</p>
+            {project.websiteUrl && (
+              <a href={project.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline mt-3">
+                <Globe className="h-3.5 w-3.5" /> Visit website
+              </a>
+            )}
+          </section>
+
+          {/* Features */}
+          {project.features && project.features.length > 0 && (
+            <section>
+              <h2 className="text-xl font-semibold mb-4">What you'll get</h2>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {project.features.map((feature, i) => (
+                  <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-secondary/50 border border-border">
+                    <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <span className="text-sm">{feature}</span>
+                  </div>
+                ))}
               </div>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2"><Star className="h-3.5 w-3.5 text-yellow-400" />Priority access before launch</li>
-                <li className="flex items-center gap-2"><Star className="h-3.5 w-3.5 text-yellow-400" />Priority support & updates</li>
-                <li className="flex items-center gap-2"><Star className="h-3.5 w-3.5 text-yellow-400" />Founding member badge</li>
-              </ul>
-              {project.earlyAccessDate && (
-                <p className="text-xs text-yellow-400/70 mt-3">Access date: {project.earlyAccessDate}</p>
-              )}
-            </Card>
-
-            <Card className={`rounded-2xl p-6 cursor-pointer transition-all duration-200 ${selectedPlan === "free" ? "border-accent bg-accent/5" : "glass hover:border-border"}`} onClick={() => setSelectedPlan("free")}>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary">
-                  <Zap className="h-5 w-5 text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="font-semibold">Free Waitlist</p>
-                  <p className="text-muted-foreground text-sm">$0</p>
-                </div>
-              </div>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground" />Access on launch day</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground" />Email updates</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground" />Standard support</li>
-              </ul>
-              {project.launchDate && (
-                <p className="text-xs text-muted-foreground/70 mt-3">Launch date: {project.launchDate}</p>
-              )}
-            </Card>
-          </div>
-
-          <Button variant="hero" size="xl" className="w-full" onClick={handleSubmit} disabled={loading}>
-            {loading ? "Processing..." : selectedPlan === "paid" ? (<><CreditCard className="h-5 w-5" /> Pay $1 & Get Priority Access</>) : "Join Free Waitlist"}
-          </Button>
-
-          {selectedPlan === "paid" && (
-            <p className="text-center text-xs text-muted-foreground mt-3">Secure payment via Dodo Payments · One-time $1 charge</p>
+            </section>
           )}
+
+          {/* Timeline */}
+          {(project.earlyAccessDate || project.launchDate) && (
+            <section>
+              <h2 className="text-xl font-semibold mb-4">Timeline</h2>
+              <div className="flex flex-col sm:flex-row gap-4">
+                {project.earlyAccessDate && (
+                  <Card className="flex-1 rounded-xl p-4 border-yellow-400/20 bg-yellow-400/5">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Calendar className="h-4 w-4 text-yellow-400" />
+                      <span className="text-xs font-medium text-yellow-400">Early Access</span>
+                    </div>
+                    <p className="text-lg font-bold">{new Date(project.earlyAccessDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Paid members get access first</p>
+                  </Card>
+                )}
+                {project.launchDate && (
+                  <Card className="flex-1 rounded-xl p-4 border-border">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-xs font-medium text-muted-foreground">Public Launch</span>
+                    </div>
+                    <p className="text-lg font-bold">{new Date(project.launchDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Free waitlist members get access</p>
+                  </Card>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Signup Section */}
+          <section id="signup">
+            <Card className="rounded-2xl p-6 sm:p-8 border-primary/20 bg-gradient-to-b from-primary/5 to-transparent">
+              <h2 className="text-2xl font-bold text-center mb-2">Join the Waitlist</h2>
+              <p className="text-center text-muted-foreground mb-6">Enter your email and choose your plan</p>
+
+              {/* Email Input */}
+              <div className="max-w-md mx-auto mb-6">
+                <Input
+                  type="email"
+                  placeholder="your@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="bg-secondary border-border h-12 text-base rounded-xl text-center"
+                />
+              </div>
+
+              {/* Plan Selection */}
+              <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                {/* Paid Plan */}
+                <Card
+                  className={`rounded-2xl p-5 cursor-pointer transition-all duration-200 relative overflow-hidden ${
+                    selectedPlan === "paid"
+                      ? "border-yellow-400/50 bg-yellow-400/5 shadow-lg shadow-yellow-400/10 ring-2 ring-yellow-400/30"
+                      : "border-border hover:border-yellow-400/30"
+                  }`}
+                  onClick={() => setSelectedPlan("paid")}
+                >
+                  <div className="absolute top-0 right-0 bg-gradient-to-l from-yellow-400 to-amber-500 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-bl-lg">
+                    RECOMMENDED
+                  </div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500">
+                      <Crown className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-semibold">Early Access</p>
+                      <p className="text-yellow-400 text-lg font-bold">$1</p>
+                    </div>
+                  </div>
+                  <ul className="space-y-2.5 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2"><Star className="h-3.5 w-3.5 text-yellow-400 shrink-0" /> Get access before everyone else</li>
+                    <li className="flex items-center gap-2"><Star className="h-3.5 w-3.5 text-yellow-400 shrink-0" /> Priority support & updates</li>
+                    <li className="flex items-center gap-2"><Star className="h-3.5 w-3.5 text-yellow-400 shrink-0" /> Founding member badge</li>
+                    <li className="flex items-center gap-2"><Star className="h-3.5 w-3.5 text-yellow-400 shrink-0" /> Skip the line on launch day</li>
+                  </ul>
+                  {project.earlyAccessDate && (
+                    <div className="mt-4 pt-3 border-t border-yellow-400/20">
+                      <p className="text-xs text-yellow-400">
+                        Access on {new Date(project.earlyAccessDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                      </p>
+                    </div>
+                  )}
+                </Card>
+
+                {/* Free Plan */}
+                <Card
+                  className={`rounded-2xl p-5 cursor-pointer transition-all duration-200 ${
+                    selectedPlan === "free"
+                      ? "border-primary bg-primary/5 ring-2 ring-primary/30"
+                      : "border-border hover:border-border"
+                  }`}
+                  onClick={() => setSelectedPlan("free")}
+                >
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary">
+                      <Zap className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <p className="font-semibold">Free Waitlist</p>
+                      <p className="text-muted-foreground text-lg font-bold">$0</p>
+                    </div>
+                  </div>
+                  <ul className="space-y-2.5 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> Access on public launch day</li>
+                    <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> Email updates on progress</li>
+                    <li className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> Standard support</li>
+                  </ul>
+                  {project.launchDate && (
+                    <div className="mt-4 pt-3 border-t border-border">
+                      <p className="text-xs text-muted-foreground">
+                        Access on {new Date(project.launchDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                      </p>
+                    </div>
+                  )}
+                </Card>
+              </div>
+
+              {/* Submit Button */}
+              <Button
+                className={`w-full h-12 text-base font-semibold rounded-xl ${
+                  selectedPlan === "paid"
+                    ? "bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-black"
+                    : "bg-gradient-to-r from-primary to-accent text-primary-foreground"
+                }`}
+                onClick={handleSubmit}
+                disabled={loading}
+              >
+                {loading ? (
+                  "Processing..."
+                ) : selectedPlan === "paid" ? (
+                  <><CreditCard className="h-5 w-5" /> Pay $1 & Get Early Access</>
+                ) : selectedPlan === "free" ? (
+                  <>Join Free Waitlist <ArrowRight className="h-5 w-5" /></>
+                ) : (
+                  "Select a plan above"
+                )}
+              </Button>
+
+              {selectedPlan === "paid" && (
+                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-3">
+                  <Shield className="h-3.5 w-3.5" />
+                  <span>Secure payment via Dodo Payments · One-time $1 charge</span>
+                </div>
+              )}
+            </Card>
+          </section>
+
+          {/* Footer */}
+          <div className="text-center text-xs text-muted-foreground pt-4">
+            <p>Powered by <span className="text-foreground font-medium">Validated Waitlist</span></p>
+          </div>
         </div>
       </div>
     </div>
   );
 };
+
+const SuccessView = ({ project, email, selectedPlan }: { project: Project; email: string; selectedPlan: "paid" | "free" | null }) => (
+  <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <Card className="rounded-2xl p-10 max-w-md text-center border-primary/20">
+      <div className="flex justify-center mb-6">
+        <div className={`flex h-16 w-16 items-center justify-center rounded-full ${
+          selectedPlan === "paid"
+            ? "bg-gradient-to-br from-yellow-400 to-amber-500"
+            : "bg-gradient-to-br from-primary to-accent"
+        }`}>
+          {selectedPlan === "paid" ? <Star className="h-8 w-8 text-white" /> : <CheckCircle2 className="h-8 w-8 text-primary-foreground" />}
+        </div>
+      </div>
+      {selectedPlan === "paid" && (
+        <Badge className="mb-4 bg-gradient-to-r from-yellow-400/20 to-amber-500/20 border-yellow-400/30 text-yellow-400">
+          <Crown className="h-3 w-3 mr-1" /> Priority Member
+        </Badge>
+      )}
+      <h2 className="text-2xl font-bold mb-2">
+        {selectedPlan === "paid" ? "You're in! 🎉" : "You're on the list!"}
+      </h2>
+      <p className="text-muted-foreground mb-4">
+        {selectedPlan === "paid"
+          ? `Welcome to early access for ${project.name}. You'll get priority access${project.earlyAccessDate ? ` on ${new Date(project.earlyAccessDate).toLocaleDateString("en-US", { month: "long", day: "numeric" })}` : ""} before everyone else!`
+          : `You'll get access to ${project.name} when it launches.${project.launchDate ? ` Expected: ${new Date(project.launchDate).toLocaleDateString("en-US", { month: "long", day: "numeric" })}` : ""}`}
+      </p>
+      {selectedPlan === "paid" && (
+        <div className="bg-primary/5 border border-primary/20 rounded-xl p-3 mb-4">
+          <p className="text-xs text-primary font-medium">✨ Priority perks unlocked</p>
+          <p className="text-xs text-muted-foreground mt-1">Early access · Priority support · Founding member badge</p>
+        </div>
+      )}
+      <p className="text-sm text-muted-foreground">
+        We'll send updates to <span className="text-foreground font-medium">{email}</span>
+      </p>
+    </Card>
+  </div>
+);
 
 export default WaitlistSignup;
