@@ -5,6 +5,48 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const TEST_BASE_URL = "https://test.dodopayments.com";
+const LIVE_BASE_URL = "https://live.dodopayments.com";
+
+const resolvePreferredBaseUrl = () => {
+  const rawEnvironment = (
+    Deno.env.get("DODO_PAYMENTS_ENVIRONMENT") ||
+    Deno.env.get("DODO_PAYMENTS_MODE") ||
+    "test_mode"
+  ).toLowerCase();
+
+  return rawEnvironment === "live" || rawEnvironment === "live_mode"
+    ? LIVE_BASE_URL
+    : TEST_BASE_URL;
+};
+
+const createCheckoutSession = async ({
+  baseUrl,
+  apiKey,
+  body,
+}: {
+  baseUrl: string;
+  apiKey: string;
+  body: string;
+}) => {
+  const response = await fetch(`${baseUrl}/checkouts`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body,
+  });
+
+  const responseText = await response.text();
+
+  return {
+    baseUrl,
+    response,
+    responseText,
+  };
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -33,47 +75,55 @@ serve(async (req) => {
       returnUrl.searchParams.set("preview", projectPreview);
     }
 
-    // Create a checkout session via Dodo Payments
-    // The creator gets 90% ($0.90), platform takes 10% ($0.10)
-    const DODO_MODE = Deno.env.get("DODO_PAYMENTS_MODE") || "test";
-    const baseUrl = DODO_MODE === "live"
-      ? "https://live.dodopayments.com"
-      : "https://test.dodopayments.com";
-
-    const response = await fetch(`${baseUrl}/checkouts`, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${DODO_API_KEY}`,
-        "Content-Type": "application/json",
+    const checkoutPayload = JSON.stringify({
+      customer: {
+        email,
+        name: email.split("@")[0],
       },
-      body: JSON.stringify({
-        customer: {
-          email: email,
-          name: email.split("@")[0],
+      product_cart: [
+        {
+          product_id: projectId,
+          quantity: 1,
         },
-        product_cart: [
-          {
-            product_id: projectId,
-            quantity: 1,
-          },
-        ],
-        return_url: returnUrl.toString(),
-        metadata: {
-          project_id: projectId,
-          project_name: projectName || "",
-          email: email,
-          type: "early_access",
-        },
-      }),
+      ],
+      return_url: returnUrl.toString(),
+      metadata: {
+        project_id: projectId,
+        project_name: projectName || "",
+        email,
+        type: "early_access",
+      },
     });
 
-    if (!response.ok) {
-      const errorBody = await response.text();
-      console.error("Dodo API error:", response.status, errorBody);
-      throw new Error(`Dodo Payments API error [${response.status}]: ${errorBody}`);
+    const preferredBaseUrl = resolvePreferredBaseUrl();
+    const fallbackBaseUrl = preferredBaseUrl === LIVE_BASE_URL ? TEST_BASE_URL : LIVE_BASE_URL;
+
+    let attempt = await createCheckoutSession({
+      baseUrl: preferredBaseUrl,
+      apiKey: DODO_API_KEY,
+      body: checkoutPayload,
+    });
+
+    if (attempt.response.status === 401) {
+      console.warn(`Dodo returned 401 on ${preferredBaseUrl}; retrying ${fallbackBaseUrl}`);
+      const retry = await createCheckoutSession({
+        baseUrl: fallbackBaseUrl,
+        apiKey: DODO_API_KEY,
+        body: checkoutPayload,
+      });
+
+      if (retry.response.ok) {
+        attempt = retry;
+      } else {
+        console.error("Dodo API error:", retry.response.status, retry.responseText);
+        throw new Error(`Dodo Payments API error [${retry.response.status}]: ${retry.responseText}`);
+      }
+    } else if (!attempt.response.ok) {
+      console.error("Dodo API error:", attempt.response.status, attempt.responseText);
+      throw new Error(`Dodo Payments API error [${attempt.response.status}]: ${attempt.responseText}`);
     }
 
-    const data = await response.json();
+    const data = JSON.parse(attempt.responseText);
 
     return new Response(JSON.stringify({ payment_link: data.checkout_url, payment_id: data.checkout_id }), {
       status: 200,
