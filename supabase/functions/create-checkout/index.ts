@@ -33,40 +33,37 @@ serve(async (req) => {
       returnUrl.searchParams.set("preview", projectPreview);
     }
 
-    // Create a payment link via Dodo Payments
+    // Create a checkout session via Dodo Payments
     // The creator gets 90% ($0.90), platform takes 10% ($0.10)
-    const response = await fetch("https://api.dodopayments.com/payments", {
+    const DODO_MODE = Deno.env.get("DODO_PAYMENTS_MODE") || "test";
+    const baseUrl = DODO_MODE === "live"
+      ? "https://live.dodopayments.com"
+      : "https://test.dodopayments.com";
+
+    const response = await fetch(`${baseUrl}/checkouts`, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${DODO_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        billing: {
-          city: "N/A",
-          country: "US",
-          state: "N/A",
-          street: "N/A",
-          zipcode: "00000",
-        },
         customer: {
           email: email,
           name: email.split("@")[0],
         },
-        payment_link: true,
         product_cart: [
           {
             product_id: projectId,
             quantity: 1,
           },
         ],
+        return_url: returnUrl.toString(),
         metadata: {
           project_id: projectId,
           project_name: projectName || "",
           email: email,
           type: "early_access",
         },
-         return_url: returnUrl.toString(),
       }),
     });
 
