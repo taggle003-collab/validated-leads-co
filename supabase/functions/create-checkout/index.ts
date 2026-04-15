@@ -75,7 +75,7 @@ serve(async (req) => {
 
     const data = await response.json();
 
-    return new Response(JSON.stringify({ payment_link: data.payment_link, payment_id: data.payment_id }), {
+    return new Response(JSON.stringify({ payment_link: data.checkout_url, payment_id: data.checkout_id }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
