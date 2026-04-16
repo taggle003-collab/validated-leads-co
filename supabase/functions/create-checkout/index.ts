@@ -167,10 +167,6 @@ const createCheckoutSession = async ({
     apiKey,
     method: "POST",
     path: "/checkouts",
-    headers: {
-      "Authorization": `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
     body,
   });
 };
@@ -226,7 +222,7 @@ serve(async (req) => {
       },
     });
 
-    let attempt = await createCheckoutSession({
+    const attempt = await createCheckoutSession({
       apiKey: DODO_API_KEY,
       body: checkoutPayload,
     });
