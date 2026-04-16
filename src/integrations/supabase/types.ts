@@ -14,7 +14,127 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          email: string
+          id: string
+          project_id: string
+          provider: string
+          provider_id: string | null
+          status: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          email: string
+          id?: string
+          project_id: string
+          provider?: string
+          provider_id?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          email?: string
+          id?: string
+          project_id?: string
+          provider?: string
+          provider_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          early_access_date: string | null
+          features: string[]
+          id: string
+          launch_date: string | null
+          name: string
+          slug: string
+          status: string
+          tagline: string
+          user_id: string
+          website_url: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string
+          early_access_date?: string | null
+          features?: string[]
+          id?: string
+          launch_date?: string | null
+          name: string
+          slug: string
+          status?: string
+          tagline?: string
+          user_id: string
+          website_url?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          early_access_date?: string | null
+          features?: string[]
+          id?: string
+          launch_date?: string | null
+          name?: string
+          slug?: string
+          status?: string
+          tagline?: string
+          user_id?: string
+          website_url?: string
+        }
+        Relationships: []
+      }
+      waitlist_signups: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          plan: string
+          project_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          plan?: string
+          project_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          plan?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_signups_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

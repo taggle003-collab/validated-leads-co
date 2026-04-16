@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,19 +20,47 @@ serve(async (req) => {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
 
-    const { to, subject, html } = await req.json();
+    const { projectId, subject, body, target, to, html } = await req.json();
 
-    if (!to || !subject || !html) {
-      return new Response(JSON.stringify({ error: "Missing to, subject, or html" }), {
+    // Support both direct `to/html` and project-based broadcast
+    let emails: string[] = [];
+    let emailHtml = html || "";
+    let emailSubject = subject || "";
+
+    if (to) {
+      emails = Array.isArray(to) ? to : [to];
+      emailHtml = html || body || "";
+    } else if (projectId) {
+      // Fetch emails from the database
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      let query = supabase.from("waitlist_signups").select("email").eq("project_id", projectId);
+      if (target === "paid") query = query.eq("plan", "paid");
+      else if (target === "free") query = query.eq("plan", "free");
+
+      const { data, error } = await query;
+      if (error) throw error;
+      emails = (data || []).map((r: any) => r.email);
+      emailHtml = body || "";
+    }
+
+    if (!emailSubject || !emailHtml) {
+      return new Response(JSON.stringify({ error: "Missing subject or body" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Send emails in batches
-    const emails = Array.isArray(to) ? to : [to];
-    const results = [];
+    if (emails.length === 0) {
+      return new Response(JSON.stringify({ error: "No recipients found", results: [] }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
+    const results = [];
     for (const email of emails) {
       const response = await fetch(`${RESEND_GATEWAY_URL}/emails`, {
         method: "POST",
@@ -43,8 +72,8 @@ serve(async (req) => {
         body: JSON.stringify({
           from: "Validated <onboarding@resend.dev>",
           to: [email],
-          subject,
-          html,
+          subject: emailSubject,
+          html: emailHtml,
         }),
       });
 
@@ -57,7 +86,7 @@ serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ results }), {
+    return new Response(JSON.stringify({ results, total: emails.length }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
