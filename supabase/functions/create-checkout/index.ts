@@ -7,6 +7,17 @@ const corsHeaders = {
 
 const TEST_BASE_URL = "https://test.dodopayments.com";
 const LIVE_BASE_URL = "https://live.dodopayments.com";
+const WAITLIST_PRODUCT_NAME = "Validated Waitlist Early Access";
+const WAITLIST_PRODUCT_DESCRIPTION = "One-time $1 early access payment for validated waitlist priority access.";
+const WAITLIST_PRODUCT_PRICE = 100;
+const WAITLIST_PAYMENT_METHODS = [
+  "apple_pay",
+  "google_pay",
+  "upi_collect",
+  "upi_intent",
+  "credit",
+  "debit",
+];
 
 const resolvePreferredBaseUrl = () => {
   const rawEnvironment = (
@@ -20,31 +31,144 @@ const resolvePreferredBaseUrl = () => {
     : TEST_BASE_URL;
 };
 
+const callDodoApi = async ({
+  apiKey,
+  method,
+  path,
+  body,
+}: {
+  apiKey: string;
+  method: "GET" | "POST";
+  path: string;
+  body?: string;
+}) => {
+  const preferredBaseUrl = resolvePreferredBaseUrl();
+  const fallbackBaseUrl = preferredBaseUrl === LIVE_BASE_URL ? TEST_BASE_URL : LIVE_BASE_URL;
+
+  const send = async (baseUrl: string) => {
+    const response = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body,
+    });
+
+    const responseText = await response.text();
+
+    return {
+      baseUrl,
+      response,
+      responseText,
+    };
+  };
+
+  let attempt = await send(preferredBaseUrl);
+
+  if (attempt.response.status === 401) {
+    console.warn(`Dodo returned 401 on ${preferredBaseUrl}; retrying ${fallbackBaseUrl}`);
+    const retry = await send(fallbackBaseUrl);
+
+    if (retry.response.ok) {
+      attempt = retry;
+    } else {
+      console.error("Dodo API error:", retry.response.status, retry.responseText);
+      throw new Error(`Dodo Payments API error [${retry.response.status}]: ${retry.responseText}`);
+    }
+  } else if (!attempt.response.ok) {
+    console.error("Dodo API error:", attempt.response.status, attempt.responseText);
+    throw new Error(`Dodo Payments API error [${attempt.response.status}]: ${attempt.responseText}`);
+  }
+
+  return attempt;
+};
+
+const resolveCheckoutProductId = async (apiKey: string) => {
+  const configuredProductId = Deno.env.get("DODO_PAYMENTS_PRODUCT_ID")?.trim();
+  if (configuredProductId) {
+    return configuredProductId;
+  }
+
+  const existingProductsAttempt = await callDodoApi({
+    apiKey,
+    method: "GET",
+    path: "/products?page_size=100&page_number=0&recurring=false",
+  });
+
+  const existingProducts = JSON.parse(existingProductsAttempt.responseText) as {
+    items?: Array<{
+      product_id?: string;
+      name?: string;
+      price?: number;
+      price_detail?: { price?: number; type?: string | null };
+      metadata?: Record<string, string>;
+    }>;
+  };
+
+  const matchedProduct = existingProducts.items?.find((product) => {
+    const productPrice = product.price_detail?.price ?? product.price;
+
+    return Boolean(
+      product.product_id &&
+      productPrice === WAITLIST_PRODUCT_PRICE &&
+      (
+        product.metadata?.validated_waitlist_product === "true" ||
+        product.name === WAITLIST_PRODUCT_NAME
+      ),
+    );
+  });
+
+  if (matchedProduct?.product_id) {
+    return matchedProduct.product_id;
+  }
+
+  const createProductPayload = JSON.stringify({
+    name: WAITLIST_PRODUCT_NAME,
+    description: WAITLIST_PRODUCT_DESCRIPTION,
+    tax_category: "digital_products",
+    metadata: {
+      validated_waitlist_product: "true",
+      payment_type: "early_access",
+    },
+    price: {
+      currency: "USD",
+      discount: 0,
+      price: WAITLIST_PRODUCT_PRICE,
+      purchasing_power_parity: false,
+      type: "one_time_price",
+    },
+  });
+
+  const createdProductAttempt = await callDodoApi({
+    apiKey,
+    method: "POST",
+    path: "/products",
+    body: createProductPayload,
+  });
+
+  const createdProduct = JSON.parse(createdProductAttempt.responseText) as { product_id?: string };
+
+  if (!createdProduct.product_id) {
+    throw new Error("Dodo product creation succeeded but no product_id was returned");
+  }
+
+  return createdProduct.product_id;
+};
+
 const createCheckoutSession = async ({
-  baseUrl,
   apiKey,
   body,
 }: {
-  baseUrl: string;
   apiKey: string;
   body: string;
 }) => {
-  const response = await fetch(`${baseUrl}/checkouts`, {
+  return callDodoApi({
+    apiKey,
     method: "POST",
-    headers: {
-      "Authorization": `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
+    path: "/checkouts",
     body,
   });
-
-  const responseText = await response.text();
-
-  return {
-    baseUrl,
-    response,
-    responseText,
-  };
 };
 
 serve(async (req) => {
@@ -75,6 +199,8 @@ serve(async (req) => {
       returnUrl.searchParams.set("preview", projectPreview);
     }
 
+    const checkoutProductId = await resolveCheckoutProductId(DODO_API_KEY);
+
     const checkoutPayload = JSON.stringify({
       customer: {
         email,
@@ -82,10 +208,11 @@ serve(async (req) => {
       },
       product_cart: [
         {
-          product_id: projectId,
+          product_id: checkoutProductId,
           quantity: 1,
         },
       ],
+      allowed_payment_method_types: WAITLIST_PAYMENT_METHODS,
       return_url: returnUrl.toString(),
       metadata: {
         project_id: projectId,
@@ -95,33 +222,10 @@ serve(async (req) => {
       },
     });
 
-    const preferredBaseUrl = resolvePreferredBaseUrl();
-    const fallbackBaseUrl = preferredBaseUrl === LIVE_BASE_URL ? TEST_BASE_URL : LIVE_BASE_URL;
-
-    let attempt = await createCheckoutSession({
-      baseUrl: preferredBaseUrl,
+    const attempt = await createCheckoutSession({
       apiKey: DODO_API_KEY,
       body: checkoutPayload,
     });
-
-    if (attempt.response.status === 401) {
-      console.warn(`Dodo returned 401 on ${preferredBaseUrl}; retrying ${fallbackBaseUrl}`);
-      const retry = await createCheckoutSession({
-        baseUrl: fallbackBaseUrl,
-        apiKey: DODO_API_KEY,
-        body: checkoutPayload,
-      });
-
-      if (retry.response.ok) {
-        attempt = retry;
-      } else {
-        console.error("Dodo API error:", retry.response.status, retry.responseText);
-        throw new Error(`Dodo Payments API error [${retry.response.status}]: ${retry.responseText}`);
-      }
-    } else if (!attempt.response.ok) {
-      console.error("Dodo API error:", attempt.response.status, attempt.responseText);
-      throw new Error(`Dodo Payments API error [${attempt.response.status}]: ${attempt.responseText}`);
-    }
 
     const data = JSON.parse(attempt.responseText);
 
