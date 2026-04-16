@@ -1,17 +1,5 @@
-// localStorage-based data layer (replaces Firebase Firestore)
-// Will be migrated to Supabase/Firebase later
-
-const getStore = <T>(key: string): T[] => {
-  try {
-    return JSON.parse(localStorage.getItem(key) || "[]");
-  } catch { return []; }
-};
-
-const setStore = <T>(key: string, data: T[]) => {
-  localStorage.setItem(key, JSON.stringify(data));
-};
-
-const genId = () => crypto.randomUUID?.() || Math.random().toString(36).slice(2);
+// Supabase-backed data layer (replaces localStorage)
+import { supabase } from "@/integrations/supabase/client";
 
 // === PROJECTS ===
 export interface Project {
@@ -30,43 +18,80 @@ export interface Project {
   createdAt: string;
 }
 
+const rowToProject = (row: any): Project => ({
+  id: row.id,
+  name: row.name,
+  description: row.description,
+  slug: row.slug,
+  earlyAccessDate: row.early_access_date || "",
+  launchDate: row.launch_date || "",
+  tagline: row.tagline,
+  features: row.features || [],
+  websiteUrl: row.website_url,
+  category: row.category,
+  status: row.status,
+  userId: row.user_id,
+  createdAt: row.created_at,
+});
+
 export const createProject = async (userId: string, data: Omit<Project, "id" | "userId" | "createdAt" | "status">) => {
-  const projects = getStore<Project>("wl_projects");
-  const project: Project = {
-    ...data,
-    id: genId(),
-    userId,
+  const { data: row, error } = await supabase.from("projects").insert({
+    name: data.name,
+    description: data.description,
+    slug: data.slug,
+    early_access_date: data.earlyAccessDate || null,
+    launch_date: data.launchDate || null,
+    tagline: data.tagline,
+    features: data.features,
+    website_url: data.websiteUrl,
+    category: data.category,
+    user_id: userId,
     status: "active",
-    createdAt: new Date().toISOString(),
-  };
-  projects.unshift(project);
-  setStore("wl_projects", projects);
-  return project.id;
+  }).select("id").single();
+  if (error) throw error;
+  return row.id;
 };
 
 export const getUserProjects = async (userId: string) => {
-  return getStore<Project>("wl_projects").filter((p) => p.userId === userId);
+  const { data, error } = await supabase.from("projects").select("*").eq("user_id", userId).order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).map(rowToProject);
 };
 
 export const getProject = async (projectId: string) => {
-  return getStore<Project>("wl_projects").find((p) => p.id === projectId) || null;
+  // UUID check
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidRegex.test(projectId)) return null;
+  const { data, error } = await supabase.from("projects").select("*").eq("id", projectId).maybeSingle();
+  if (error) throw error;
+  return data ? rowToProject(data) : null;
 };
 
 export const getProjectBySlug = async (slug: string) => {
-  return getStore<Project>("wl_projects").find((p) => p.slug === slug) || null;
+  const { data, error } = await supabase.from("projects").select("*").eq("slug", slug).maybeSingle();
+  if (error) throw error;
+  return data ? rowToProject(data) : null;
 };
 
 export const updateProject = async (projectId: string, data: Partial<Project>) => {
-  const projects = getStore<Project>("wl_projects");
-  const idx = projects.findIndex((p) => p.id === projectId);
-  if (idx >= 0) {
-    projects[idx] = { ...projects[idx], ...data };
-    setStore("wl_projects", projects);
-  }
+  const update: any = {};
+  if (data.name !== undefined) update.name = data.name;
+  if (data.description !== undefined) update.description = data.description;
+  if (data.slug !== undefined) update.slug = data.slug;
+  if (data.earlyAccessDate !== undefined) update.early_access_date = data.earlyAccessDate;
+  if (data.launchDate !== undefined) update.launch_date = data.launchDate;
+  if (data.tagline !== undefined) update.tagline = data.tagline;
+  if (data.features !== undefined) update.features = data.features;
+  if (data.websiteUrl !== undefined) update.website_url = data.websiteUrl;
+  if (data.category !== undefined) update.category = data.category;
+  if (data.status !== undefined) update.status = data.status;
+  const { error } = await supabase.from("projects").update(update).eq("id", projectId);
+  if (error) throw error;
 };
 
 export const deleteProject = async (projectId: string) => {
-  setStore("wl_projects", getStore<Project>("wl_projects").filter((p) => p.id !== projectId));
+  const { error } = await supabase.from("projects").delete().eq("id", projectId);
+  if (error) throw error;
 };
 
 // === WAITLIST SIGNUPS ===
@@ -78,22 +103,37 @@ export interface WaitlistSignup {
   createdAt: string;
 }
 
+const rowToSignup = (row: any): WaitlistSignup => ({
+  id: row.id,
+  projectId: row.project_id,
+  email: row.email,
+  plan: row.plan,
+  createdAt: row.created_at,
+});
+
 export const addWaitlistSignup = async (projectId: string, email: string, plan: "paid" | "free") => {
-  const signups = getStore<WaitlistSignup>("wl_signups");
-  const signup: WaitlistSignup = { id: genId(), projectId, email, plan, createdAt: new Date().toISOString() };
-  signups.unshift(signup);
-  setStore("wl_signups", signups);
-  return signup.id;
+  const { data, error } = await supabase.from("waitlist_signups").insert({
+    project_id: projectId,
+    email,
+    plan,
+  }).select("id").single();
+  if (error) throw error;
+  return data.id;
 };
 
 export const getProjectSignups = async (projectId: string) => {
-  return getStore<WaitlistSignup>("wl_signups").filter((s) => s.projectId === projectId);
+  const { data, error } = await supabase.from("waitlist_signups").select("*").eq("project_id", projectId).order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).map(rowToSignup);
 };
 
 export const getUserAllSignups = async (userId: string) => {
   const projects = await getUserProjects(userId);
-  const ids = new Set(projects.map((p) => p.id));
-  return getStore<WaitlistSignup>("wl_signups").filter((s) => ids.has(s.projectId));
+  if (projects.length === 0) return [];
+  const ids = projects.map((p) => p.id);
+  const { data, error } = await supabase.from("waitlist_signups").select("*").in("project_id", ids).order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).map(rowToSignup);
 };
 
 // === PAYMENTS ===
@@ -108,22 +148,43 @@ export interface Payment {
   createdAt: string;
 }
 
+const rowToPayment = (row: any): Payment => ({
+  id: row.id,
+  projectId: row.project_id,
+  email: row.email,
+  amount: Number(row.amount),
+  status: row.status,
+  provider: row.provider,
+  providerId: row.provider_id,
+  createdAt: row.created_at,
+});
+
 export const addPayment = async (data: Omit<Payment, "id" | "createdAt">) => {
-  const payments = getStore<Payment>("wl_payments");
-  const payment: Payment = { ...data, id: genId(), createdAt: new Date().toISOString() };
-  payments.unshift(payment);
-  setStore("wl_payments", payments);
-  return payment.id;
+  const { data: row, error } = await supabase.from("payments").insert({
+    project_id: data.projectId,
+    email: data.email,
+    amount: data.amount,
+    status: data.status,
+    provider: data.provider,
+    provider_id: data.providerId || null,
+  }).select("id").single();
+  if (error) throw error;
+  return row.id;
 };
 
 export const getUserPayments = async (userId: string) => {
   const projects = await getUserProjects(userId);
-  const ids = new Set(projects.map((p) => p.id));
-  return getStore<Payment>("wl_payments").filter((p) => ids.has(p.projectId));
+  if (projects.length === 0) return [];
+  const ids = projects.map((p) => p.id);
+  const { data, error } = await supabase.from("payments").select("*").in("project_id", ids).order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).map(rowToPayment);
 };
 
 export const getProjectPayments = async (projectId: string) => {
-  return getStore<Payment>("wl_payments").filter((p) => p.projectId === projectId);
+  const { data, error } = await supabase.from("payments").select("*").eq("project_id", projectId).order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).map(rowToPayment);
 };
 
 // === STATS HELPERS ===
@@ -134,4 +195,13 @@ export const getProjectStats = async (projectId: string) => {
   const free = total - paid;
   const conversion = total > 0 ? ((paid / total) * 100).toFixed(1) : "0";
   return { total, paid, free, conversion };
+};
+
+// === EMAIL HELPERS ===
+export const getProjectEmails = async (projectId: string, target: "all" | "paid" | "free" = "all") => {
+  let query = supabase.from("waitlist_signups").select("email").eq("project_id", projectId);
+  if (target !== "all") query = query.eq("plan", target);
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data || []).map((r: any) => r.email as string);
 };
