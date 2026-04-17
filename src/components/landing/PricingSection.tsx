@@ -5,7 +5,7 @@ import { useInView } from "@/hooks/useInView";
 
 const PricingSection = () => {
   const { ref, isVisible } = useInView();
-  const { ref: ref2, isVisible: isVisible2 } = useInView();
+  
 
   return (
     <section id="pricing" className="py-16 sm:py-20 md:py-24 border-t border-border">
