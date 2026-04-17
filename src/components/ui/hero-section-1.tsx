@@ -50,34 +50,7 @@ export function HeroSection() {
               </Button>
             </div>
 
-            {/* Product demo video */}
-            <div className="mt-14 sm:mt-20 relative max-w-4xl mx-auto">
-              <div className="absolute -inset-4 sm:-inset-6 bg-gradient-to-br from-primary/30 via-accent/10 to-primary/20 rounded-3xl blur-3xl opacity-60" />
-              <div className="relative rounded-xl sm:rounded-2xl overflow-hidden border border-border bg-card shadow-2xl glow-sm">
-                {/* Browser chrome */}
-                <div className="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 border-b border-border bg-secondary/50">
-                  <div className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-destructive/60" />
-                  <div className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-yellow-500/60" />
-                  <div className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-primary/60" />
-                  <div className="ml-3 sm:ml-4 flex-1 max-w-xs mx-auto rounded-md bg-background/60 px-2 sm:px-3 py-0.5 sm:py-1 text-[9px] sm:text-[10px] text-muted-foreground text-center">
-                    validated.app/waitlist
-                  </div>
-                  <div className="hidden sm:flex items-center gap-1 text-[10px] text-muted-foreground">
-                    <Play className="h-2.5 w-2.5" /> Live demo
-                  </div>
-                </div>
-                <video
-                  src={heroDemoVideo.url}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-auto block"
-                  poster=""
-                />
-              </div>
-            </div>
-          </div>
+          
         </section>
       </main>
     </>
