@@ -2,12 +2,12 @@ import { DollarSign, Shield, BarChart3, Zap, Globe, Mail } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
 
 const features = [
-  { icon: DollarSign, title: "$1 Paywall", description: "Anyone willing to pay $1 is 10x more likely to convert." },
-  { icon: BarChart3, title: "Real Analytics", description: "Track paid vs free signups and know your true conversion rate." },
-  { icon: Shield, title: "Privacy-First", description: "Emails are never exposed. Broadcast through our secure system." },
-  { icon: Zap, title: "Instant Setup", description: "Create a professional waitlist page in under 60 seconds." },
-  { icon: Globe, title: "Custom Branding", description: "Your logo, your colors. Every touchpoint feels like your brand." },
-  { icon: Mail, title: "Email Broadcasts", description: "Send targeted updates segmented by payment status." },
+  { icon: DollarSign, title: "$1 Paywall" },
+  { icon: BarChart3, title: "Real Analytics" },
+  { icon: Shield, title: "Privacy-First" },
+  { icon: Zap, title: "60s Setup" },
+  { icon: Globe, title: "Custom Branding" },
+  { icon: Mail, title: "Email Broadcasts" },
 ];
 
 const SolutionSection = () => {

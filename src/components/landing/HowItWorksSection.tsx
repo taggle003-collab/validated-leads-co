@@ -2,9 +2,9 @@ import { useInView } from "@/hooks/useInView";
 import { cn } from "@/lib/utils";
 
 const steps = [
-  { number: "01", title: "Create your waitlist", description: "Set up your project in under a minute. Add a name, description, and optional $1 payment." },
-  { number: "02", title: "Share your link", description: "Send your unique waitlist URL. Users choose to join free or pay $1 for priority access." },
-  { number: "03", title: "Launch with confidence", description: "See who paid, who's engaged, and launch to validated demand — not vanity metrics." },
+  { number: "01", title: "Create your waitlist", description: "Set it up in under a minute." },
+  { number: "02", title: "Share your link", description: "Free or $1 priority — users choose." },
+  { number: "03", title: "Launch validated", description: "See who paid. Skip the vanity metrics." },
 ];
 
 const HowItWorksSection = () => {
