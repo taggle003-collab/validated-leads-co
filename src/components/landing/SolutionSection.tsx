@@ -23,16 +23,15 @@ const SolutionSection = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden border border-border">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden border border-border">
           {features.map((item, i) => (
             <div
               key={i}
-              className={`p-6 sm:p-8 bg-background group transition-all duration-500 hover:bg-secondary/20 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-              style={{ transitionDelay: isVisible ? `${200 + i * 100}ms` : '0ms' }}
+              className={`p-5 sm:p-6 bg-background group transition-all duration-500 hover:bg-secondary/20 flex flex-col items-center text-center gap-2 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+              style={{ transitionDelay: isVisible ? `${200 + i * 80}ms` : '0ms' }}
             >
-              <item.icon className="h-5 w-5 text-primary mb-4 sm:mb-5 transition-transform duration-300 group-hover:scale-110" />
-              <h3 className="text-sm font-medium text-foreground mb-2">{item.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+              <item.icon className="h-5 w-5 text-primary transition-transform duration-300 group-hover:scale-110" />
+              <h3 className="text-xs sm:text-sm font-medium text-foreground">{item.title}</h3>
             </div>
           ))}
         </div>
