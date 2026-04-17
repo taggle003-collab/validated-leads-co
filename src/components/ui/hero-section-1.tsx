@@ -49,8 +49,7 @@ export function HeroSection() {
                 </Link>
               </Button>
             </div>
-
-          
+          </div>
         </section>
       </main>
     </>
