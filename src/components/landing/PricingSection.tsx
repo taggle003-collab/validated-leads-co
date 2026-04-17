@@ -72,27 +72,6 @@ const PricingSection = () => {
           </div>
         </div>
 
-        {/* How the $1 payment works */}
-        <div ref={ref2} className="max-w-3xl mx-auto mt-10 sm:mt-12">
-          <p className={`text-center text-xs text-muted-foreground uppercase tracking-wider mb-6 transition-all duration-700 ${isVisible2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>How it works for your users</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {[
-              { step: "1", title: "They visit your waitlist", desc: "Share your unique link. Users see your product description and two options." },
-              { step: "2", title: "Free or $1 early access", desc: "Free = access on launch day. $1 = priority access before everyone else + founding badge." },
-              { step: "3", title: "You validate & earn", desc: "If people pay $1, they really want it. You earn $0.90 per signup, we take $0.10." },
-            ].map((s, i) => (
-              <div
-                key={s.step}
-                className={`text-center transition-all duration-500 ${isVisible2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
-                style={{ transitionDelay: isVisible2 ? `${150 + i * 120}ms` : '0ms' }}
-              >
-                <div className="h-8 w-8 rounded-full bg-primary/10 text-primary text-sm font-bold flex items-center justify-center mx-auto mb-3">{s.step}</div>
-                <p className="text-sm font-medium mb-1">{s.title}</p>
-                <p className="text-xs text-muted-foreground">{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );
