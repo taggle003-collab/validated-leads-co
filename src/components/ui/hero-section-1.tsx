@@ -1,10 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, Menu, X, Play } from 'lucide-react';
+import { ChevronRight, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import AnimatedShaderBackground from '@/components/ui/animated-shader-background';
-import heroDemoVideo from '@/assets/hero-demo.mp4.asset.json';
 
 export function HeroSection() {
   return (
