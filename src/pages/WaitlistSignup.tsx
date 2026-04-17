@@ -141,27 +141,34 @@ const WaitlistSignup = () => {
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
-        <div className="container mx-auto px-4 pt-16 pb-8 relative">
-          <div className="max-w-3xl mx-auto text-center">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-transparent to-transparent" />
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="container mx-auto px-4 pt-12 sm:pt-16 pb-8 relative">
+          <div className="max-w-3xl mx-auto text-center animate-fade-in">
             {project.category && (
-              <Badge variant="outline" className="mb-4 text-xs border-primary/30 text-primary">
-                {project.category}
+              <Badge variant="outline" className="mb-4 text-xs border-primary/30 text-primary bg-primary/5">
+                <Sparkles className="h-3 w-3 mr-1" /> {project.category}
               </Badge>
             )}
-            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4">{project.name}</h1>
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-[1.1]">
+              {project.name}
+            </h1>
             {project.tagline && (
-              <p className="text-lg sm:text-xl text-muted-foreground mb-6">{project.tagline}</p>
+              <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-6 max-w-2xl mx-auto">{project.tagline}</p>
             )}
-            <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <div className="flex items-center gap-1.5">
-                <Users className="h-4 w-4" />
-                <span>{signupCount.toLocaleString()} on the waitlist</span>
+                <div className="flex -space-x-1.5">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="h-5 w-5 rounded-full bg-gradient-to-br from-primary to-accent border-2 border-background" />
+                  ))}
+                </div>
+                <span><span className="text-foreground font-semibold">{signupCount.toLocaleString()}</span> on the waitlist</span>
               </div>
               {paidCount > 0 && (
                 <div className="flex items-center gap-1.5 text-yellow-400">
                   <Crown className="h-4 w-4" />
-                  <span>{paidCount} priority members</span>
+                  <span><span className="font-semibold">{paidCount}</span> priority members</span>
                 </div>
               )}
             </div>
@@ -228,10 +235,10 @@ const WaitlistSignup = () => {
           )}
 
           {/* Signup Section */}
-          <section id="signup">
-            <Card className="rounded-2xl p-6 sm:p-8 border-primary/20 bg-gradient-to-b from-primary/5 to-transparent">
-              <h2 className="text-2xl font-bold text-center mb-2">Join the Waitlist</h2>
-              <p className="text-center text-muted-foreground mb-6">Enter your email and choose your plan</p>
+          <section id="signup" className="animate-fade-in" style={{ animationDelay: "0.1s" }}>
+            <Card className="rounded-2xl p-5 sm:p-8 border-primary/20 bg-gradient-to-b from-primary/5 to-transparent shadow-2xl glow-sm">
+              <h2 className="text-2xl sm:text-3xl font-bold text-center mb-2">Join the Waitlist</h2>
+              <p className="text-center text-sm sm:text-base text-muted-foreground mb-6">Enter your email and choose your plan</p>
 
               {/* Email Input */}
               <div className="max-w-md mx-auto mb-6">

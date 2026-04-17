@@ -1,6 +1,7 @@
 import { HeroSection } from "@/components/ui/hero-section-1";
 import ProblemSection from "@/components/landing/ProblemSection";
 import SolutionSection from "@/components/landing/SolutionSection";
+import ProductPreviewSection from "@/components/landing/ProductPreviewSection";
 import HowItWorksSection from "@/components/landing/HowItWorksSection";
 import PricingSection from "@/components/landing/PricingSection";
 import Footer from "@/components/landing/Footer";
@@ -11,6 +12,7 @@ const Index = () => {
       <HeroSection />
       <ProblemSection />
       <SolutionSection />
+      <ProductPreviewSection />
       <HowItWorksSection />
       <PricingSection />
       <Footer />
@@ -19,3 +21,4 @@ const Index = () => {
 };
 
 export default Index;
+
