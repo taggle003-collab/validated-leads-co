@@ -16,12 +16,10 @@ const ProductPreviewSection = () => {
           <Badge variant="outline" className="mb-4 border-primary/30 text-primary bg-primary/5">
             See it in action
           </Badge>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4">
-            A waitlist that <span className="gradient-text">actually validates</span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
+            Beautiful waitlists. <br className="hidden sm:block" />
+            <span className="gradient-text">Real validation.</span>
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground">
-            Beautiful pages your customers love, plus a powerful dashboard so you know exactly who's serious.
-          </p>
         </div>
 
         {/* Waitlist preview mockup */}
@@ -36,19 +34,18 @@ const ProductPreviewSection = () => {
               <div className="inline-flex items-center gap-2 text-xs font-medium text-primary mb-3">
                 <Zap className="h-3.5 w-3.5" /> WHAT YOUR USERS SEE
               </div>
-              <h3 className="text-2xl sm:text-3xl font-bold mb-4">A premium signup experience</h3>
-              <p className="text-muted-foreground mb-6">
-                Each waitlist comes with a polished, mobile-first page that explains your product, lists features, and lets visitors choose between $1 priority access or free.
+              <h3 className="text-2xl sm:text-3xl font-bold mb-3">A premium signup page</h3>
+              <p className="text-muted-foreground mb-5 text-sm sm:text-base">
+                Mobile-first. Two tiers. Built to convert.
               </p>
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {[
-                  "Two-tier signup: paid early access vs free",
-                  "Live signup count to boost social proof",
-                  "Custom features, timeline & launch dates",
-                  "Mobile-perfect, fast & SEO-ready",
+                  "Paid early access vs free tier",
+                  "Live signup count for social proof",
+                  "Custom branding & launch dates",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-sm">
-                    <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -154,21 +151,20 @@ const ProductPreviewSection = () => {
               <div className="inline-flex items-center gap-2 text-xs font-medium text-primary mb-3">
                 <BarChart3 className="h-3.5 w-3.5" /> WHAT YOU GET
               </div>
-              <h3 className="text-2xl sm:text-3xl font-bold mb-4">Real signals, not vanity metrics</h3>
-              <p className="text-muted-foreground mb-6">
-                Track who's actually willing to pay, broadcast launch updates, and measure real conversion — all in one clean dashboard.
+              <h3 className="text-2xl sm:text-3xl font-bold mb-3">Real signals at a glance</h3>
+              <p className="text-muted-foreground mb-5 text-sm sm:text-base">
+                Track who actually pays. No vanity metrics.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 {[
-                  { icon: BarChart3, title: "Live analytics", desc: "Conversion & revenue per project" },
-                  { icon: Mail, title: "Email broadcasts", desc: "Reach paid or free tiers" },
-                  { icon: Users, title: "Signup feed", desc: "See every new user in realtime" },
-                  { icon: Crown, title: "Paid tier filter", desc: "Find your best customers" },
+                  { icon: BarChart3, title: "Live analytics" },
+                  { icon: Mail, title: "Email broadcasts" },
+                  { icon: Users, title: "Signup feed" },
+                  { icon: Crown, title: "Paid tier filter" },
                 ].map((f) => (
-                  <div key={f.title} className="rounded-xl border border-border bg-secondary/30 p-3">
-                    <f.icon className="h-4 w-4 text-primary mb-1.5" />
-                    <p className="text-sm font-semibold">{f.title}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{f.desc}</p>
+                  <div key={f.title} className="rounded-xl border border-border bg-secondary/30 p-3 flex items-center gap-2">
+                    <f.icon className="h-4 w-4 text-primary shrink-0" />
+                    <p className="text-xs sm:text-sm font-medium">{f.title}</p>
                   </div>
                 ))}
               </div>

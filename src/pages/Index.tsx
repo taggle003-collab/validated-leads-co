@@ -1,5 +1,4 @@
 import { HeroSection } from "@/components/ui/hero-section-1";
-import ProblemSection from "@/components/landing/ProblemSection";
 import SolutionSection from "@/components/landing/SolutionSection";
 import ProductPreviewSection from "@/components/landing/ProductPreviewSection";
 import HowItWorksSection from "@/components/landing/HowItWorksSection";
@@ -10,10 +9,9 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <HeroSection />
-      <ProblemSection />
-      <SolutionSection />
       <ProductPreviewSection />
       <HowItWorksSection />
+      <SolutionSection />
       <PricingSection />
       <Footer />
     </div>
@@ -21,4 +19,5 @@ const Index = () => {
 };
 
 export default Index;
+
 
