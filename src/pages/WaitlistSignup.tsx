@@ -235,10 +235,10 @@ const WaitlistSignup = () => {
           )}
 
           {/* Signup Section */}
-          <section id="signup">
-            <Card className="rounded-2xl p-6 sm:p-8 border-primary/20 bg-gradient-to-b from-primary/5 to-transparent">
-              <h2 className="text-2xl font-bold text-center mb-2">Join the Waitlist</h2>
-              <p className="text-center text-muted-foreground mb-6">Enter your email and choose your plan</p>
+          <section id="signup" className="animate-fade-in" style={{ animationDelay: "0.1s" }}>
+            <Card className="rounded-2xl p-5 sm:p-8 border-primary/20 bg-gradient-to-b from-primary/5 to-transparent shadow-2xl glow-sm">
+              <h2 className="text-2xl sm:text-3xl font-bold text-center mb-2">Join the Waitlist</h2>
+              <p className="text-center text-sm sm:text-base text-muted-foreground mb-6">Enter your email and choose your plan</p>
 
               {/* Email Input */}
               <div className="max-w-md mx-auto mb-6">
