@@ -4,8 +4,8 @@ import { CheckCircle2, Crown, Users, TrendingUp, Mail, BarChart3, Star, Zap } fr
 import { useInView } from "@/hooks/useInView";
 
 const ProductPreviewSection = () => {
-  const { ref: waitlistRef, inView: waitlistIn } = useInView<HTMLDivElement>({ threshold: 0.2 });
-  const { ref: dashRef, inView: dashIn } = useInView<HTMLDivElement>({ threshold: 0.2 });
+  const { ref: waitlistRef, isVisible: waitlistIn } = useInView(0.2);
+  const { ref: dashRef, isVisible: dashIn } = useInView(0.2);
 
   return (
     <section className="relative py-20 sm:py-28 overflow-hidden">
