@@ -1,24 +1,56 @@
+import {
+  Atom,
+  Triangle,
+  Hexagon,
+  Circle,
+  Square,
+  Zap,
+  Sparkles,
+  Leaf,
+  Flame,
+  Diamond,
+  Globe,
+  Layers,
+} from "lucide-react";
+
 const companies = [
-  "Acme", "Lumen", "Northwind", "Globex", "Initech", "Hooli",
-  "Stark", "Wayne", "Umbrella", "Soylent", "Vandelay", "Pied Piper",
+  { name: "Acme", Icon: Triangle },
+  { name: "Lumen", Icon: Sparkles },
+  { name: "Northwind", Icon: Leaf },
+  { name: "Globex", Icon: Globe },
+  { name: "Initech", Icon: Square },
+  { name: "Hooli", Icon: Circle },
+  { name: "Stark", Icon: Zap },
+  { name: "Wayne", Icon: Diamond },
+  { name: "Umbrella", Icon: Hexagon },
+  { name: "Soylent", Icon: Atom },
+  { name: "Vandelay", Icon: Layers },
+  { name: "Pied Piper", Icon: Flame },
 ];
 
 const CompanyMarquee = () => {
   return (
     <section aria-label="Trusted by" className="relative py-12 sm:py-16 border-t border-border overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
-        <p className="text-center text-xs tracking-[0.15em] uppercase text-muted-foreground mb-6">
+        <p className="text-center text-xs tracking-[0.15em] uppercase text-muted-foreground mb-8">
           Trusted by teams building with
         </p>
         <div className="marquee-mask overflow-hidden">
-          <div className="flex w-max animate-marquee gap-12 sm:gap-16">
-            {[...companies, ...companies].map((name, i) => (
-              <span
+          <div className="flex w-max animate-marquee gap-10 sm:gap-14">
+            {[...companies, ...companies].map(({ name, Icon }, i) => (
+              <div
                 key={`${name}-${i}`}
-                className="text-lg sm:text-xl font-serif italic text-muted-foreground/70 hover:text-foreground transition-colors whitespace-nowrap"
+                className="flex items-center gap-2.5 text-muted-foreground/80 hover:text-foreground transition-colors whitespace-nowrap group"
               >
-                {name}
-              </span>
+                <Icon
+                  className="h-4 w-4 sm:h-[18px] sm:w-[18px] text-muted-foreground/60 group-hover:text-primary transition-colors"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+                <span className="text-sm sm:text-base font-medium tracking-tight">
+                  {name}
+                </span>
+              </div>
             ))}
           </div>
         </div>
