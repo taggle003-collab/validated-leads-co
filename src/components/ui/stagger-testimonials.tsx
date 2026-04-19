@@ -16,55 +16,55 @@ const defaultTestimonials: StaggerTestimonial[] = [
     tempId: 0,
     testimonial: "We collected 1,200 paid signups in 9 days. It told us exactly which feature to build first.",
     by: "Sara Lin, Founder at Northwind AI",
-    imgSrc: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=300&auto=format&fit=crop",
+    imgSrc: "https://i.pravatar.cc/150?img=47",
   },
   {
     tempId: 1,
     testimonial: "Validated replaced three tools for us. The $1 filter is genius. Only serious people convert.",
     by: "Marcus Pereira, Co-founder at Lumen Labs",
-    imgSrc: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=300&auto=format&fit=crop",
+    imgSrc: "https://i.pravatar.cc/150?img=12",
   },
   {
     tempId: 2,
     testimonial: "We launched on Product Hunt with a real audience that paid to be there. Day one revenue.",
     by: "Aiko Tanaka, CEO at Hooli Tools",
-    imgSrc: "https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=300&auto=format&fit=crop",
+    imgSrc: "https://i.pravatar.cc/150?img=44",
   },
   {
     tempId: 3,
     testimonial: "Cut our pre-launch research time in half. The signal is real and the dashboard is beautiful.",
     by: "Emily White, Project Lead at Stark",
-    imgSrc: "https://images.unsplash.com/photo-1586297135537-94bc9ba060aa?q=80&w=300&auto=format&fit=crop",
+    imgSrc: "https://i.pravatar.cc/150?img=5",
   },
   {
     tempId: 4,
     testimonial: "Best $1 our subscribers ever spent. Conversion data shaped our entire roadmap.",
     by: "David Lee, Data Lead at Globex",
-    imgSrc: "https://images.unsplash.com/photo-1507003211169-0a6dd7228f2d?q=80&w=300&auto=format&fit=crop",
+    imgSrc: "https://i.pravatar.cc/150?img=33",
   },
   {
     tempId: 5,
     testimonial: "I appreciate the continuous shipping. Privacy-first, fast, and built for founders.",
     by: "Sarah Chen, Ops at Initech",
-    imgSrc: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=300&auto=format&fit=crop",
+    imgSrc: "https://i.pravatar.cc/150?img=20",
   },
   {
     tempId: 6,
     testimonial: "Support is outstanding. Got my custom domain verified in minutes.",
     by: "Michael Brown, Lead at Wayne Co",
-    imgSrc: "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?q=80&w=300&auto=format&fit=crop",
+    imgSrc: "https://i.pravatar.cc/150?img=53",
   },
   {
     tempId: 7,
     testimonial: "Exactly what I needed. Ran three landing pages, killed two, doubled down on the winner.",
     by: "Chris Taylor, Founder at Vandelay",
-    imgSrc: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300&auto=format&fit=crop",
+    imgSrc: "https://i.pravatar.cc/150?img=60",
   },
   {
     tempId: 8,
     testimonial: "The $1 paywall changed everything. We finally know who actually wants this product.",
     by: "Olivia Park, CEO at ClientCare",
-    imgSrc: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300&auto=format&fit=crop",
+    imgSrc: "https://i.pravatar.cc/150?img=49",
   },
 ];
 
@@ -109,9 +109,14 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
       <img
         src={testimonial.imgSrc}
         alt={`Avatar of ${testimonial.by}`}
-        className="mb-4 h-14 w-14 rounded-full border-2 border-border object-cover"
+        className="mb-4 h-14 w-14 rounded-full border-2 border-border object-cover bg-muted"
         style={{ boxShadow: "3px 3px 0px hsl(var(--border))" }}
         loading="lazy"
+        onError={(e) => {
+          const target = e.currentTarget;
+          const initial = testimonial.by.charAt(0).toUpperCase();
+          target.src = `https://ui-avatars.com/api/?name=${initial}&background=10b981&color=fff&size=150&bold=true`;
+        }}
       />
       <h3
         className={cn(
