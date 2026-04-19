@@ -63,11 +63,7 @@ const HowItWorksSection = () => {
           </p>
         </div>
 
-        <div
-          className={`grid lg:grid-cols-2 gap-12 items-center transition-all duration-700 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-          }`}
-        >
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Steps list */}
           <div className="space-y-6 order-2 lg:order-1">
             {steps.map((s, i) => {
@@ -76,11 +72,16 @@ const HowItWorksSection = () => {
               return (
                 <div
                   key={s.n}
-                  className={`p-5 sm:p-6 rounded-xl border transition-all duration-300 ${
+                  className={`p-5 sm:p-6 rounded-xl border transition-all duration-500 ${
                     isActive
                       ? "border-primary/40 bg-card/60"
                       : "border-border bg-card/20 opacity-60"
+                  } ${
+                    isVisible
+                      ? "opacity-100 translate-x-0"
+                      : "opacity-0 -translate-x-8"
                   }`}
+                  style={{ transitionDelay: isVisible ? `${150 + i * 120}ms` : "0ms" }}
                 >
                   <div className="flex items-start gap-4">
                     <span
@@ -108,7 +109,12 @@ const HowItWorksSection = () => {
           </div>
 
           {/* Shuffle cards */}
-          <div className="order-1 lg:order-2 flex justify-center lg:justify-end">
+          <div
+            className={`order-1 lg:order-2 flex justify-center lg:justify-end transition-all duration-700 ${
+              isVisible ? "opacity-100 translate-x-0 scale-100" : "opacity-0 translate-x-8 scale-95"
+            }`}
+            style={{ transitionDelay: isVisible ? "300ms" : "0ms" }}
+          >
             <div className="relative h-[450px] w-[350px]">
               {steps.map((s, i) => (
                 <TestimonialCard

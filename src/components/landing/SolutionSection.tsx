@@ -27,13 +27,14 @@ const SolutionSection = () => {
         </div>
 
         {/* Bento grid */}
-        <div
-          className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 transition-all duration-700 delay-150 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {/* Tile 1 - $1 Paywall (large stat) */}
-          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
+          <Card
+            className={`group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 hover:-translate-y-1 transition-all duration-500 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            }`}
+            style={{ transitionDelay: isVisible ? "100ms" : "0ms" }}
+          >
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <DollarSign className="h-4 w-4 text-primary" />
@@ -56,7 +57,12 @@ const SolutionSection = () => {
           </Card>
 
           {/* Tile 2 - Privacy */}
-          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
+          <Card
+            className={`group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 hover:-translate-y-1 transition-all duration-500 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            }`}
+            style={{ transitionDelay: isVisible ? "200ms" : "0ms" }}
+          >
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Shield className="h-4 w-4 text-primary" />
@@ -84,7 +90,12 @@ const SolutionSection = () => {
           </Card>
 
           {/* Tile 3 - 60s Setup */}
-          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
+          <Card
+            className={`group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 hover:-translate-y-1 transition-all duration-500 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            }`}
+            style={{ transitionDelay: isVisible ? "300ms" : "0ms" }}
+          >
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Zap className="h-4 w-4 text-primary" />
@@ -120,7 +131,12 @@ const SolutionSection = () => {
           </Card>
 
           {/* Tile 4 - Analytics (wide) */}
-          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
+          <Card
+            className={`group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 hover:-translate-y-1 transition-all duration-500 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            }`}
+            style={{ transitionDelay: isVisible ? "400ms" : "0ms" }}
+          >
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <BarChart3 className="h-4 w-4 text-primary" />
@@ -175,7 +191,12 @@ const SolutionSection = () => {
           </Card>
 
           {/* Tile 5 - Custom Domain */}
-          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
+          <Card
+            className={`group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 hover:-translate-y-1 transition-all duration-500 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            }`}
+            style={{ transitionDelay: isVisible ? "500ms" : "0ms" }}
+          >
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Globe className="h-4 w-4 text-primary" />
@@ -204,7 +225,12 @@ const SolutionSection = () => {
           </Card>
 
           {/* Tile 6 - Email Broadcasts */}
-          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
+          <Card
+            className={`group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 hover:-translate-y-1 transition-all duration-500 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            }`}
+            style={{ transitionDelay: isVisible ? "600ms" : "0ms" }}
+          >
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Mail className="h-4 w-4 text-primary" />
