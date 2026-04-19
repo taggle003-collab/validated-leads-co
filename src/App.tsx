@@ -20,6 +20,7 @@ import WaitlistUsersPage from "./pages/dashboard/WaitlistUsersPage";
 import EmailsPage from "./pages/dashboard/EmailsPage";
 import AnalyticsPage from "./pages/dashboard/AnalyticsPage";
 import PaymentsPage from "./pages/dashboard/PaymentsPage";
+import WithdrawalsPage from "./pages/dashboard/WithdrawalsPage";
 import SettingsPage from "./pages/dashboard/SettingsPage";
 import AdminPanel from "./pages/dashboard/AdminPanel";
 import WaitlistSignup from "./pages/WaitlistSignup";
@@ -90,6 +91,7 @@ const App = () => (
               <Route path="emails" element={<EmailsPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="payments" element={<PaymentsPage />} />
+              <Route path="withdrawals" element={<WithdrawalsPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="admin" element={<AdminPanel />} />
               <Route path="admin/users" element={<AdminPanel />} />
