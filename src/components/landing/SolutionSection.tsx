@@ -126,9 +126,34 @@ const SolutionSection = () => {
                 <BarChart3 className="h-4 w-4 text-primary" />
                 <span className="text-xs uppercase tracking-wider">Analytics</span>
               </div>
-              <div className="mt-6 flex-1 flex items-end gap-3">
+              <div className="mt-6 flex-1 flex flex-col justify-end">
+                {/* Mini stats row */}
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Paid signups
+                    </div>
+                    <div
+                      className="text-xl font-light text-foreground"
+                      style={{ fontFamily: "'Georgia', serif" }}
+                    >
+                      1,247
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Conversion
+                    </div>
+                    <div
+                      className="text-xl font-light text-foreground"
+                      style={{ fontFamily: "'Georgia', serif" }}
+                    >
+                      73%
+                    </div>
+                  </div>
+                </div>
                 {/* Bar chart */}
-                <div className="flex-1 flex items-end gap-1.5 h-28">
+                <div className="flex items-end gap-1.5 h-16">
                   {[35, 55, 42, 70, 58, 85, 95].map((h, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center gap-1">
                       <div
@@ -140,31 +165,6 @@ const SolutionSection = () => {
                       </span>
                     </div>
                   ))}
-                </div>
-                {/* Stats column */}
-                <div className="hidden sm:flex flex-col gap-3 min-w-[140px] pl-4 border-l border-border">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Paid signups
-                    </div>
-                    <div
-                      className="text-2xl font-light text-foreground"
-                      style={{ fontFamily: "'Georgia', serif" }}
-                    >
-                      1,247
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Conversion
-                    </div>
-                    <div
-                      className="text-2xl font-light text-foreground"
-                      style={{ fontFamily: "'Georgia', serif" }}
-                    >
-                      73%
-                    </div>
-                  </div>
                 </div>
               </div>
               <h3 className="mt-4 text-base font-medium text-foreground">Real analytics</h3>
