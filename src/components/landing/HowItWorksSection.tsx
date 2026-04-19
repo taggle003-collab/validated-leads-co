@@ -1,5 +1,5 @@
 import { useInView } from "@/hooks/useInView";
-import howItWorks from "@/assets/how-it-works.jpg";
+import howItWorks from "@/assets/how-it-works.webp";
 
 const HowItWorksSection = () => {
   const { ref, isVisible } = useInView();

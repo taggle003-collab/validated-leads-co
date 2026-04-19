@@ -1,5 +1,5 @@
 import { useInView } from "@/hooks/useInView";
-import problemImage from "@/assets/problem-vs-solution.jpg";
+import problemImage from "@/assets/problem-vs-solution.webp";
 
 const ProblemSection = () => {
   const { ref, isVisible } = useInView();

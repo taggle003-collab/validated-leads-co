@@ -1,6 +1,6 @@
 import { useInView } from "@/hooks/useInView";
-import waitlistPreview from "@/assets/waitlist-preview.jpg";
-import dashboardPreview from "@/assets/dashboard-preview.jpg";
+import waitlistPreview from "@/assets/waitlist-preview.webp";
+import dashboardPreview from "@/assets/dashboard-preview.webp";
 
 const ProductPreviewSection = () => {
   const { ref: a, isVisible: aIn } = useInView(0.2);
