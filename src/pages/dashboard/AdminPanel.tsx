@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShieldCheck, Users, FolderKanban, DollarSign } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import AdminWithdrawalsTab from "@/components/dashboard/AdminWithdrawalsTab";
 
 interface UserRow {
   user_id: string;
@@ -135,6 +136,7 @@ const AdminPanel = () => {
         <TabsList className="bg-secondary">
           <TabsTrigger value="users">Creators</TabsTrigger>
           <TabsTrigger value="projects">All Projects</TabsTrigger>
+          <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
         </TabsList>
 
         <TabsContent value="users">
@@ -209,6 +211,9 @@ const AdminPanel = () => {
               </Table>
             </div>
           </Card>
+        </TabsContent>
+        <TabsContent value="withdrawals">
+          <AdminWithdrawalsTab />
         </TabsContent>
       </Tabs>
     </div>
