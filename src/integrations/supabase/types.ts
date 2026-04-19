@@ -179,6 +179,71 @@ export type Database = {
           },
         ]
       }
+      withdrawal_requests: {
+        Row: {
+          admin_notes: string | null
+          amount: number
+          created_at: string
+          currency: string
+          dodo_payout_id: string | null
+          id: string
+          paid_at: string | null
+          payout_destination: string
+          payout_method: string
+          project_id: string | null
+          requester_email: string
+          requester_id: string
+          reviewed_at: string | null
+          role: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          amount: number
+          created_at?: string
+          currency?: string
+          dodo_payout_id?: string | null
+          id?: string
+          paid_at?: string | null
+          payout_destination: string
+          payout_method?: string
+          project_id?: string | null
+          requester_email: string
+          requester_id: string
+          reviewed_at?: string | null
+          role?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount?: number
+          created_at?: string
+          currency?: string
+          dodo_payout_id?: string | null
+          id?: string
+          paid_at?: string | null
+          payout_destination?: string
+          payout_method?: string
+          project_id?: string | null
+          requester_email?: string
+          requester_id?: string
+          reviewed_at?: string | null
+          role?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "withdrawal_requests_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
