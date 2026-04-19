@@ -1,0 +1,258 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { Globe, Copy, RefreshCw, Trash2, Plus, CheckCircle2, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
+import {
+  CustomDomain,
+  addCustomDomain,
+  deleteCustomDomain,
+  getDomainsForProject,
+  verifyCustomDomain,
+} from "@/lib/customDomain";
+import { getProject } from "@/lib/firestore";
+import type { Project } from "@/lib/firestore";
+
+const CustomDomainPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [project, setProject] = useState<Project | null>(null);
+  const [domains, setDomains] = useState<CustomDomain[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [adding, setAdding] = useState(false);
+  const [newDomain, setNewDomain] = useState("");
+  const [verifying, setVerifying] = useState<string | null>(null);
+
+  const refresh = async () => {
+    if (!id) return;
+    const list = await getDomainsForProject(id);
+    setDomains(list);
+  };
+
+  useEffect(() => {
+    if (!id) return;
+    (async () => {
+      try {
+        const [p] = await Promise.all([getProject(id), refresh()]);
+        setProject(p);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [id]);
+
+  const handleAdd = async () => {
+    if (!id || !newDomain.trim()) return;
+    setAdding(true);
+    try {
+      await addCustomDomain(id, newDomain);
+      toast.success("Domain added — now add the DNS records below");
+      setNewDomain("");
+      await refresh();
+    } catch (e: any) {
+      toast.error(e.message || "Failed to add domain");
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleVerify = async (domainId: string) => {
+    setVerifying(domainId);
+    try {
+      const result = await verifyCustomDomain(domainId);
+      if (result.verified) toast.success("Domain verified! Your waitlist is now live on this domain.");
+      else toast.error(result.error || "Not yet verified — DNS may still be propagating");
+      await refresh();
+    } catch (e: any) {
+      toast.error(e.message || "Verification failed");
+    } finally {
+      setVerifying(null);
+    }
+  };
+
+  const handleDelete = async (domainId: string) => {
+    if (!confirm("Remove this domain?")) return;
+    try {
+      await deleteCustomDomain(domainId);
+      toast.success("Domain removed");
+      await refresh();
+    } catch (e: any) {
+      toast.error(e.message || "Failed to remove");
+    }
+  };
+
+  const copy = (value: string, label: string) => {
+    navigator.clipboard.writeText(value);
+    toast.success(`${label} copied`);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-12">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!project) {
+    return (
+      <Card className="glass rounded-2xl border-border p-8 text-center max-w-xl mx-auto">
+        <h1 className="text-2xl font-bold">Project not found</h1>
+        <Button className="mt-4" onClick={() => navigate("/dashboard/projects")}>Back to projects</Button>
+      </Card>
+    );
+  }
+
+  const appHostname = window.location.host;
+
+  return (
+    <div className="space-y-6 max-w-3xl">
+      <div>
+        <Button variant="ghost" size="sm" className="mb-2 -ml-2" onClick={() => navigate(`/dashboard/projects/${id}`)}>
+          <ArrowLeft className="h-4 w-4" /> Back to project
+        </Button>
+        <h1 className="text-2xl font-bold flex items-center gap-2">
+          <Globe className="h-6 w-6 text-primary" /> Custom Domains
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Connect your own domain (e.g. <span className="font-mono">waitlist.{project.slug || "yoursite"}.com</span>) so users see your brand instead of ours.
+        </p>
+      </div>
+
+      {/* Add domain */}
+      <Card className="glass rounded-2xl border-border p-5 space-y-3">
+        <h2 className="text-sm font-medium">Add a new domain</h2>
+        <div className="flex gap-2">
+          <Input
+            placeholder="waitlist.yoursite.com"
+            value={newDomain}
+            onChange={(e) => setNewDomain(e.target.value)}
+            className="bg-secondary border-border font-mono text-sm"
+            onKeyDown={(e) => { if (e.key === "Enter") handleAdd(); }}
+          />
+          <Button onClick={handleAdd} disabled={adding || !newDomain.trim()}>
+            {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-4 w-4" /> Add</>}
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Use a subdomain like <span className="font-mono">waitlist.</span> rather than the root domain — it's simpler and won't affect your main site.
+        </p>
+      </Card>
+
+      {/* Domains list */}
+      {domains.length === 0 ? (
+        <Card className="glass rounded-2xl border-dashed border-border p-10 text-center">
+          <Globe className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
+          <p className="text-sm text-muted-foreground">No custom domains yet. Add one above to get started.</p>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {domains.map((d) => (
+            <Card key={d.id} className="glass rounded-2xl border-border p-5 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-mono font-medium">{d.domain}</p>
+                    {d.verified ? (
+                      <Badge className="bg-primary/15 text-primary border-primary/30 text-[10px]">
+                        <CheckCircle2 className="h-3 w-3 mr-1" /> Active
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary" className="text-[10px] bg-yellow-400/10 text-yellow-400 border-yellow-400/30">
+                        <AlertCircle className="h-3 w-3 mr-1" /> Pending verification
+                      </Badge>
+                    )}
+                  </div>
+                  {d.lastError && !d.verified && (
+                    <p className="text-xs text-destructive mt-1">{d.lastError}</p>
+                  )}
+                  {d.verifiedAt && (
+                    <p className="text-xs text-muted-foreground mt-1">Verified {new Date(d.verifiedAt).toLocaleString()}</p>
+                  )}
+                </div>
+                <div className="flex gap-1">
+                  <Button variant="outline" size="sm" onClick={() => handleVerify(d.id)} disabled={verifying === d.id}>
+                    {verifying === d.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <><RefreshCw className="h-4 w-4" /> Verify</>}
+                  </Button>
+                  <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => handleDelete(d.id)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {!d.verified && (
+                <div className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
+                  <p className="text-xs font-medium text-foreground">
+                    Add these two DNS records at your domain provider (Cloudflare, Namecheap, GoDaddy, etc.):
+                  </p>
+
+                  {/* CNAME */}
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">1. CNAME — points your domain to this app</p>
+                    <div className="grid grid-cols-12 gap-2 items-center text-xs">
+                      <Field label="Type" value="CNAME" span={2} onCopy={copy} />
+                      <Field label="Name" value={d.domain} span={5} onCopy={copy} mono />
+                      <Field label="Value" value={appHostname} span={5} onCopy={copy} mono />
+                    </div>
+                  </div>
+
+                  {/* TXT */}
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">2. TXT — proves you own the domain</p>
+                    <div className="grid grid-cols-12 gap-2 items-center text-xs">
+                      <Field label="Type" value="TXT" span={2} onCopy={copy} />
+                      <Field label="Name" value={`_validated.${d.domain}`} span={5} onCopy={copy} mono />
+                      <Field label="Value" value={`validated-verify=${d.verificationToken}`} span={5} onCopy={copy} mono />
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-muted-foreground">
+                    DNS changes typically take 5–30 minutes to propagate. Click <span className="font-medium text-foreground">Verify</span> once you've added them.
+                  </p>
+                </div>
+              )}
+
+              {d.verified && (
+                <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-foreground">
+                  Your waitlist is live at{" "}
+                  <a href={`https://${d.domain}`} target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">
+                    https://{d.domain}
+                  </a>
+                </div>
+              )}
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const Field = ({
+  label,
+  value,
+  span,
+  mono,
+  onCopy,
+}: {
+  label: string;
+  value: string;
+  span: number;
+  mono?: boolean;
+  onCopy: (v: string, l: string) => void;
+}) => (
+  <div className={`col-span-${span} flex items-center gap-1`}>
+    <div className="flex-1 min-w-0 rounded-md bg-background border border-border px-2 py-1.5 flex items-center gap-1.5">
+      <span className="text-[9px] uppercase text-muted-foreground shrink-0">{label}</span>
+      <span className={`truncate ${mono ? "font-mono" : ""}`}>{value}</span>
+    </div>
+    <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => onCopy(value, label)}>
+      <Copy className="h-3 w-3" />
+    </Button>
+  </div>
+);
+
+export default CustomDomainPage;
