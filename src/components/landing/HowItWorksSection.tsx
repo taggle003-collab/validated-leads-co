@@ -21,8 +21,10 @@ const HowItWorksSection = () => {
             src={howItWorks}
             alt="Three steps: create your waitlist, share the link, see validated signups"
             loading="lazy"
-            width={1920}
-            height={1080}
+            decoding="async"
+            sizes="(min-width: 1024px) 1024px, 100vw"
+            width={1280}
+            height={720}
             className="relative w-full h-auto"
           />
         </div>

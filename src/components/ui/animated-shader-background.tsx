@@ -8,12 +8,18 @@ const AnimatedShaderBackground = () => {
     const container = containerRef.current;
     if (!container) return;
 
+    // Respect user motion preference — skip the shader entirely.
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'low-power' });
 
     const rect = container.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio, 0.5);
+    // Lower DPR on small screens to save GPU/battery
+    const isMobile = window.innerWidth < 768;
+    const dpr = Math.min(window.devicePixelRatio, isMobile ? 0.4 : 0.5);
     renderer.setPixelRatio(dpr);
     renderer.setSize(rect.width, rect.height);
     container.appendChild(renderer.domElement);
@@ -84,11 +90,14 @@ const AnimatedShaderBackground = () => {
 
     let frameId: number;
     let lastTime = 0;
-    const interval = 1000 / 30;
+    const interval = 1000 / (isMobile ? 24 : 30);
     const startTime = performance.now();
+    let isVisible = true;
+    let isPaused = false;
 
     const animate = (ts: number) => {
       frameId = requestAnimationFrame(animate);
+      if (isPaused || !isVisible) return;
       if (ts - lastTime < interval) return;
       lastTime = ts;
       material.uniforms.iTime.value = (ts - startTime) / 1000;
@@ -96,16 +105,31 @@ const AnimatedShaderBackground = () => {
     };
     frameId = requestAnimationFrame(animate);
 
+    // Pause when canvas is off-screen to save battery/CPU
+    const io = new IntersectionObserver(([entry]) => { isVisible = entry.isIntersecting; }, { threshold: 0 });
+    io.observe(container);
+
+    // Pause when tab hidden
+    const handleVisibility = () => { isPaused = document.hidden; };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    let resizeTimer: number;
     const handleResize = () => {
-      if (!container) return;
-      const r = container.getBoundingClientRect();
-      renderer.setSize(r.width, r.height);
-      material.uniforms.iResolution.value.set(r.width * dpr, r.height * dpr);
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (!container) return;
+        const r = container.getBoundingClientRect();
+        renderer.setSize(r.width, r.height);
+        material.uniforms.iResolution.value.set(r.width * dpr, r.height * dpr);
+      }, 150);
     };
     window.addEventListener('resize', handleResize);
 
     return () => {
       cancelAnimationFrame(frameId);
+      window.clearTimeout(resizeTimer);
+      io.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('resize', handleResize);
       if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       geometry.dispose();
