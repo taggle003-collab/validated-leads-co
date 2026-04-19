@@ -39,8 +39,6 @@ const TestimonialsSection = () => {
 
   return (
     <section id="testimonials" className="relative py-16 sm:py-24 border-t border-border overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.05),_transparent_60%)] pointer-events-none" />
-
       <div ref={ref} className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
         {/* Header */}
         <div className={`text-center mb-12 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
