@@ -12,6 +12,8 @@ interface TestimonialCardProps {
   id: number;
   author: string;
   role?: string;
+  icon?: React.ReactNode;
+  stepNumber?: string;
 }
 
 export function TestimonialCard({
@@ -21,6 +23,8 @@ export function TestimonialCard({
   id,
   author,
   role,
+  icon,
+  stepNumber,
 }: TestimonialCardProps) {
   const dragRef = React.useRef(0);
   const isFront = position === "front";
@@ -52,14 +56,19 @@ export function TestimonialCard({
         isFront ? "cursor-grab active:cursor-grabbing" : ""
       }`}
     >
-      <div className="pointer-events-none mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-primary/30 bg-gradient-to-br from-primary/20 to-accent/10 text-3xl font-light text-foreground">
-        {author.charAt(0)}
+      <div className="pointer-events-none flex flex-col items-center gap-3">
+        <span className="text-[10px] font-mono tracking-[0.2em] text-primary uppercase">
+          {stepNumber ?? `Step ${id.toString().padStart(2, "0")}`}
+        </span>
+        <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 to-transparent text-primary">
+          {icon}
+        </div>
       </div>
-      <p className="text-center text-base sm:text-lg italic text-foreground/90 leading-relaxed">
-        "{testimonial}"
+      <p className="text-center text-sm sm:text-base not-italic text-foreground/90 leading-relaxed font-light">
+        {testimonial}
       </p>
-      <div className="text-center">
-        <div className="text-sm font-medium text-foreground">{author}</div>
+      <div className="text-center border-t border-border pt-4">
+        <div className="text-base font-medium text-foreground" style={{ fontFamily: "'Georgia', serif" }}>{author}</div>
         {role && <div className="text-xs text-muted-foreground mt-1">{role}</div>}
       </div>
     </motion.div>

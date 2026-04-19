@@ -21,7 +21,7 @@ const testimonials = [
     initials: "SL",
   },
   {
-    quote: "Validated replaced three tools for us. The $1 filter is genius — only serious people convert.",
+    quote: "Validated replaced three tools for us. The $1 filter is genius - only serious people convert.",
     name: "Marcus Pereira",
     role: "Co-founder, Lumen Labs",
     initials: "MP",

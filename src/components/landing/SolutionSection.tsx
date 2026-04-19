@@ -22,7 +22,7 @@ const SolutionSection = () => {
             Everything you need to <span className="italic text-primary">validate demand</span>
           </h2>
           <p className="mt-4 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
-            A focused toolkit built for founders who want real signal — not vanity signups.
+            A focused toolkit built for founders who want real signal - not vanity signups.
           </p>
         </div>
 
@@ -32,7 +32,7 @@ const SolutionSection = () => {
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          {/* Tile 1 — $1 Paywall (large stat) */}
+          {/* Tile 1 - $1 Paywall (large stat) */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -55,7 +55,7 @@ const SolutionSection = () => {
             </CardContent>
           </Card>
 
-          {/* Tile 2 — Privacy */}
+          {/* Tile 2 - Privacy */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -83,7 +83,7 @@ const SolutionSection = () => {
             </CardContent>
           </Card>
 
-          {/* Tile 3 — 60s Setup */}
+          {/* Tile 3 - 60s Setup */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -119,16 +119,41 @@ const SolutionSection = () => {
             </CardContent>
           </Card>
 
-          {/* Tile 4 — Analytics (wide) */}
-          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300 md:col-span-2">
+          {/* Tile 4 - Analytics (wide) */}
+          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <BarChart3 className="h-4 w-4 text-primary" />
                 <span className="text-xs uppercase tracking-wider">Analytics</span>
               </div>
-              <div className="mt-6 flex-1 flex items-end gap-3">
+              <div className="mt-6 flex-1 flex flex-col justify-end">
+                {/* Mini stats row */}
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Paid signups
+                    </div>
+                    <div
+                      className="text-xl font-light text-foreground"
+                      style={{ fontFamily: "'Georgia', serif" }}
+                    >
+                      1,247
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Conversion
+                    </div>
+                    <div
+                      className="text-xl font-light text-foreground"
+                      style={{ fontFamily: "'Georgia', serif" }}
+                    >
+                      73%
+                    </div>
+                  </div>
+                </div>
                 {/* Bar chart */}
-                <div className="flex-1 flex items-end gap-1.5 h-28">
+                <div className="flex items-end gap-1.5 h-16">
                   {[35, 55, 42, 70, 58, 85, 95].map((h, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center gap-1">
                       <div
@@ -141,40 +166,15 @@ const SolutionSection = () => {
                     </div>
                   ))}
                 </div>
-                {/* Stats column */}
-                <div className="hidden sm:flex flex-col gap-3 min-w-[140px] pl-4 border-l border-border">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Paid signups
-                    </div>
-                    <div
-                      className="text-2xl font-light text-foreground"
-                      style={{ fontFamily: "'Georgia', serif" }}
-                    >
-                      1,247
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Conversion
-                    </div>
-                    <div
-                      className="text-2xl font-light text-foreground"
-                      style={{ fontFamily: "'Georgia', serif" }}
-                    >
-                      73%
-                    </div>
-                  </div>
-                </div>
               </div>
               <h3 className="mt-4 text-base font-medium text-foreground">Real analytics</h3>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-                Track who actually pays — not vanity metrics. Daily signups, conversion, revenue.
+                Track who actually pays - not vanity metrics. Daily signups, conversion, revenue.
               </p>
             </CardContent>
           </Card>
 
-          {/* Tile 5 — Custom Domain */}
+          {/* Tile 5 - Custom Domain */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -203,7 +203,7 @@ const SolutionSection = () => {
             </CardContent>
           </Card>
 
-          {/* Tile 6 — Email Broadcasts */}
+          {/* Tile 6 - Email Broadcasts */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">

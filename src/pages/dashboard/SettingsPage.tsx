@@ -92,7 +92,7 @@ const SettingsPage = () => {
         <h1 className="text-2xl font-bold">Settings</h1>
         <p className="text-sm text-muted-foreground mt-1">Manage your profile</p>
         {isDemo && (
-          <p className="text-xs text-yellow-400 mt-1">Preview mode — changes won't persist</p>
+          <p className="text-xs text-yellow-400 mt-1">Preview mode - changes won't persist</p>
         )}
       </div>
 

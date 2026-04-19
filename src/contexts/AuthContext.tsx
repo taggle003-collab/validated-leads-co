@@ -32,7 +32,7 @@ interface AuthUser {
 interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
-  /** Always false now — kept for backwards compatibility with components that checked it. */
+  /** Always false now - kept for backwards compatibility with components that checked it. */
   isDemo: boolean;
   profile: UserProfile | null;
   login: (email: string, password: string) => Promise<void>;
