@@ -95,7 +95,7 @@ const HowItWorksSection = () => {
                         className="text-lg sm:text-xl font-light text-foreground mb-1"
                         style={{ fontFamily: "'Georgia', serif" }}
                       >
-                        {s.role}
+                        {s.author}
                       </h3>
                       <p className="text-sm text-muted-foreground leading-relaxed">
                         {s.testimonial}
@@ -118,6 +118,8 @@ const HowItWorksSection = () => {
                   author={s.author}
                   role={s.role}
                   id={s.id}
+                  icon={s.icon}
+                  stepNumber={`Step ${s.n}`}
                   position={positions[i]}
                 />
               ))}
