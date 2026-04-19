@@ -93,24 +93,6 @@ const TestimonialsSection = () => {
           ))}
         </div>
 
-        {/* Company marquee */}
-        <div className={`transition-all duration-700 delay-300 ${isVisible ? "opacity-100" : "opacity-0"}`}>
-          <p className="text-center text-xs tracking-[0.15em] uppercase text-muted-foreground mb-6">
-            Trusted by teams building with
-          </p>
-          <div className="marquee-mask overflow-hidden">
-            <div className="flex w-max animate-marquee gap-12 sm:gap-16">
-              {[...companies, ...companies].map((name, i) => (
-                <span
-                  key={`${name}-${i}`}
-                  className="text-lg sm:text-xl font-serif italic text-muted-foreground/70 hover:text-foreground transition-colors whitespace-nowrap"
-                >
-                  {name}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
