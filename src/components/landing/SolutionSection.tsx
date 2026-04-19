@@ -22,7 +22,7 @@ const SolutionSection = () => {
             Everything you need to <span className="italic text-primary">validate demand</span>
           </h2>
           <p className="mt-4 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
-            A focused toolkit built for founders who want real signal — not vanity signups.
+            A focused toolkit built for founders who want real signal - not vanity signups.
           </p>
         </div>
 
@@ -32,7 +32,7 @@ const SolutionSection = () => {
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          {/* Tile 1 — $1 Paywall (large stat) */}
+          {/* Tile 1 - $1 Paywall (large stat) */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -55,7 +55,7 @@ const SolutionSection = () => {
             </CardContent>
           </Card>
 
-          {/* Tile 2 — Privacy */}
+          {/* Tile 2 - Privacy */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -83,7 +83,7 @@ const SolutionSection = () => {
             </CardContent>
           </Card>
 
-          {/* Tile 3 — 60s Setup */}
+          {/* Tile 3 - 60s Setup */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -119,7 +119,7 @@ const SolutionSection = () => {
             </CardContent>
           </Card>
 
-          {/* Tile 4 — Analytics (wide) */}
+          {/* Tile 4 - Analytics (wide) */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300 md:col-span-2">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -169,12 +169,12 @@ const SolutionSection = () => {
               </div>
               <h3 className="mt-4 text-base font-medium text-foreground">Real analytics</h3>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-                Track who actually pays — not vanity metrics. Daily signups, conversion, revenue.
+                Track who actually pays - not vanity metrics. Daily signups, conversion, revenue.
               </p>
             </CardContent>
           </Card>
 
-          {/* Tile 5 — Custom Domain */}
+          {/* Tile 5 - Custom Domain */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -203,7 +203,7 @@ const SolutionSection = () => {
             </CardContent>
           </Card>
 
-          {/* Tile 6 — Email Broadcasts */}
+          {/* Tile 6 - Email Broadcasts */}
           <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">

@@ -49,7 +49,7 @@ const CustomDomainPage = () => {
     setAdding(true);
     try {
       await addCustomDomain(id, newDomain);
-      toast.success("Domain added — now add the DNS records below");
+      toast.success("Domain added - now add the DNS records below");
       setNewDomain("");
       await refresh();
     } catch (e: any) {
@@ -64,7 +64,7 @@ const CustomDomainPage = () => {
     try {
       const result = await verifyCustomDomain(domainId);
       if (result.verified) toast.success("Domain verified! Your waitlist is now live on this domain.");
-      else toast.error(result.error || "Not yet verified — DNS may still be propagating");
+      else toast.error(result.error || "Not yet verified - DNS may still be propagating");
       await refresh();
     } catch (e: any) {
       toast.error(e.message || "Verification failed");
@@ -138,7 +138,7 @@ const CustomDomainPage = () => {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Use a subdomain like <span className="font-mono">waitlist.</span> rather than the root domain — it's simpler and won't affect your main site.
+          Use a subdomain like <span className="font-mono">waitlist.</span> rather than the root domain - it's simpler and won't affect your main site.
         </p>
       </Card>
 
@@ -191,7 +191,7 @@ const CustomDomainPage = () => {
 
                   {/* CNAME */}
                   <div className="space-y-1.5">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">1. CNAME — points your domain to this app</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">1. CNAME - points your domain to this app</p>
                     <div className="grid grid-cols-12 gap-2 items-center text-xs">
                       <Field label="Type" value="CNAME" span={2} onCopy={copy} />
                       <Field label="Name" value={d.domain} span={5} onCopy={copy} mono />
@@ -201,7 +201,7 @@ const CustomDomainPage = () => {
 
                   {/* TXT */}
                   <div className="space-y-1.5">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">2. TXT — proves you own the domain</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">2. TXT - proves you own the domain</p>
                     <div className="grid grid-cols-12 gap-2 items-center text-xs">
                       <Field label="Type" value="TXT" span={2} onCopy={copy} />
                       <Field label="Name" value={`_validated.${d.domain}`} span={5} onCopy={copy} mono />

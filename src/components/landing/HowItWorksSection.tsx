@@ -9,7 +9,7 @@ const steps = [
     n: "01",
     id: 1,
     testimonial:
-      "Create your project in under a minute. Name it, describe it, pick a category. Live instantly — no setup, no config required.",
+      "Create your project in under a minute. Name it, describe it, pick a category. Live instantly - no setup, no config required.",
     author: "Step 01",
     role: "Create your project",
   },
@@ -25,7 +25,7 @@ const steps = [
     n: "03",
     id: 3,
     testimonial:
-      "Read real signal — paid vs free, conversion rate, and revenue. Launch knowing exactly who will buy from day one.",
+      "Read real signal - paid vs free, conversion rate, and revenue. Launch knowing exactly who will buy from day one.",
     author: "Step 03",
     role: "Read real signal",
   },

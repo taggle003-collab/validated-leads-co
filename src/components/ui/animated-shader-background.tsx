@@ -8,7 +8,7 @@ const AnimatedShaderBackground = () => {
     const container = containerRef.current;
     if (!container) return;
 
-    // Respect user motion preference — skip the shader entirely.
+    // Respect user motion preference - skip the shader entirely.
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 

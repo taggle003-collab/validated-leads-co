@@ -85,7 +85,7 @@ const CreateProjectPage = () => {
               <div className="space-y-1.5">
                 <p className="text-sm font-medium text-foreground">This info builds your waitlist page</p>
                 <p className="text-xs text-muted-foreground">
-                  Everything you enter here will be shown on your public waitlist page. Make it compelling — this is what convinces people to sign up and pay $1 for early access.
+                  Everything you enter here will be shown on your public waitlist page. Make it compelling - this is what convinces people to sign up and pay $1 for early access.
                 </p>
               </div>
             </div>
@@ -115,7 +115,7 @@ const CreateProjectPage = () => {
                 className="bg-secondary border-border"
                 maxLength={100}
               />
-              <p className="text-xs text-muted-foreground mt-1">Short, punchy — shown as the subtitle on your waitlist page</p>
+              <p className="text-xs text-muted-foreground mt-1">Short, punchy - shown as the subtitle on your waitlist page</p>
             </div>
 
             <div>
@@ -156,7 +156,7 @@ const CreateProjectPage = () => {
               <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-muted-foreground" /> Key Features / Benefits
               </label>
-              <p className="text-xs text-muted-foreground mb-2">List what users will get — shown as bullet points on your waitlist page</p>
+              <p className="text-xs text-muted-foreground mb-2">List what users will get - shown as bullet points on your waitlist page</p>
               <div className="space-y-2">
                 {features.map((f, i) => (
                   <div key={i} className="flex items-center gap-2">
@@ -220,7 +220,7 @@ const CreateProjectPage = () => {
                 onChange={(e) => setForm({ ...form, websiteUrl: e.target.value })}
                 className="bg-secondary border-border"
               />
-              <p className="text-xs text-muted-foreground mt-1">Optional — link to your product's website or landing page</p>
+              <p className="text-xs text-muted-foreground mt-1">Optional - link to your product's website or landing page</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
