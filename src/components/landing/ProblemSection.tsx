@@ -21,8 +21,10 @@ const ProblemSection = () => {
             src={problemImage}
             alt="Comparison: 10,000 unverified signups vs 312 paid validated signups"
             loading="lazy"
-            width={1920}
-            height={1080}
+            decoding="async"
+            sizes="(min-width: 1024px) 1024px, 100vw"
+            width={1280}
+            height={720}
             className="relative w-full h-auto"
           />
         </div>

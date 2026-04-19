@@ -28,8 +28,10 @@ const ProductPreviewSection = () => {
                 src={waitlistPreview}
                 alt="Waitlist signup page with $1 Early Access tier and free tier"
                 loading="lazy"
-                width={1920}
-                height={1080}
+                decoding="async"
+                sizes="(min-width: 1024px) 600px, 100vw"
+                width={1280}
+                height={720}
                 className="w-full h-auto"
               />
             </div>
@@ -45,8 +47,10 @@ const ProductPreviewSection = () => {
                 src={dashboardPreview}
                 alt="Creator dashboard with live signups, paid count, revenue and conversion chart"
                 loading="lazy"
-                width={1920}
-                height={1080}
+                decoding="async"
+                sizes="(min-width: 1024px) 600px, 100vw"
+                width={1280}
+                height={720}
                 className="w-full h-auto"
               />
             </div>
