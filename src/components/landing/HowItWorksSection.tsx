@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useInView } from "@/hooks/useInView";
 import { TestimonialCard } from "@/components/ui/testimonial-cards";
+import { Rocket, Share2, BarChart3 } from "lucide-react";
 
 type Position = "front" | "middle" | "back";
 
@@ -9,25 +10,28 @@ const steps = [
     n: "01",
     id: 1,
     testimonial:
-      "Create your project in under a minute. Name it, describe it, pick a category. Live instantly - no setup, no config required.",
-    author: "Step 01",
-    role: "Create your project",
+      "Create your project in under a minute. Name it, describe it, pick a category. Live instantly with no setup or config required.",
+    author: "Create your project",
+    role: "Launch a validated waitlist in 60 seconds",
+    icon: <Rocket className="h-8 w-8" strokeWidth={1.5} />,
   },
   {
     n: "02",
     id: 2,
     testimonial:
       "Share your link anywhere. Use our hosted page or connect a custom domain. Visitors choose $1 priority access or join free.",
-    author: "Step 02",
-    role: "Share your link",
+    author: "Share your link",
+    role: "Hosted page or custom domain",
+    icon: <Share2 className="h-8 w-8" strokeWidth={1.5} />,
   },
   {
     n: "03",
     id: 3,
     testimonial:
-      "Read real signal - paid vs free, conversion rate, and revenue. Launch knowing exactly who will buy from day one.",
-    author: "Step 03",
-    role: "Read real signal",
+      "Read real signal: paid vs free, conversion rate, and revenue. Launch knowing exactly who will buy from day one.",
+    author: "Read real signal",
+    role: "Track conversion and revenue",
+    icon: <BarChart3 className="h-8 w-8" strokeWidth={1.5} />,
   },
 ];
 
