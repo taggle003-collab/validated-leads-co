@@ -120,7 +120,7 @@ const SolutionSection = () => {
           </Card>
 
           {/* Tile 4 - Analytics (wide) */}
-          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300 md:col-span-2">
+          <Card className="group relative overflow-hidden bg-card/60 border-border hover:border-primary/30 transition-colors duration-300">
             <CardContent className="p-6 sm:p-8 flex flex-col h-full min-h-[260px]">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <BarChart3 className="h-4 w-4 text-primary" />
