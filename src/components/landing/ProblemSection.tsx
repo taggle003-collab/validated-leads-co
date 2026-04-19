@@ -1,51 +1,30 @@
-import { XCircle, AlertTriangle, TrendingDown } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
-
-const problems = [
-  {
-    icon: XCircle,
-    title: "Fake signups everywhere",
-    description: "Most waitlist users sign up with throwaway emails and never return. You're building on sand.",
-  },
-  {
-    icon: AlertTriangle,
-    title: "Zero signal on demand",
-    description: "You can't tell who's genuinely interested from who's casually browsing.",
-  },
-  {
-    icon: TrendingDown,
-    title: "Misleading metrics",
-    description: "10,000 signups means nothing when only 50 people would actually pay for your product.",
-  },
-];
+import problemImage from "@/assets/problem-vs-solution.jpg";
 
 const ProblemSection = () => {
   const { ref, isVisible } = useInView();
 
   return (
-    <section id="features" className="py-16 sm:py-20 md:py-24 border-t border-border">
-      <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
-        <div className={`text-center mb-10 sm:mb-16 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-          <p className="text-xs tracking-[0.15em] uppercase text-primary mb-4 sm:mb-6">
-            The Problem
-          </p>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-foreground leading-tight mx-auto" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-            Traditional waitlists are <span className="italic text-primary glow-text">broken</span>
+    <section id="problem" className="relative py-16 sm:py-24 border-t border-border overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.06),_transparent_60%)] pointer-events-none" />
+      <div ref={ref} className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
+        <div className={`text-center mb-10 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+          <p className="text-xs tracking-[0.15em] uppercase text-primary mb-4">The Problem</p>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-light leading-tight">
+            Big numbers, <span className="italic text-primary glow-text">zero signal</span>
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden border border-border">
-          {problems.map((problem, i) => (
-            <div
-              key={i}
-              className={`p-6 sm:p-8 bg-background transition-all duration-500 hover:bg-secondary/20 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-              style={{ transitionDelay: isVisible ? `${200 + i * 120}ms` : '0ms' }}
-            >
-              <problem.icon className="h-5 w-5 text-muted-foreground mb-4 sm:mb-5" />
-              <h3 className="text-sm font-medium text-foreground mb-2">{problem.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{problem.description}</p>
-            </div>
-          ))}
+        <div className={`relative rounded-2xl overflow-hidden border border-border bg-card/40 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
+          <div className="absolute -inset-1 bg-gradient-to-br from-primary/10 to-transparent blur-2xl pointer-events-none" />
+          <img
+            src={problemImage}
+            alt="Comparison: 10,000 unverified signups vs 312 paid validated signups"
+            loading="lazy"
+            width={1920}
+            height={1080}
+            className="relative w-full h-auto"
+          />
         </div>
       </div>
     </section>

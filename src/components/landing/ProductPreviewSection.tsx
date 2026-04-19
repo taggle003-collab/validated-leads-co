@@ -1,174 +1,64 @@
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Crown, Users, TrendingUp, Mail, BarChart3, Star, Zap } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
+import waitlistPreview from "@/assets/waitlist-preview.jpg";
+import dashboardPreview from "@/assets/dashboard-preview.jpg";
 
 const ProductPreviewSection = () => {
-  const { ref: waitlistRef, isVisible: waitlistIn } = useInView(0.2);
-  const { ref: dashRef, isVisible: dashIn } = useInView(0.2);
+  const { ref: a, isVisible: aIn } = useInView(0.2);
+  const { ref: b, isVisible: bIn } = useInView(0.2);
 
   return (
-    <section className="relative py-20 sm:py-28 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.08),_transparent_60%)]" />
-
-      <div className="container relative z-10 mx-auto px-4 sm:px-6">
-        <div className="max-w-2xl mx-auto text-center mb-14">
-          <Badge variant="outline" className="mb-4 border-primary/30 text-primary bg-primary/5">
-            See it in action
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
-            Beautiful waitlists. <br className="hidden sm:block" />
-            <span className="gradient-text">Real validation.</span>
-          </h2>
-        </div>
-
-        {/* Waitlist preview mockup */}
-        <div
-          ref={waitlistRef}
-          className={`max-w-5xl mx-auto mb-20 transition-all duration-700 ${
-            waitlistIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-        >
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            <div className="order-2 lg:order-1">
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-primary mb-3">
-                <Zap className="h-3.5 w-3.5" /> WHAT YOUR USERS SEE
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-bold mb-3">A premium signup page</h3>
-              <p className="text-muted-foreground mb-5 text-sm sm:text-base">
-                Mobile-first. Two tiers. Built to convert.
-              </p>
-              <ul className="space-y-2.5">
-                {[
-                  "Paid early access vs free tier",
-                  "Live signup count for social proof",
-                  "Custom branding & launch dates",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm">
-                    <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="order-1 lg:order-2 relative">
-              <div className="absolute -inset-4 bg-gradient-to-br from-primary/20 to-accent/10 rounded-3xl blur-2xl opacity-60" />
-              <Card className="relative rounded-2xl border-border bg-card/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl glow-sm">
-                <div className="text-center mb-5">
-                  <Badge variant="outline" className="mb-2 text-[10px] border-primary/30 text-primary">SaaS</Badge>
-                  <h4 className="text-lg sm:text-xl font-bold">FlowAI</h4>
-                  <p className="text-xs text-muted-foreground">AI workflows for busy teams</p>
-                  <div className="flex items-center justify-center gap-3 mt-2 text-[11px] text-muted-foreground">
-                    <span className="flex items-center gap-1"><Users className="h-3 w-3" /> 1,284</span>
-                    <span className="flex items-center gap-1 text-yellow-400"><Crown className="h-3 w-3" /> 312 priority</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5 mb-4">
-                  <div className="rounded-xl border border-yellow-400/40 bg-yellow-400/5 p-3 ring-1 ring-yellow-400/20">
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <Crown className="h-3.5 w-3.5 text-yellow-400" />
-                      <span className="text-[11px] font-semibold">Early Access</span>
-                    </div>
-                    <p className="text-yellow-400 text-base font-bold mb-1.5">$1</p>
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground"><Star className="h-2.5 w-2.5 text-yellow-400" /> Skip the line</div>
-                  </div>
-                  <div className="rounded-xl border border-border bg-secondary/40 p-3">
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <Zap className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="text-[11px] font-semibold">Free</span>
-                    </div>
-                    <p className="text-muted-foreground text-base font-bold mb-1.5">$0</p>
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground"><CheckCircle2 className="h-2.5 w-2.5" /> Launch day</div>
-                  </div>
-                </div>
-
-                <div className="h-9 rounded-lg bg-gradient-to-r from-primary to-accent flex items-center justify-center text-[11px] font-semibold text-primary-foreground">
-                  Pay $1 & Get Early Access
-                </div>
-                <p className="text-center text-[10px] text-muted-foreground mt-2">Secure payment · One-time charge</p>
-              </Card>
+    <section className="relative py-20 sm:py-24 overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.08),_transparent_60%)] pointer-events-none" />
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10 space-y-20 sm:space-y-28">
+        {/* Waitlist visual */}
+        <div ref={a} className={`grid lg:grid-cols-5 gap-8 lg:gap-12 items-center transition-all duration-700 ${aIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
+          <div className="lg:col-span-2 order-2 lg:order-1">
+            <p className="text-xs tracking-[0.15em] uppercase text-primary mb-3">What your users see</p>
+            <h3 className="text-2xl sm:text-3xl font-light leading-tight mb-3">
+              A premium <span className="italic text-primary glow-text">signup page</span>
+            </h3>
+            <p className="text-muted-foreground text-sm sm:text-base">
+              Two clear tiers. Live social proof. Built to convert serious buyers.
+            </p>
+          </div>
+          <div className="lg:col-span-3 order-1 lg:order-2 relative">
+            <div className="absolute -inset-4 bg-gradient-to-br from-primary/20 to-accent/10 rounded-3xl blur-2xl opacity-60 pointer-events-none" />
+            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40">
+              <img
+                src={waitlistPreview}
+                alt="Waitlist signup page with $1 Early Access tier and free tier"
+                loading="lazy"
+                width={1920}
+                height={1080}
+                className="w-full h-auto"
+              />
             </div>
           </div>
         </div>
 
-        {/* Dashboard preview mockup */}
-        <div
-          ref={dashRef}
-          className={`max-w-5xl mx-auto transition-all duration-700 ${
-            dashIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-        >
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            <div className="relative">
-              <div className="absolute -inset-4 bg-gradient-to-br from-accent/20 to-primary/10 rounded-3xl blur-2xl opacity-60" />
-              <Card className="relative rounded-2xl border-border bg-card/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h4 className="font-bold text-sm">Dashboard</h4>
-                    <p className="text-[11px] text-muted-foreground">FlowAI overview</p>
-                  </div>
-                  <Badge variant="secondary" className="text-[10px] bg-primary/10 text-primary">Live</Badge>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 mb-4">
-                  {[
-                    { label: "Signups", value: "1,284", icon: Users },
-                    { label: "Paid", value: "312", icon: Crown },
-                    { label: "Revenue", value: "$280", icon: TrendingUp },
-                  ].map((s) => (
-                    <div key={s.label} className="rounded-lg border border-border bg-secondary/40 p-2.5">
-                      <s.icon className="h-3 w-3 text-primary mb-1" />
-                      <p className="text-base font-bold leading-none">{s.value}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{s.label}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="rounded-lg border border-border bg-secondary/30 p-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-medium">Conversion</span>
-                    <span className="text-[11px] text-primary font-bold">24.3%</span>
-                  </div>
-                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full w-[24%] bg-gradient-to-r from-primary to-accent rounded-full" />
-                  </div>
-                  <div className="flex items-end gap-1 h-12 mt-3">
-                    {[40, 65, 30, 80, 55, 90, 70].map((h, i) => (
-                      <div
-                        key={i}
-                        className="flex-1 bg-gradient-to-t from-primary/40 to-primary rounded-sm"
-                        style={{ height: `${h}%` }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </Card>
+        {/* Dashboard visual */}
+        <div ref={b} className={`grid lg:grid-cols-5 gap-8 lg:gap-12 items-center transition-all duration-700 ${bIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
+          <div className="lg:col-span-3 relative">
+            <div className="absolute -inset-4 bg-gradient-to-br from-accent/20 to-primary/10 rounded-3xl blur-2xl opacity-60 pointer-events-none" />
+            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40">
+              <img
+                src={dashboardPreview}
+                alt="Creator dashboard with live signups, paid count, revenue and conversion chart"
+                loading="lazy"
+                width={1920}
+                height={1080}
+                className="w-full h-auto"
+              />
             </div>
-
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-primary mb-3">
-                <BarChart3 className="h-3.5 w-3.5" /> WHAT YOU GET
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-bold mb-3">Real signals at a glance</h3>
-              <p className="text-muted-foreground mb-5 text-sm sm:text-base">
-                Track who actually pays. No vanity metrics.
-              </p>
-              <div className="grid grid-cols-2 gap-2.5">
-                {[
-                  { icon: BarChart3, title: "Live analytics" },
-                  { icon: Mail, title: "Email broadcasts" },
-                  { icon: Users, title: "Signup feed" },
-                  { icon: Crown, title: "Paid tier filter" },
-                ].map((f) => (
-                  <div key={f.title} className="rounded-xl border border-border bg-secondary/30 p-3 flex items-center gap-2">
-                    <f.icon className="h-4 w-4 text-primary shrink-0" />
-                    <p className="text-xs sm:text-sm font-medium">{f.title}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+          </div>
+          <div className="lg:col-span-2">
+            <p className="text-xs tracking-[0.15em] uppercase text-primary mb-3">What you get</p>
+            <h3 className="text-2xl sm:text-3xl font-light leading-tight mb-3">
+              Real signals at <span className="italic text-primary glow-text">a glance</span>
+            </h3>
+            <p className="text-muted-foreground text-sm sm:text-base">
+              Track who actually pays. Skip vanity metrics.
+            </p>
           </div>
         </div>
       </div>
