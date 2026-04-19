@@ -29,6 +29,13 @@ const companies = [
   { name: "Pied Piper", Icon: Flame },
 ];
 
+const stats = [
+  { value: "2,400+", label: "Founders validated" },
+  { value: "180k+", label: "Waitlist signups" },
+  { value: "$92k", label: "Pre-revenue collected" },
+  { value: "94%", label: "Would recommend" },
+];
+
 const CompanyMarquee = () => {
   return (
     <section aria-label="Trusted by" className="relative py-12 sm:py-16 border-t border-border overflow-hidden">
