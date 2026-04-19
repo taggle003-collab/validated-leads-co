@@ -14,7 +14,7 @@ const ProductPreviewSection = () => {
           <div className="lg:col-span-2 order-2 lg:order-1">
             <p className="text-xs tracking-[0.15em] uppercase text-primary mb-3">What your users see</p>
             <h3 className="text-2xl sm:text-3xl font-light leading-tight mb-3">
-              A premium <span className="italic text-primary glow-text">signup page</span>
+              A premium <span className="italic text-primary">signup page</span>
             </h3>
             <p className="text-muted-foreground text-sm sm:text-base">
               Two clear tiers. Live social proof. Built to convert serious buyers.
@@ -55,7 +55,7 @@ const ProductPreviewSection = () => {
           <div className="lg:col-span-2">
             <p className="text-xs tracking-[0.15em] uppercase text-primary mb-3">What you get</p>
             <h3 className="text-2xl sm:text-3xl font-light leading-tight mb-3">
-              Real signals at <span className="italic text-primary glow-text">a glance</span>
+              Real signals at <span className="italic text-primary">a glance</span>
             </h3>
             <p className="text-muted-foreground text-sm sm:text-base">
               Track who actually pays. Skip vanity metrics.
