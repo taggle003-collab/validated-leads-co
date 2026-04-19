@@ -8,7 +8,7 @@ const ProductPreviewSection = () => {
 
   return (
     <section className="relative py-20 sm:py-24 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.08),_transparent_60%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.04),_transparent_60%)] pointer-events-none" />
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10 space-y-20 sm:space-y-28">
         {/* Waitlist visual */}
         <div ref={a} className={`grid lg:grid-cols-5 gap-8 lg:gap-12 items-center transition-all duration-700 ${aIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
@@ -22,7 +22,7 @@ const ProductPreviewSection = () => {
             </p>
           </div>
           <div className="lg:col-span-3 order-1 lg:order-2 relative">
-            <div className="absolute -inset-4 bg-gradient-to-br from-primary/20 to-accent/10 rounded-3xl blur-2xl opacity-60 pointer-events-none" />
+            <div className="absolute -inset-4 bg-gradient-to-br from-primary/10 to-accent/5 rounded-3xl blur-2xl opacity-40 pointer-events-none" />
             <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40">
               <img
                 src={waitlistPreview}
@@ -39,7 +39,7 @@ const ProductPreviewSection = () => {
         {/* Dashboard visual */}
         <div ref={b} className={`grid lg:grid-cols-5 gap-8 lg:gap-12 items-center transition-all duration-700 ${bIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
           <div className="lg:col-span-3 relative">
-            <div className="absolute -inset-4 bg-gradient-to-br from-accent/20 to-primary/10 rounded-3xl blur-2xl opacity-60 pointer-events-none" />
+            <div className="absolute -inset-4 bg-gradient-to-br from-accent/10 to-primary/5 rounded-3xl blur-2xl opacity-40 pointer-events-none" />
             <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40">
               <img
                 src={dashboardPreview}

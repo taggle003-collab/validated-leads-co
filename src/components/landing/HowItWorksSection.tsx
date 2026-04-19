@@ -6,7 +6,7 @@ const HowItWorksSection = () => {
 
   return (
     <section id="how-it-works" className="relative py-16 sm:py-24 border-t border-border overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_hsl(160_84%_39%_/_0.08),_transparent_55%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_hsl(160_84%_39%_/_0.04),_transparent_55%)] pointer-events-none" />
       <div ref={ref} className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
         <div className={`text-center mb-10 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
           <p className="text-xs tracking-[0.15em] uppercase text-primary mb-4">How It Works</p>
@@ -16,7 +16,7 @@ const HowItWorksSection = () => {
         </div>
 
         <div className={`relative rounded-2xl overflow-hidden border border-border bg-card/40 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-          <div className="absolute -inset-1 bg-gradient-to-br from-primary/10 to-transparent blur-2xl pointer-events-none" />
+          <div className="absolute -inset-1 bg-gradient-to-br from-primary/5 to-transparent blur-2xl pointer-events-none" />
           <img
             src={howItWorks}
             alt="Three steps: create your waitlist, share the link, see validated signups"
