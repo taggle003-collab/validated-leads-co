@@ -12,6 +12,8 @@ interface TestimonialCardProps {
   id: number;
   author: string;
   role?: string;
+  icon?: React.ReactNode;
+  stepNumber?: string;
 }
 
 export function TestimonialCard({
@@ -21,6 +23,8 @@ export function TestimonialCard({
   id,
   author,
   role,
+  icon,
+  stepNumber,
 }: TestimonialCardProps) {
   const dragRef = React.useRef(0);
   const isFront = position === "front";
