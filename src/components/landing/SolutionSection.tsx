@@ -1,5 +1,6 @@
 import { DollarSign, Shield, BarChart3, Zap, Globe, Mail } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
+import featuresPreview from "@/assets/features-preview.jpg";
 
 const features = [
   { icon: DollarSign, title: "$1 Paywall" },
@@ -21,6 +22,18 @@ const SolutionSection = () => {
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-foreground leading-tight mx-auto" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
             Everything you need to <span className="italic text-primary glow-text">validate</span>
           </h2>
+        </div>
+
+        <div className={`relative rounded-2xl overflow-hidden border border-border bg-card/40 mb-8 sm:mb-10 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
+          <div className="absolute -inset-1 bg-gradient-to-br from-primary/10 to-transparent blur-2xl pointer-events-none" />
+          <img
+            src={featuresPreview}
+            alt="Validated features visualized as a glowing emerald network of connected capabilities"
+            loading="lazy"
+            width={1920}
+            height={1080}
+            className="relative w-full h-auto"
+          />
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden border border-border">
