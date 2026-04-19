@@ -6,7 +6,7 @@ const ProblemSection = () => {
 
   return (
     <section id="problem" className="relative py-16 sm:py-24 border-t border-border overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.06),_transparent_60%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.03),_transparent_60%)] pointer-events-none" />
       <div ref={ref} className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
         <div className={`text-center mb-10 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
           <p className="text-xs tracking-[0.15em] uppercase text-primary mb-4">The Problem</p>
@@ -16,7 +16,7 @@ const ProblemSection = () => {
         </div>
 
         <div className={`relative rounded-2xl overflow-hidden border border-border bg-card/40 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-          <div className="absolute -inset-1 bg-gradient-to-br from-primary/10 to-transparent blur-2xl pointer-events-none" />
+          <div className="absolute -inset-1 bg-gradient-to-br from-primary/5 to-transparent blur-2xl pointer-events-none" />
           <img
             src={problemImage}
             alt="Comparison: 10,000 unverified signups vs 312 paid validated signups"
