@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { Send, Trash2, Copy } from "lucide-react";
+import { Send, Trash2, Copy, Globe } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProject, getProjectSignups, updateProject, deleteProject, getProjectStats } from "@/lib/firestore";
@@ -114,14 +114,19 @@ const ProjectDetailPage = () => {
       </div>
 
       {/* Waitlist link */}
-      <Card className="glass rounded-2xl p-4 border-border flex items-center justify-between gap-3">
+      <Card className="glass rounded-2xl p-4 border-border flex items-center justify-between gap-3 flex-wrap">
         <div className="flex-1 min-w-0">
           <p className="text-xs text-muted-foreground mb-1">Waitlist signup link</p>
           <p className="text-sm font-mono truncate">{waitlistUrl}</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(waitlistUrl); toast.success("Copied!"); }}>
-          <Copy className="h-4 w-4" /> Copy
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(waitlistUrl); toast.success("Copied!"); }}>
+            <Copy className="h-4 w-4" /> Copy
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => navigate(`/dashboard/projects/${id}/domains`)}>
+            <Globe className="h-4 w-4" /> Custom domain
+          </Button>
+        </div>
       </Card>
 
       <Tabs defaultValue="overview" className="space-y-4">

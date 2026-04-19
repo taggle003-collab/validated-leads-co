@@ -11,8 +11,9 @@ import type { Project } from "@/lib/firestore";
 import { supabase } from "@/integrations/supabase/client";
 import { checkRateLimit, formatRemainingTime } from "@/lib/rateLimit";
 
-const WaitlistSignup = () => {
-  const { projectId } = useParams();
+const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = {}) => {
+  const params = useParams();
+  const projectId = overrideProjectId || params.projectId;
   const [searchParams] = useSearchParams();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
