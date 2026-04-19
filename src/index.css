@@ -72,16 +72,17 @@
   }
 
   .glow {
-    box-shadow: 0 0 28px -14px hsl(160 84% 39% / 0.18);
+    box-shadow: 0 0 20px -16px hsl(160 84% 39% / 0.10);
   }
 
   .glow-sm {
-    box-shadow: 0 0 14px -10px hsl(160 84% 39% / 0.10);
+    box-shadow: 0 0 10px -8px hsl(160 84% 39% / 0.06);
   }
 
   .glow-text {
     font-style: italic;
-    text-shadow: 0 0 12px hsl(160 84% 39% / 0.20), 0 0 24px hsl(160 84% 39% / 0.08);
+    color: hsl(160 60% 55%);
+    text-shadow: none;
   }
 }
 

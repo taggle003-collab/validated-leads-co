@@ -15,7 +15,6 @@ const SolutionSection = () => {
 
   return (
     <section id="features" className="relative py-16 sm:py-20 md:py-24 border-t border-border overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.04),_transparent_60%)] pointer-events-none" />
       <div ref={ref} className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
         <div className={`text-center mb-10 sm:mb-14 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <p className="text-xs tracking-[0.15em] uppercase text-primary mb-4 sm:mb-6">Features</p>
@@ -26,9 +25,7 @@ const SolutionSection = () => {
 
         {/* Visual showcase: a fake mini dashboard built in pure CSS — sharp, fast, no image */}
         <div className={`relative mb-10 sm:mb-14 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="absolute -inset-8 sm:-inset-12 bg-[radial-gradient(ellipse_at_center,_hsl(160_84%_39%_/_0.18),_transparent_70%)] rounded-[3rem] blur-2xl pointer-events-none" />
-          <div className="absolute -inset-4 bg-gradient-to-br from-primary/12 via-primary/6 to-transparent rounded-3xl blur-2xl pointer-events-none" />
-          <div className="relative rounded-2xl border border-primary/20 bg-card/60 backdrop-blur p-4 sm:p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 shadow-[0_0_60px_-20px_hsl(160_84%_39%_/_0.35)]">
+          <div className="relative rounded-2xl border border-border bg-card/60 backdrop-blur p-4 sm:p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
             {/* Stat tile 1 */}
             <div className="rounded-xl border border-border bg-background/60 p-5">
               <div className="flex items-center justify-between mb-3">
