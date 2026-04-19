@@ -1,3 +1,4 @@
+import statsPreview from "@/assets/stats-preview.png";
 import {
   Atom,
   Triangle,
@@ -53,6 +54,15 @@ const CompanyMarquee = () => {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="mt-12 sm:mt-16 relative rounded-2xl border border-border bg-card/40 backdrop-blur-sm overflow-hidden shadow-[0_30px_80px_-30px_hsl(160_84%_39%/0.25)]">
+          <img
+            src={statsPreview}
+            alt="Validated dashboard preview showing founder metrics: 2,400+ founders validated, 180k+ waitlist signups, $92k pre-revenue collected, 94% would recommend"
+            className="w-full h-auto block"
+            loading="lazy"
+          />
         </div>
       </div>
     </section>
