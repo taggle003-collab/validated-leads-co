@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProject, getProjectSignups, updateProject, deleteProject, getProjectStats } from "@/lib/firestore";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { getWaitlistUrl } from "@/lib/customDomain";
 
 const ProjectDetailPage = () => {
   const { id } = useParams();
