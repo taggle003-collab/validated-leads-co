@@ -69,10 +69,10 @@ const SolutionSection = () => {
                 <span className="text-xs uppercase tracking-wider">Privacy</span>
               </div>
               <div className="mt-6 flex-1 flex items-center justify-center">
-                <div className="relative w-full max-w-[200px] rounded-lg border border-border bg-background/60 p-4 font-mono text-xs">
-                  <div className="flex items-center justify-between text-muted-foreground">
+                <div className="relative w-full max-w-[200px] rounded-lg border border-border bg-background/60 p-3 sm:p-4 font-mono text-[10px] sm:text-xs">
+                  <div className="flex items-center justify-between gap-2 text-muted-foreground">
                     <span>subscriber.email</span>
-                    <Shield className="h-3 w-3 text-primary" />
+                    <Shield className="h-3 w-3 text-primary shrink-0" />
                   </div>
                   <div className="mt-2 space-y-1.5">
                     <div className="h-1.5 w-full rounded bg-border" />
@@ -110,11 +110,11 @@ const SolutionSection = () => {
                   <div className="h-1.5 w-full rounded-full bg-border overflow-hidden">
                     <div className="h-full w-[97%] bg-primary rounded-full" />
                   </div>
-                  <div className="mt-4 grid grid-cols-3 gap-1.5">
+                  <div className="mt-4 grid grid-cols-3 gap-1 sm:gap-1.5">
                     {["Name", "Brand", "Live"].map((s, i) => (
                       <div
                         key={s}
-                        className="rounded border border-border bg-background/60 px-2 py-1.5 text-[10px] text-center text-muted-foreground"
+                        className="rounded border border-border bg-background/60 px-1.5 sm:px-2 py-1.5 text-[9px] sm:text-[10px] text-center text-muted-foreground truncate"
                       >
                         <span className="text-primary mr-1">{i + 1}.</span>
                         {s}
@@ -144,13 +144,13 @@ const SolutionSection = () => {
               </div>
               <div className="mt-6 flex-1 flex flex-col justify-end">
                 {/* Mini stats row */}
-                <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-4">
                   <div>
                     <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
                       Paid signups
                     </div>
                     <div
-                      className="text-xl font-light text-foreground"
+                      className="text-lg sm:text-xl font-light text-foreground"
                       style={{ fontFamily: "'Georgia', serif" }}
                     >
                       1,247
@@ -161,7 +161,7 @@ const SolutionSection = () => {
                       Conversion
                     </div>
                     <div
-                      className="text-xl font-light text-foreground"
+                      className="text-lg sm:text-xl font-light text-foreground"
                       style={{ fontFamily: "'Georgia', serif" }}
                     >
                       73%
@@ -169,9 +169,9 @@ const SolutionSection = () => {
                   </div>
                 </div>
                 {/* Bar chart */}
-                <div className="flex items-end gap-1.5 h-16">
+                <div className="flex items-end gap-1 sm:gap-1.5 h-14 sm:h-16 w-full">
                   {[35, 55, 42, 70, 58, 85, 95].map((h, i) => (
-                    <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                    <div key={i} className="flex-1 min-w-0 flex flex-col items-center gap-1">
                       <div
                         className="w-full rounded-t bg-primary/80"
                         style={{ height: `${h}%` }}
@@ -204,8 +204,8 @@ const SolutionSection = () => {
               </div>
               <div className="mt-6 flex-1 flex items-center">
                 <div className="w-full rounded-lg border border-border bg-background/60 p-3">
-                  <div className="flex items-center gap-2 text-xs font-mono text-foreground">
-                    <div className="h-2 w-2 rounded-full bg-primary" />
+                  <div className="flex items-center gap-2 text-[11px] sm:text-xs font-mono text-foreground min-w-0">
+                    <div className="h-2 w-2 rounded-full bg-primary shrink-0" />
                     <span className="truncate">waitlist.yourbrand.com</span>
                   </div>
                   <div className="mt-3 grid grid-cols-4 gap-1">
@@ -244,17 +244,17 @@ const SolutionSection = () => {
                   ].map((row) => (
                     <div
                       key={row.label}
-                      className="flex items-center justify-between rounded border border-border bg-background/60 px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded border border-border bg-background/60 px-3 py-2"
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div
-                          className={`h-1.5 w-1.5 rounded-full ${
+                          className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                             row.active ? "bg-primary" : "bg-muted-foreground/40"
                           }`}
                         />
-                        <span className="text-xs text-foreground">{row.label}</span>
+                        <span className="text-xs text-foreground truncate">{row.label}</span>
                       </div>
-                      <span className="text-xs font-mono text-muted-foreground">{row.count}</span>
+                      <span className="text-xs font-mono text-muted-foreground shrink-0">{row.count}</span>
                     </div>
                   ))}
                   <button
