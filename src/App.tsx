@@ -25,7 +25,8 @@ import SettingsPage from "./pages/dashboard/SettingsPage";
 import AdminPanel from "./pages/dashboard/AdminPanel";
 import WaitlistSignup from "./pages/WaitlistSignup";
 import NotFound from "./pages/NotFound";
-import { getProjectIdForHostname } from "@/lib/customDomain";
+import { getProjectIdForHostname, getSlugFromSubdomain, canUseSubdomainForHost } from "@/lib/customDomain";
+import { getProjectBySlug } from "@/lib/firestore";
 
 const queryClient = new QueryClient();
 
@@ -49,9 +50,36 @@ const HostnameRouter = () => {
       setResolved({ checked: true, projectId: null });
       return;
     }
-    getProjectIdForHostname(host)
-      .then((projectId) => setResolved({ checked: true, projectId }))
-      .catch(() => setResolved({ checked: true, projectId: null }));
+
+    // 1) Try resolving as a fully custom domain (creator brought their own).
+    // 2) Otherwise, if this looks like `<slug>.<platform-apex>`, resolve the
+    //    slug against the projects table so the waitlist renders directly.
+    (async () => {
+      try {
+        const byCustom = await getProjectIdForHostname(host);
+        if (byCustom) {
+          setResolved({ checked: true, projectId: byCustom });
+          return;
+        }
+
+        if (canUseSubdomainForHost(host)) {
+          // Treat the last two labels as the platform apex (e.g. "myapp.com").
+          const parts = host.split(".");
+          const apex = parts.slice(-2).join(".");
+          const slug = getSlugFromSubdomain(host, apex);
+          if (slug) {
+            const project = await getProjectBySlug(slug);
+            if (project) {
+              setResolved({ checked: true, projectId: project.id });
+              return;
+            }
+          }
+        }
+      } catch {
+        // fall through
+      }
+      setResolved({ checked: true, projectId: null });
+    })();
   }, []);
 
   if (!resolved.checked) {
