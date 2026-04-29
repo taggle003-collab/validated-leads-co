@@ -79,7 +79,7 @@ const ProjectDetailPage = () => {
 
   const waitlistUrl = (() => {
     const slug = project?.slug || id || "";
-    return `${window.location.origin}/waitlist/${slug}`;
+    return getWaitlistUrl(slug);
   })();
 
   if (isLoading) {
@@ -118,6 +118,9 @@ const ProjectDetailPage = () => {
         <div className="flex-1 min-w-0">
           <p className="text-xs text-muted-foreground mb-1">Waitlist signup link</p>
           <p className="text-sm font-mono truncate">{waitlistUrl}</p>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            Auto-generated from your project slug. Want <span className="font-mono">waitlist.yourdomain.com</span>? Connect your own domain →
+          </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(waitlistUrl); toast.success("Copied!"); }}>
