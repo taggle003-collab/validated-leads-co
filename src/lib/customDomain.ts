@@ -89,3 +89,60 @@ export const verifyCustomDomain = async (id: string) => {
 };
 
 export { normalizeDomain };
+
+/**
+ * Build the public waitlist URL for a project.
+ *
+ * Strategy: use a subdomain on the current platform host whenever possible,
+ * e.g. `myproduct.myappname.com`. On hosts that don't support arbitrary
+ * subdomains (localhost, Lovable preview URLs with hashed prefixes), fall
+ * back to the path form `/waitlist/<slug>`.
+ *
+ * Creators can also connect their own domain via the custom domain flow,
+ * which is handled separately in `HostnameRouter`.
+ */
+export const getWaitlistUrl = (slug: string): string => {
+  if (typeof window === "undefined") return `/waitlist/${slug}`;
+  const { protocol, hostname, port } = window.location;
+  const portPart = port ? `:${port}` : "";
+  const cleanSlug = (slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+
+  const supportsSubdomain = canUseSubdomainForHost(hostname);
+  if (supportsSubdomain && cleanSlug) {
+    // Strip an existing leading subdomain like "www." so we attach to the apex.
+    const apex = hostname.replace(/^www\./, "");
+    return `${protocol}//${cleanSlug}.${apex}${portPart}`;
+  }
+
+  return `${protocol}//${hostname}${portPart}/waitlist/${cleanSlug || slug}`;
+};
+
+/**
+ * Subdomains require a wildcard DNS + SSL setup, which we only have on a
+ * proper public platform domain. Localhost and Lovable preview hosts use a
+ * hashed prefix (e.g. `id-preview--<uuid>.lovable.app`) that we cannot
+ * extend, so we fall back to path-based URLs there.
+ */
+export const canUseSubdomainForHost = (hostname: string): boolean => {
+  if (!hostname) return false;
+  if (hostname === "localhost" || hostname === "127.0.0.1") return false;
+  if (hostname.endsWith(".lovable.app") || hostname.endsWith(".lovable.dev")) return false;
+  // Only apex-style domains (one dot or apex.tld) get auto subdomains.
+  return hostname.split(".").length >= 2;
+};
+
+/**
+ * If the current hostname is `<slug>.<platform-apex>`, return the slug part.
+ * Used by `HostnameRouter` to render a waitlist directly from a subdomain.
+ */
+export const getSlugFromSubdomain = (hostname: string, platformApex: string): string | null => {
+  if (!hostname || !platformApex) return null;
+  const h = hostname.toLowerCase();
+  const apex = platformApex.toLowerCase();
+  if (h === apex || h === `www.${apex}`) return null;
+  if (!h.endsWith(`.${apex}`)) return null;
+  const sub = h.slice(0, -1 - apex.length);
+  // Only single-label subdomains (no further dots) are treated as project slugs.
+  if (!sub || sub.includes(".")) return null;
+  return sub;
+};
