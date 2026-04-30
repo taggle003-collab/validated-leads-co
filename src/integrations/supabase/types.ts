@@ -14,6 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
+      blog_posts: {
+        Row: {
+          author_id: string | null
+          author_name: string
+          body_html: string
+          cover_image_url: string | null
+          created_at: string
+          excerpt: string
+          id: string
+          published_at: string | null
+          reading_time: string
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          author_name?: string
+          body_html?: string
+          cover_image_url?: string | null
+          created_at?: string
+          excerpt?: string
+          id?: string
+          published_at?: string | null
+          reading_time?: string
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          author_name?: string
+          body_html?: string
+          cover_image_url?: string | null
+          created_at?: string
+          excerpt?: string
+          id?: string
+          published_at?: string | null
+          reading_time?: string
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      broadcast_emails: {
+        Row: {
+          audience: string
+          body_html: string
+          created_at: string
+          error_message: string | null
+          id: string
+          recipient_count: number
+          resend_broadcast_id: string | null
+          sender_id: string | null
+          sent_at: string | null
+          status: string
+          subject: string
+        }
+        Insert: {
+          audience: string
+          body_html: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          recipient_count?: number
+          resend_broadcast_id?: string | null
+          sender_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject: string
+        }
+        Update: {
+          audience?: string
+          body_html?: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          recipient_count?: number
+          resend_broadcast_id?: string | null
+          sender_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       custom_domains: {
         Row: {
           created_at: string

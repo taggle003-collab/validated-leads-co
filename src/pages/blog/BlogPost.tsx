@@ -1,13 +1,30 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/landing/Footer";
-import { getPostBySlug } from "@/lib/blog";
+import { getPostBySlug, type BlogPost as BlogPostType } from "@/lib/blog";
 import NotFound from "@/pages/NotFound";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
-  const post = slug ? getPostBySlug(slug) : undefined;
+  const [post, setPost] = useState<BlogPostType | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!slug) return;
+    (async () => {
+      try {
+        const p = await getPostBySlug(slug);
+        setPost(p && p.status === "published" ? p : null);
+      } catch (e) {
+        console.error(e);
+        setPost(null);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [slug]);
 
   useEffect(() => {
     if (!post) return;
@@ -19,7 +36,7 @@ const BlogPost = () => {
       meta.setAttribute("name", "description");
       document.head.appendChild(meta);
     }
-    meta.setAttribute("content", post.description);
+    meta.setAttribute("content", post.excerpt || post.title);
 
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -30,19 +47,33 @@ const BlogPost = () => {
     canonical.setAttribute("href", `https://useroath.com/blog/${post.slug}`);
   }, [post]);
 
-  if (!post) return <NotFound />;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navbar />
+        <main className="flex-1 pt-24 pb-16">
+          <div className="max-w-2xl mx-auto px-6 md:px-10 space-y-4">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
-  const paragraphs = post.body.split(/\n\s*\n/);
+  if (!post) return <NotFound />;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
-    description: post.description,
-    datePublished: post.date,
-    author: { "@type": "Organization", name: post.author },
+    description: post.excerpt,
+    datePublished: post.publishedAt,
+    author: { "@type": "Organization", name: post.authorName },
     mainEntityOfPage: `https://useroath.com/blog/${post.slug}`,
-    image: "https://useroath.com/og-image.png",
+    image: post.coverImageUrl || "https://useroath.com/og-image.png",
   };
 
   return (
@@ -59,24 +90,36 @@ const BlogPost = () => {
 
           <header className="mt-6 mb-10">
             <p className="text-xs uppercase tracking-wider text-muted-foreground mb-3">
-              {new Date(post.date).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}{" "}
+              {post.publishedAt
+                ? new Date(post.publishedAt).toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })
+                : ""}{" "}
               · {post.readingTime}
             </p>
             <h1 className="text-3xl md:text-5xl font-light tracking-tight text-foreground leading-tight">
               {post.title}
             </h1>
-            <p className="mt-4 text-muted-foreground text-lg">{post.description}</p>
+            {post.excerpt && (
+              <p className="mt-4 text-muted-foreground text-lg">{post.excerpt}</p>
+            )}
           </header>
 
-          <div className="space-y-6 text-foreground/90 leading-relaxed text-base md:text-lg">
-            {paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
+          {post.coverImageUrl && (
+            <img
+              src={post.coverImageUrl}
+              alt={post.title}
+              className="w-full rounded-xl border border-border mb-10"
+              loading="lazy"
+            />
+          )}
+
+          <div
+            className="prose prose-invert max-w-none prose-headings:font-serif prose-a:text-primary prose-strong:text-foreground prose-blockquote:border-l-primary"
+            dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
+          />
 
           <script
             type="application/ld+json"

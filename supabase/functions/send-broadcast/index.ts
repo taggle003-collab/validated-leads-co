@@ -1,0 +1,174 @@
+// Send a broadcast email to a defined audience via Resend.
+// This is a one-off announcement endpoint, NOT a marketing automation tool.
+// Each call sends one HTML email with the provided subject/body to every
+// recipient in the chosen audience.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+
+type Audience = "all_users" | "waitlist_creators" | "all_subscribers";
+
+interface RequestBody {
+  subject: string;
+  bodyHtml: string;
+  audience: Audience;
+  senderId?: string | null;
+}
+
+const FROM_ADDRESS = "UserOath <onboarding@resend.dev>";
+
+const wrapHtml = (subject: string, bodyHtml: string) => `<!doctype html>
+<html><head><meta charset="utf-8"><title>${subject}</title></head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:Arial,sans-serif;color:#111;">
+  <div style="max-width:600px;margin:0 auto;padding:32px 24px;">
+    <h1 style="font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0 0 24px;color:#111;">${subject}</h1>
+    <div style="font-size:15px;line-height:1.65;color:#333;">${bodyHtml}</div>
+    <hr style="border:none;border-top:1px solid #eaeaea;margin:32px 0 16px;">
+    <p style="font-size:12px;color:#888;margin:0;">
+      You're receiving this because you signed up at <a href="https://useroath.com" style="color:#10b981;">useroath.com</a>.
+    </p>
+  </div>
+</body></html>`;
+
+const chunk = <T,>(arr: T[], size: number): T[][] => {
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  try {
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured (Resend connector)");
+    if (!SUPABASE_URL || !SERVICE_KEY) throw new Error("Supabase env not configured");
+
+    const body = (await req.json()) as RequestBody;
+    if (!body?.subject?.trim()) throw new Error("subject is required");
+    if (!body?.bodyHtml?.trim()) throw new Error("bodyHtml is required");
+    const allowed: Audience[] = ["all_users", "waitlist_creators", "all_subscribers"];
+    if (!allowed.includes(body.audience)) throw new Error("invalid audience");
+
+    const subject = body.subject.trim().slice(0, 200);
+    const html = wrapHtml(subject, body.bodyHtml);
+
+    const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
+
+    // Resolve recipients based on audience.
+    const [paymentsRes, signupsRes] = await Promise.all([
+      supabase.from("payments").select("email").eq("status", "completed"),
+      supabase.from("waitlist_signups").select("email"),
+    ]);
+    if (paymentsRes.error) throw paymentsRes.error;
+    if (signupsRes.error) throw signupsRes.error;
+
+    const creatorEmails = new Set(
+      (paymentsRes.data || []).map((p: any) => p.email?.toLowerCase()).filter(Boolean) as string[],
+    );
+    const subscriberEmails = new Set(
+      (signupsRes.data || []).map((s: any) => s.email?.toLowerCase()).filter(Boolean) as string[],
+    );
+
+    let recipients: string[] = [];
+    if (body.audience === "waitlist_creators") recipients = [...creatorEmails];
+    else if (body.audience === "all_subscribers") recipients = [...subscriberEmails];
+    else recipients = [...new Set([...creatorEmails, ...subscriberEmails])];
+
+    // Log the broadcast as pending first so we always have a record.
+    const { data: logRow, error: logErr } = await supabase
+      .from("broadcast_emails")
+      .insert({
+        subject,
+        body_html: body.bodyHtml,
+        audience: body.audience,
+        recipient_count: recipients.length,
+        status: "pending",
+        sender_id: body.senderId || null,
+      })
+      .select("id")
+      .single();
+    if (logErr) throw logErr;
+    const broadcastId = logRow.id;
+
+    if (recipients.length === 0) {
+      await supabase.from("broadcast_emails")
+        .update({ status: "sent", sent_at: new Date().toISOString() })
+        .eq("id", broadcastId);
+      return new Response(JSON.stringify({ ok: true, recipientCount: 0, broadcastId }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Resend's /emails endpoint allows up to 50 recipients per `to` field,
+    // but BCC is not supported on /emails. To preserve privacy + throughput
+    // we send each email individually, in parallel batches of 10.
+    let sent = 0;
+    let firstError: string | null = null;
+    for (const batch of chunk(recipients, 10)) {
+      const results = await Promise.allSettled(
+        batch.map(async (to) => {
+          const res = await fetch(`${GATEWAY_URL}/emails`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${LOVABLE_API_KEY}`,
+              "X-Connection-Api-Key": RESEND_API_KEY,
+            },
+            body: JSON.stringify({
+              from: FROM_ADDRESS,
+              to: [to],
+              subject,
+              html,
+            }),
+          });
+          if (!res.ok) {
+            const text = await res.text();
+            throw new Error(`[${res.status}] ${text}`);
+          }
+          return res.json();
+        }),
+      );
+      for (const r of results) {
+        if (r.status === "fulfilled") sent++;
+        else if (!firstError) firstError = (r.reason as Error)?.message || "unknown error";
+      }
+    }
+
+    const status = sent === recipients.length ? "sent" : sent > 0 ? "sent" : "failed";
+    await supabase.from("broadcast_emails")
+      .update({
+        status,
+        sent_at: new Date().toISOString(),
+        error_message: firstError,
+        recipient_count: sent,
+      })
+      .eq("id", broadcastId);
+
+    return new Response(JSON.stringify({
+      ok: true,
+      broadcastId,
+      recipientCount: sent,
+      totalAttempted: recipients.length,
+      firstError,
+    }), {
+      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (err: any) {
+    console.error("send-broadcast error", err);
+    return new Response(JSON.stringify({ error: err?.message || "Unknown error" }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

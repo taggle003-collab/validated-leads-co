@@ -23,6 +23,9 @@ import PaymentsPage from "./pages/dashboard/PaymentsPage";
 import WithdrawalsPage from "./pages/dashboard/WithdrawalsPage";
 import SettingsPage from "./pages/dashboard/SettingsPage";
 import AdminPanel from "./pages/dashboard/AdminPanel";
+import AdminBlogList from "./pages/dashboard/admin/AdminBlogList";
+import AdminBlogEditor from "./pages/dashboard/admin/AdminBlogEditor";
+import AdminBroadcast from "./pages/dashboard/admin/AdminBroadcast";
 import WaitlistSignup from "./pages/WaitlistSignup";
 import NotFound from "./pages/NotFound";
 import BlogIndex from "./pages/blog/BlogIndex";
@@ -127,6 +130,10 @@ const App = () => (
               <Route path="admin/users" element={<AdminPanel />} />
               <Route path="admin/credits" element={<AdminPanel />} />
               <Route path="admin/analytics" element={<AdminPanel />} />
+              <Route path="admin/blog" element={<AdminBlogList />} />
+              <Route path="admin/blog/new" element={<AdminBlogEditor />} />
+              <Route path="admin/blog/:id" element={<AdminBlogEditor />} />
+              <Route path="admin/broadcast" element={<AdminBroadcast />} />
             </Route>
             <Route path="/waitlist/:projectId" element={<WaitlistSignup />} />
             <Route path="/blog" element={<BlogIndex />} />
