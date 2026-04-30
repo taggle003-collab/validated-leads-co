@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, FolderKanban, PlusCircle, Users, Mail, BarChart3,
-  CreditCard, Settings, LogOut,
+  CreditCard, Settings, LogOut, ShieldCheck, FileText, Send,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
@@ -23,6 +23,12 @@ const creatorNav = [
   { title: "Analytics", url: "/dashboard/analytics", icon: BarChart3 },
   { title: "Payments", url: "/dashboard/payments", icon: CreditCard },
   { title: "Settings", url: "/dashboard/settings", icon: Settings },
+];
+
+const adminNav = [
+  { title: "Admin Panel", url: "/dashboard/admin", icon: ShieldCheck },
+  { title: "Blog Posts", url: "/dashboard/admin/blog", icon: FileText },
+  { title: "Broadcast", url: "/dashboard/admin/broadcast", icon: Send },
 ];
 
 export function DashboardSidebar() {
@@ -57,6 +63,24 @@ export function DashboardSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {creatorNav.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
+                    <NavLink to={item.url} className="transition-colors duration-150">
+                      <item.icon className="h-4 w-4" />
+                      {!collapsed && <span>{item.title}</span>}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider text-muted-foreground/60">Admin</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {adminNav.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
                     <NavLink to={item.url} className="transition-colors duration-150">
