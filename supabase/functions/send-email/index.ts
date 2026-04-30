@@ -20,7 +20,7 @@ serve(async (req) => {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
 
-    const { projectId, subject, body, target, to, html } = await req.json();
+    const { projectId, subject, body, target, to, html, fromName, replyTo } = await req.json();
 
     // Support both direct `to/html` and project-based broadcast
     let emails: string[] = [];
@@ -61,6 +61,10 @@ serve(async (req) => {
     }
 
     const results = [];
+    // Always send from the verified domain. Use creator's email as reply-to
+    // so replies route back to them.
+    const displayName = (fromName || "UserOath").replace(/[<>"]/g, "").slice(0, 60);
+    const fromAddress = `${displayName} <abhay@useroath.com>`;
     for (const email of emails) {
       const response = await fetch(`${RESEND_GATEWAY_URL}/emails`, {
         method: "POST",
@@ -70,10 +74,11 @@ serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: "Validated <onboarding@resend.dev>",
+          from: fromAddress,
           to: [email],
           subject: emailSubject,
           html: emailHtml,
+          ...(replyTo ? { reply_to: replyTo } : {}),
         }),
       });
 

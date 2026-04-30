@@ -22,7 +22,7 @@ interface RequestBody {
   senderId?: string | null;
 }
 
-const FROM_ADDRESS = "UserOath <onboarding@resend.dev>";
+const FROM_ADDRESS = "UserOath <abhay@useroath.com>";
 
 const wrapHtml = (subject: string, bodyHtml: string) => `<!doctype html>
 <html><head><meta charset="utf-8"><title>${subject}</title></head>
