@@ -30,3 +30,4 @@ User-agent: facebookexternalhit
 Allow: /
 
 Sitemap: https://useroath.com/sitemap.xml
+LLM-Content: https://useroath.com/llms.txt

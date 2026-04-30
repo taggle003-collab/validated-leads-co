@@ -1,0 +1,30 @@
+# UserOath
+
+> UserOath helps creators and indie founders validate demand before launch by collecting high-intent leads through a $1 early-access waitlist. Paying users get priority; free signups are kept as a backup audience. Creators keep 90% of revenue, the platform takes 10%.
+
+UserOath is a hosted waitlist + lead validation platform. Creators spin up a branded waitlist page in minutes, share it, and instantly see which subscribers are willing to pay $1 to secure early access. Subscriber emails are never exposed to creators in the UI — broadcasts are sent server-side to protect privacy.
+
+## Core
+
+- [Home](https://useroath.com/): Product overview, hero, social proof, pricing.
+- [Sign up](https://useroath.com/signup): Create a creator account.
+- [Log in](https://useroath.com/login): Existing creator login.
+- [Forgot password](https://useroath.com/forgot-password): Password reset flow.
+
+## Product
+
+- [How it works](https://useroath.com/#how-it-works): Three-step flow — create project, share link, collect validated leads.
+- [Pricing](https://useroath.com/#pricing): Free to start. Revenue split: creators keep 90% of $1 early-access payments.
+- [Testimonials](https://useroath.com/#testimonials): What creators say about validating with UserOath.
+
+## Blog
+
+- [Blog index](https://useroath.com/blog): All articles on launching, validation, and indie growth.
+
+## Legal & contact
+
+- Contact: abhay@useroath.com
+
+## Optional
+
+- [Dashboard](https://useroath.com/dashboard): Creator-only area for managing projects, waitlists, broadcasts, and withdrawals (requires login).
