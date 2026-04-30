@@ -341,7 +341,7 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
 
           {/* Footer */}
           <div className="text-center text-xs text-muted-foreground pt-4">
-            <p>Powered by <span className="text-foreground font-medium">Validated Waitlist</span></p>
+            <p>Powered by <span className="text-foreground font-medium">UserOath</span></p>
           </div>
         </div>
       </div>

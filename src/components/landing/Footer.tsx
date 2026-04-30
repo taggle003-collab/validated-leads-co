@@ -30,7 +30,10 @@ const Footer = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-6 sm:py-8">
         <div className="flex flex-col sm:flex-row items-center sm:items-center justify-between gap-4 sm:gap-6">
           <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-            <span className="text-foreground font-semibold text-sm">Validated</span>
+            <div className="flex items-center gap-2">
+              <img src="/favicon.png" alt="UserOath logo" className="h-5 w-5" />
+              <span className="text-foreground font-semibold text-sm">UserOath</span>
+            </div>
             <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-[13px] text-muted-foreground">
               <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
               <a href="#features" className="hover:text-foreground transition-colors">Features</a>
@@ -39,7 +42,7 @@ const Footer = () => {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Validated
+            © {new Date().getFullYear()} UserOath
           </p>
         </div>
       </div>
