@@ -1,60 +1,154 @@
-export type BlogPost = {
-  slug: string;
+// Supabase-backed blog data layer.
+import { supabase } from "@/integrations/supabase/client";
+
+export type BlogStatus = "draft" | "published";
+
+export interface BlogPost {
+  id: string;
   title: string;
-  description: string;
-  date: string; // ISO
-  author: string;
+  slug: string;
+  excerpt: string;
+  bodyHtml: string;
+  coverImageUrl: string | null;
+  authorName: string;
+  authorId: string | null;
+  status: BlogStatus;
   readingTime: string;
-  // Markdown-ish HTML body (kept simple — paragraphs separated by blank lines)
-  body: string;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+const rowToPost = (row: any): BlogPost => ({
+  id: row.id,
+  title: row.title,
+  slug: row.slug,
+  excerpt: row.excerpt || "",
+  bodyHtml: row.body_html || "",
+  coverImageUrl: row.cover_image_url || null,
+  authorName: row.author_name || "UserOath Team",
+  authorId: row.author_id || null,
+  status: (row.status as BlogStatus) || "draft",
+  readingTime: row.reading_time || "3 min read",
+  publishedAt: row.published_at,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+});
+
+export const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 80);
+
+export const estimateReadingTime = (html: string): string => {
+  const text = html.replace(/<[^>]+>/g, " ").trim();
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const mins = Math.max(1, Math.round(words / 200));
+  return `${mins} min read`;
 };
 
-export const blogPosts: BlogPost[] = [
-  {
-    slug: "why-charge-one-dollar-for-waitlists",
-    title: "Why charging $1 for your waitlist filters real customers",
-    description:
-      "A small payment friction is the cheapest market research you can run. Here's why the $1 waitlist works.",
-    date: "2026-04-15",
-    author: "UserOath Team",
-    readingTime: "4 min read",
-    body: `Most waitlists are vanity metrics. Free signups feel good, but the day you launch you find out 95% of those emails will never convert.
+export const listPublishedPosts = async (): Promise<BlogPost[]> => {
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .select("*")
+    .eq("status", "published")
+    .order("published_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).map(rowToPost);
+};
 
-A $1 payment is a tiny but powerful filter. It costs almost nothing for a real customer, but it instantly removes tire-kickers, bots, and idle browsers from your list.
+export const listAllPosts = async (): Promise<BlogPost[]> => {
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .select("*")
+    .order("updated_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).map(rowToPost);
+};
 
-You also walk away with something free signups never give you: a list of people who have already pulled out their credit card for your idea. That is the strongest possible signal that demand is real.
+export const getPostBySlug = async (slug: string): Promise<BlogPost | null> => {
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? rowToPost(data) : null;
+};
 
-In short, $1 turns your waitlist into a research tool — not a vanity number.`,
-  },
-  {
-    slug: "validate-your-startup-idea-in-60-seconds",
-    title: "Validate your startup idea in 60 seconds",
-    description:
-      "You don't need a landing page builder, a Stripe account, and a weekend. Here's the fastest validation loop.",
-    date: "2026-04-22",
-    author: "UserOath Team",
-    readingTime: "3 min read",
-    body: `Every founder hears "talk to users" and "validate before you build." Few actually do it, because the tooling is slow.
+export const getPostById = async (id: string): Promise<BlogPost | null> => {
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? rowToPost(data) : null;
+};
 
-UserOath collapses the whole loop into one minute: create a project, share the link, and watch real signups (and real $1 payments) roll in.
+export interface BlogPostInput {
+  title: string;
+  slug: string;
+  excerpt: string;
+  bodyHtml: string;
+  coverImageUrl?: string | null;
+  authorName?: string;
+  authorId?: string | null;
+  status: BlogStatus;
+}
 
-If 50 people pay $1 in a week, you have a business worth building. If nobody pays, you just saved yourself three months of code.`,
-  },
-  {
-    slug: "tire-kickers-vs-real-customers",
-    title: "Tire-kickers vs real customers: how to tell the difference",
-    description:
-      "Not every signup is a customer. Here's how to read the signals from your waitlist before you launch.",
-    date: "2026-04-28",
-    author: "UserOath Team",
-    readingTime: "5 min read",
-    body: `Tire-kickers cost you time, support, and worst of all, false confidence. They sign up, they "love the idea," and then they vanish on launch day.
+export const createPost = async (input: BlogPostInput): Promise<string> => {
+  const reading = estimateReadingTime(input.bodyHtml);
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .insert({
+      title: input.title,
+      slug: input.slug,
+      excerpt: input.excerpt,
+      body_html: input.bodyHtml,
+      cover_image_url: input.coverImageUrl || null,
+      author_name: input.authorName || "UserOath Team",
+      author_id: input.authorId || null,
+      status: input.status,
+      reading_time: reading,
+      published_at: input.status === "published" ? new Date().toISOString() : null,
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return data.id;
+};
 
-Real customers do three things: they put their card down, they reply when you email them, and they give specific feedback about their pain.
+export const updatePost = async (id: string, input: Partial<BlogPostInput>) => {
+  const update: any = {};
+  if (input.title !== undefined) update.title = input.title;
+  if (input.slug !== undefined) update.slug = input.slug;
+  if (input.excerpt !== undefined) update.excerpt = input.excerpt;
+  if (input.bodyHtml !== undefined) {
+    update.body_html = input.bodyHtml;
+    update.reading_time = estimateReadingTime(input.bodyHtml);
+  }
+  if (input.coverImageUrl !== undefined) update.cover_image_url = input.coverImageUrl;
+  if (input.authorName !== undefined) update.author_name = input.authorName;
+  if (input.status !== undefined) {
+    update.status = input.status;
+    // Set published_at the first time we publish.
+    if (input.status === "published") {
+      const existing = await getPostById(id);
+      if (existing && !existing.publishedAt) {
+        update.published_at = new Date().toISOString();
+      }
+    }
+  }
+  const { error } = await supabase.from("blog_posts").update(update).eq("id", id);
+  if (error) throw error;
+};
 
-A paid waitlist captures all three signals automatically. Free waitlists capture none of them.`,
-  },
-];
-
-export const getPostBySlug = (slug: string): BlogPost | undefined =>
-  blogPosts.find((p) => p.slug === slug);
+export const deletePost = async (id: string) => {
+  const { error } = await supabase.from("blog_posts").delete().eq("id", id);
+  if (error) throw error;
+};
