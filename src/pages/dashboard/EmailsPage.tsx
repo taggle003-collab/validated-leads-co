@@ -12,7 +12,7 @@ import { getUserProjects, getProjectEmails } from "@/lib/firestore";
 import { supabase } from "@/integrations/supabase/client";
 
 const EmailsPage = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [selectedProject, setSelectedProject] = useState<string>("");
   const [emailTarget, setEmailTarget] = useState<"all" | "paid" | "free">("all");
   const [emailSubject, setEmailSubject] = useState("");
@@ -42,7 +42,14 @@ const EmailsPage = () => {
     setSending(true);
     try {
       const { data, error } = await supabase.functions.invoke("send-email", {
-        body: { projectId: selectedProject, subject: emailSubject, body: emailBody, target: emailTarget },
+        body: {
+          projectId: selectedProject,
+          subject: emailSubject,
+          body: emailBody,
+          target: emailTarget,
+          fromName: profile?.name || user?.displayName || "UserOath Creator",
+          replyTo: user?.email || undefined,
+        },
       });
       if (error) throw error;
       const sent = data?.results?.filter((r: any) => r.success).length || 0;
