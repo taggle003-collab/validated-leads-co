@@ -25,6 +25,8 @@ import SettingsPage from "./pages/dashboard/SettingsPage";
 import AdminPanel from "./pages/dashboard/AdminPanel";
 import WaitlistSignup from "./pages/WaitlistSignup";
 import NotFound from "./pages/NotFound";
+import BlogIndex from "./pages/blog/BlogIndex";
+import BlogPost from "./pages/blog/BlogPost";
 import { getProjectIdForHostname, getSlugFromSubdomain, canUseSubdomainForHost } from "@/lib/customDomain";
 import { getProjectBySlug } from "@/lib/firestore";
 
@@ -127,6 +129,8 @@ const App = () => (
               <Route path="admin/analytics" element={<AdminPanel />} />
             </Route>
             <Route path="/waitlist/:projectId" element={<WaitlistSignup />} />
+            <Route path="/blog" element={<BlogIndex />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
