@@ -4,6 +4,7 @@ import { ChevronRight, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import AnimatedShaderBackground from '@/components/ui/animated-shader-background';
+import logo from '@/assets/useroath-logo.png';
 
 export function HeroSection() {
   return (
@@ -85,7 +86,8 @@ const HeroHeader = () => {
         <div className="max-w-6xl mx-auto px-6 md:px-10">
           <div className="flex items-center justify-between h-14">
             <Link to="/" className="flex items-center gap-2">
-              <span className="text-foreground font-semibold text-sm tracking-tight">Validated</span>
+              <img src={logo} alt="UserOath logo" className="h-6 w-6" />
+              <span className="text-foreground font-semibold text-sm tracking-tight">UserOath</span>
             </Link>
 
             <button

@@ -20,7 +20,7 @@ const defaultTestimonials: StaggerTestimonial[] = [
   },
   {
     tempId: 1,
-    testimonial: "Validated replaced three tools for us. The $1 filter is genius. Only serious people convert.",
+    testimonial: "UserOath replaced three tools for us. The $1 filter is genius. Only serious people convert.",
     by: "Marcus Pereira, Co-founder at Lumen Labs",
     imgSrc: "https://i.pravatar.cc/150?img=12",
   },

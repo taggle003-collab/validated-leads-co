@@ -44,9 +44,10 @@ export function DashboardSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarContent className="pt-4">
         {!collapsed && (
-          <div className="px-4 pb-2">
+          <div className="px-4 pb-2 flex items-center gap-2">
+            <img src="/favicon.png" alt="UserOath logo" className="h-6 w-6" />
             <span className="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Validated
+              UserOath
             </span>
           </div>
         )}
