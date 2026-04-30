@@ -19,14 +19,6 @@ export function HeroSection() {
           <div className="absolute inset-0 z-[1] bg-gradient-to-t from-background via-background/80 to-background/40" />
           
           <div className="relative z-[2] w-full max-w-4xl mx-auto px-6 md:px-10 text-center">
-            <Link 
-              to="/dashboard"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors mb-8 group"
-            >
-              Now in public beta
-              <ChevronRight className="size-3 text-muted-foreground group-hover:text-primary transition-colors" />
-            </Link>
-
             <h1 className="text-5xl sm:text-6xl md:text-[5rem] font-light tracking-tight text-foreground leading-[1.05]" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
               Waitlists for{' '}
               <br />
