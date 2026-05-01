@@ -30,7 +30,7 @@ export function HeroSection() {
             </h1>
 
             <p className="mt-8 text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed mx-auto">
-              Collect users who are actually serious — not bots, spam, or curiosity clicks. Add a small $1 commitment before access and instantly filter high-intent users for your waitlist.
+              Collect users who are actually serious, not bots, spam, or curiosity clicks. Add a small $1 commitment before access and instantly filter high-intent users for your waitlist.
             </p>
 
             <div className="mt-10 flex items-center justify-center gap-4">
