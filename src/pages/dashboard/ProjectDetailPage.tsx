@@ -177,7 +177,7 @@ const ProjectDetailPage = () => {
                 <TableBody>
                   {filtered.map((u) => (
                     <TableRow key={u.id}>
-                      <TableCell className="font-mono text-sm">{u.email}</TableCell>
+                      <TableCell className="font-mono text-sm max-w-[220px] truncate">{u.email}</TableCell>
                       <TableCell>
                       {u.plan === "paid" ? (
                           <Badge className="text-[11px] bg-gradient-to-r from-yellow-400/20 to-amber-500/20 border-yellow-400/30 text-yellow-400">
