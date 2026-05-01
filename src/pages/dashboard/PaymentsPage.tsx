@@ -39,8 +39,8 @@ const PaymentsPage = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="space-y-6 min-w-0">
+      <div className="min-w-0">
         <h1 className="text-2xl font-bold">Payments & Earnings</h1>
         <p className="text-sm text-muted-foreground mt-1">You earn 90% of every $1 early access payment. We only take 10%.</p>
       </div>
@@ -60,23 +60,23 @@ const PaymentsPage = () => {
       </div>
 
       {/* Revenue breakdown */}
-      <Card className="glass rounded-2xl p-6 border-border">
+        <Card className="glass rounded-2xl p-4 sm:p-6 border-border">
         <h3 className="text-sm font-medium mb-4">Revenue Split Breakdown</h3>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-sm">
+          <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3 text-sm">
             <span className="text-muted-foreground">Per $1 payment from a user</span>
             <span className="font-medium">$1.00</span>
           </div>
-          <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center justify-between gap-3 text-sm">
             <span className="text-primary">→ You receive (90%)</span>
             <span className="font-bold text-primary">$0.90</span>
           </div>
-          <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center justify-between gap-3 text-sm">
             <span className="text-muted-foreground">→ Platform fee (10%)</span>
             <span className="text-muted-foreground">$0.10</span>
           </div>
           <div className="border-t border-border pt-3 mt-3">
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center justify-between gap-3 text-sm">
               <span className="font-medium">Your total earnings so far</span>
               <span className="font-bold text-primary text-lg">${yourEarnings.toFixed(2)}</span>
             </div>
@@ -104,8 +104,8 @@ const PaymentsPage = () => {
             <TableBody>
               {payments.map((p) => (
                 <TableRow key={p.id}>
-                  <TableCell className="font-mono text-sm">{p.email}</TableCell>
-                  <TableCell className="text-sm">{projectMap[p.projectId] || p.projectId}</TableCell>
+                  <TableCell className="font-mono text-sm max-w-[220px] truncate">{p.email}</TableCell>
+                  <TableCell className="text-sm max-w-[180px] truncate">{projectMap[p.projectId] || p.projectId}</TableCell>
                   <TableCell className="text-sm">${p.amount.toFixed(2)}</TableCell>
                   <TableCell className="text-sm font-medium text-primary">${(p.amount * 0.9).toFixed(2)}</TableCell>
                   <TableCell>
