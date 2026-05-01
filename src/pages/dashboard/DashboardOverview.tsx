@@ -1,21 +1,17 @@
 import { Card } from "@/components/ui/card";
-import { FolderKanban, Users, DollarSign, TrendingUp, Activity } from "lucide-react";
+import { DollarSign, FolderKanban, Plus, ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { getUserProjects, getUserAllSignups, getUserPayments } from "@/lib/firestore";
+import { getUserProjects, getUserPayments } from "@/lib/firestore";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 const DashboardOverview = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
 
   const { data: projects = [] } = useQuery({
     queryKey: ["projects", user?.uid],
     queryFn: () => getUserProjects(user!.uid),
-    enabled: !!user,
-  });
-
-  const { data: signups = [] } = useQuery({
-    queryKey: ["allSignups", user?.uid],
-    queryFn: () => getUserAllSignups(user!.uid),
     enabled: !!user,
   });
 
@@ -25,46 +21,71 @@ const DashboardOverview = () => {
     enabled: !!user,
   });
 
-  const totalUsers = signups.length;
-  const paidUsers = signups.filter((s) => s.plan === "paid").length;
   const revenue = payments.filter((p) => p.status === "completed").reduce((sum, p) => sum + p.amount, 0);
   const creatorRevenue = revenue * 0.9; // Creator gets 90%, platform takes 10%
-  const conversion = totalUsers > 0 ? ((paidUsers / totalUsers) * 100).toFixed(1) : "0";
 
-  const stats = [
-    { label: "Total Projects", value: String(projects.length), icon: FolderKanban },
-    { label: "Waitlist Users", value: totalUsers.toLocaleString(), icon: Users },
-    { label: "Paid (Priority)", value: String(paidUsers), icon: DollarSign },
-    { label: "Conversion Rate", value: `${conversion}%`, icon: TrendingUp },
-    { label: "Your Earnings", value: `$${creatorRevenue.toFixed(2)}`, icon: Activity },
-  ];
+  const displayName = profile?.name || user?.displayName || "Creator";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-1">Welcome back, {user?.displayName || "Creator"}.</p>
+        <h1 className="text-2xl font-bold break-words">Welcome, {displayName}</h1>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {stats.map((stat) => (
-          <Card key={stat.label} className="glass rounded-2xl p-5 border-border hover:border-primary/20 transition-colors">
-            <div className="flex items-center gap-2.5 mb-3">
-              <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                <stat.icon className="h-4 w-4 text-primary" />
-              </div>
-              <span className="text-xs text-muted-foreground">{stat.label}</span>
-            </div>
-            <p className="text-2xl font-bold">{stat.value}</p>
+      {/* Waitlists section */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-medium text-muted-foreground">Your waitlists</h2>
+          {projects.length > 0 && (
+            <Button asChild size="sm" variant="ghost" className="text-xs">
+              <Link to="/dashboard/projects/new">
+                <Plus className="h-3.5 w-3.5 mr-1" /> New
+              </Link>
+            </Button>
+          )}
+        </div>
+
+        {projects.length === 0 ? (
+          <Card className="glass rounded-2xl p-8 border-border text-center">
+            <p className="text-sm text-muted-foreground mb-4">You don't have a waitlist yet.</p>
+            <Button asChild size="sm">
+              <Link to="/dashboard/projects/new">
+                <Plus className="h-4 w-4 mr-1" /> Create your waitlist
+              </Link>
+            </Button>
           </Card>
-        ))}
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {projects.map((p) => (
+              <Link key={p.id} to={`/dashboard/projects/${p.id}`} className="block min-w-0">
+                <Card className="glass rounded-2xl p-4 border-border hover:border-primary/30 transition-colors min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                      <FolderKanban className="h-4 w-4 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold truncate">{p.name}</p>
+                      <p className="text-xs text-muted-foreground truncate">{p.tagline || p.slug}</p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
-      {projects.length === 0 && (
-        <Card className="glass rounded-2xl p-8 border-border text-center">
-          <p className="text-muted-foreground">No projects yet. Create your first waitlist project to get started!</p>
-        </Card>
-      )}
+      {/* Earnings */}
+      <Card className="glass rounded-2xl p-5 border-border">
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+            <DollarSign className="h-4 w-4 text-primary" />
+          </div>
+          <span className="text-xs text-muted-foreground">Your earnings so far</span>
+        </div>
+        <p className="text-3xl font-bold">${creatorRevenue.toFixed(2)}</p>
+      </Card>
     </div>
   );
 };
