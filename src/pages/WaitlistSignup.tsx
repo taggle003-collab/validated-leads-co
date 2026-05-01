@@ -31,19 +31,32 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
       return;
     }
 
+    let cancelled = false;
     (async () => {
-      // Try by ID first, then by slug
-      const resolvedProject = (await getProject(projectId)) || (await getProjectBySlug(projectId));
+      // Resolve project by id and slug in parallel; whichever matches wins.
+      const [byId, bySlug] = await Promise.all([
+        getProject(projectId).catch(() => null),
+        getProjectBySlug(projectId).catch(() => null),
+      ]);
+      const resolvedProject = byId || bySlug;
+      if (cancelled) return;
       setProject(resolvedProject);
-
-      if (resolvedProject) {
-        const stats = await getProjectStats(projectId);
-        setSignupCount(stats.total);
-        setPaidCount(stats.paid);
-      }
-
       setPageLoading(false);
+
+      // Load stats in the background — don't block the page render.
+      if (resolvedProject) {
+        getProjectStats(resolvedProject.id)
+          .then((stats) => {
+            if (cancelled) return;
+            setSignupCount(stats.total);
+            setPaidCount(stats.paid);
+          })
+          .catch(() => {});
+      }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [projectId, searchParams]);
 
   useEffect(() => {

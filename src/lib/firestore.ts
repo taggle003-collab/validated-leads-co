@@ -189,9 +189,21 @@ export const getProjectPayments = async (projectId: string) => {
 
 // === STATS HELPERS ===
 export const getProjectStats = async (projectId: string) => {
-  const signups = await getProjectSignups(projectId);
-  const total = signups.length;
-  const paid = signups.filter((s) => s.plan === "paid").length;
+  // Use lightweight count queries instead of pulling every signup row.
+  // This keeps the public waitlist page fast even with thousands of signups.
+  const [{ count: totalCount }, { count: paidCount }] = await Promise.all([
+    supabase
+      .from("waitlist_signups")
+      .select("id", { count: "exact", head: true })
+      .eq("project_id", projectId),
+    supabase
+      .from("waitlist_signups")
+      .select("id", { count: "exact", head: true })
+      .eq("project_id", projectId)
+      .eq("plan", "paid"),
+  ]);
+  const total = totalCount || 0;
+  const paid = paidCount || 0;
   const free = total - paid;
   const conversion = total > 0 ? ((paid / total) * 100).toFixed(1) : "0";
   return { total, paid, free, conversion };
