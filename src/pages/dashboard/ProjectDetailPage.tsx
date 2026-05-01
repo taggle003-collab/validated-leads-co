@@ -158,7 +158,7 @@ const ProjectDetailPage = () => {
 
         <TabsContent value="users">
           <Card className="glass rounded-2xl border-border overflow-x-auto">
-            <div className="p-4 flex gap-2 border-b border-border">
+            <div className="p-4 flex gap-2 border-b border-border min-w-max sm:min-w-0">
               {(["all", "paid", "free"] as const).map((f) => (
                 <Button key={f} variant={filter === f ? "default" : "ghost"} size="sm" onClick={() => setFilter(f)} className="capitalize text-xs">{f}</Button>
               ))}
@@ -201,18 +201,18 @@ const ProjectDetailPage = () => {
         </TabsContent>
 
         <TabsContent value="emails">
-          <Card className="glass rounded-2xl p-6 border-border space-y-4">
+          <Card className="glass rounded-2xl p-4 sm:p-6 border-border space-y-4">
             <h3 className="text-sm font-medium">Create Broadcast</h3>
             <Input placeholder="Subject line" value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} className="bg-secondary border-border" />
             <Textarea placeholder="Email body..." rows={5} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} className="bg-secondary border-border" />
-            <div className="flex gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:flex">
               {(["all", "paid", "free"] as const).map((t) => (
-                <Button key={t} variant={emailTarget === t ? "default" : "outline"} size="sm" className="text-xs capitalize" onClick={() => setEmailTarget(t)}>
+                <Button key={t} variant={emailTarget === t ? "default" : "outline"} size="sm" className="text-xs capitalize px-2" onClick={() => setEmailTarget(t)}>
                   {t} Users
                 </Button>
               ))}
             </div>
-            <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={handleSendEmail} disabled={sending}>
+            <Button className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={handleSendEmail} disabled={sending}>
               <Send className="h-4 w-4" /> {sending ? "Sending..." : "Send Broadcast"}
             </Button>
             <p className="text-[11px] text-muted-foreground">Emails are sent via backend. Individual addresses are never exposed.</p>
@@ -220,7 +220,7 @@ const ProjectDetailPage = () => {
         </TabsContent>
 
         <TabsContent value="settings">
-          <Card className="glass rounded-2xl p-6 border-border space-y-4">
+          <Card className="glass rounded-2xl p-4 sm:p-6 border-border space-y-4">
             <div>
               <label className="text-sm font-medium mb-1.5 block">Project Name</label>
               <Input defaultValue={project.name} id="projName" className="bg-secondary border-border" />
@@ -229,15 +229,15 @@ const ProjectDetailPage = () => {
               <label className="text-sm font-medium mb-1.5 block">Description</label>
               <Textarea defaultValue={project.description} id="projDesc" className="bg-secondary border-border" />
             </div>
-            <div className="flex gap-3 pt-2">
-              <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={async () => {
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <Button className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" onClick={async () => {
                 const name = (document.getElementById("projName") as HTMLInputElement)?.value;
                 const description = (document.getElementById("projDesc") as HTMLTextAreaElement)?.value;
                 await updateProject(id!, { name, description } as any);
                 queryClient.invalidateQueries({ queryKey: ["project", id] });
                 toast.success("Saved!");
               }}>Save Changes</Button>
-              <Button variant="destructive" onClick={handleDelete}>
+              <Button variant="destructive" className="w-full sm:w-auto" onClick={handleDelete}>
                 <Trash2 className="h-4 w-4" /> Delete Project
               </Button>
             </div>
