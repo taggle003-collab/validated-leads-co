@@ -1,11 +1,12 @@
 // Process withdrawal: creates a Dodo Payments payout for an approved request.
 // Called by admin to approve+pay, or used to reject.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { jwtVerify, createRemoteJWKSet } from "https://esm.sh/jose@5.9.6";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+    "authorization, x-client-info, apikey, content-type, x-firebase-token",
 };
 
 interface ActionPayload {
@@ -14,12 +15,71 @@ interface ActionPayload {
   adminNotes?: string;
 }
 
+const FIREBASE_PROJECT_ID = "validator-757ba";
+const FIREBASE_JWKS = createRemoteJWKSet(
+  new URL(
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+  ),
+);
+
+/** Verify a Firebase ID token and return its uid, or null if invalid. */
+async function verifyFirebaseToken(token: string): Promise<string | null> {
+  try {
+    const { payload } = await jwtVerify(token, FIREBASE_JWKS, {
+      issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
+      audience: FIREBASE_PROJECT_ID,
+    });
+    return typeof payload.sub === "string" ? payload.sub : null;
+  } catch (e) {
+    console.error("Firebase token verification failed:", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
+/** Check Firestore profiles/{uid}.role === 'admin' via REST. */
+async function isFirebaseAdmin(uid: string): Promise<boolean> {
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/profiles/${uid}`;
+    const res = await fetch(url);
+    if (!res.ok) return false;
+    const doc = await res.json();
+    const role = doc?.fields?.role?.stringValue;
+    return role === "admin";
+  } catch (e) {
+    console.error("Admin role check failed:", e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // ---- AUTH: require a valid Firebase ID token from an admin user ----
+    const fbToken = req.headers.get("x-firebase-token");
+    if (!fbToken) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const uid = await verifyFirebaseToken(fbToken);
+    if (!uid) {
+      return new Response(JSON.stringify({ error: "Invalid token" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const admin = await isFirebaseAdmin(uid);
+    if (!admin) {
+      return new Response(JSON.stringify({ error: "Forbidden: admin only" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const DODO_API_KEY = Deno.env.get("DODO_PAYMENTS_API_KEY");

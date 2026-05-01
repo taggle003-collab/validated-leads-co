@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import DOMPurify from "dompurify";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/landing/Footer";
 import { getPostBySlug, type BlogPost as BlogPostType } from "@/lib/blog";
@@ -118,7 +119,7 @@ const BlogPost = () => {
 
           <div
             className="prose prose-invert max-w-none prose-headings:font-serif prose-a:text-primary prose-strong:text-foreground prose-blockquote:border-l-primary"
-            dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.bodyHtml) }}
           />
 
           <script

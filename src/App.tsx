@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import AdminRoute from "@/components/AdminRoute";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -126,14 +127,14 @@ const App = () => (
               <Route path="payments" element={<PaymentsPage />} />
               <Route path="withdrawals" element={<WithdrawalsPage />} />
               <Route path="settings" element={<SettingsPage />} />
-              <Route path="admin" element={<AdminPanel />} />
-              <Route path="admin/users" element={<AdminPanel />} />
-              <Route path="admin/credits" element={<AdminPanel />} />
-              <Route path="admin/analytics" element={<AdminPanel />} />
-              <Route path="admin/blog" element={<AdminBlogList />} />
-              <Route path="admin/blog/new" element={<AdminBlogEditor />} />
-              <Route path="admin/blog/:id" element={<AdminBlogEditor />} />
-              <Route path="admin/broadcast" element={<AdminBroadcast />} />
+              <Route path="admin" element={<AdminRoute><AdminPanel /></AdminRoute>} />
+              <Route path="admin/users" element={<AdminRoute><AdminPanel /></AdminRoute>} />
+              <Route path="admin/credits" element={<AdminRoute><AdminPanel /></AdminRoute>} />
+              <Route path="admin/analytics" element={<AdminRoute><AdminPanel /></AdminRoute>} />
+              <Route path="admin/blog" element={<AdminRoute><AdminBlogList /></AdminRoute>} />
+              <Route path="admin/blog/new" element={<AdminRoute><AdminBlogEditor /></AdminRoute>} />
+              <Route path="admin/blog/:id" element={<AdminRoute><AdminBlogEditor /></AdminRoute>} />
+              <Route path="admin/broadcast" element={<AdminRoute><AdminBroadcast /></AdminRoute>} />
             </Route>
             <Route path="/waitlist/:projectId" element={<WaitlistSignup />} />
             <Route path="/blog" element={<BlogIndex />} />

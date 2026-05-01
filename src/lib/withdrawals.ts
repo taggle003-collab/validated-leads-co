@@ -173,8 +173,15 @@ export const processWithdrawal = async (
   action: "approve" | "reject",
   adminNotes?: string,
 ) => {
+  // Pass Firebase ID token so the edge function can verify admin status server-side.
+  const { auth } = await import("@/lib/firebase");
+  const fbUser = auth.currentUser;
+  if (!fbUser) throw new Error("You must be signed in.");
+  const idToken = await fbUser.getIdToken();
+
   const { data, error } = await supabase.functions.invoke("process-withdrawal", {
     body: { withdrawalId, action, adminNotes },
+    headers: { "x-firebase-token": idToken },
   });
   if (error) throw error;
   return data;
