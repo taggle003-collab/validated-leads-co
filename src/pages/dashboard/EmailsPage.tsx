@@ -64,13 +64,13 @@ const EmailsPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="space-y-6 min-w-0">
+      <div className="min-w-0">
         <h1 className="text-2xl font-bold">Emails</h1>
         <p className="text-sm text-muted-foreground mt-1">Send broadcasts to your waitlist users</p>
       </div>
 
-      <Card className="glass rounded-2xl p-6 border-border space-y-5">
+      <Card className="glass rounded-2xl p-4 sm:p-6 border-border space-y-5 min-w-0">
         <div className="flex items-center gap-2 text-primary">
           <Mail className="h-5 w-5" />
           <h3 className="font-medium">Create Broadcast</h3>
@@ -94,9 +94,9 @@ const EmailsPage = () => {
         {/* Target audience */}
         <div>
           <label className="text-sm font-medium mb-1.5 block">Recipients</label>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:flex">
             {(["all", "paid", "free"] as const).map((t) => (
-              <Button key={t} variant={emailTarget === t ? "default" : "outline"} size="sm" className="text-xs capitalize" onClick={() => setEmailTarget(t)}>
+              <Button key={t} variant={emailTarget === t ? "default" : "outline"} size="sm" className="text-xs capitalize px-2" onClick={() => setEmailTarget(t)}>
                 {t} Users
               </Button>
             ))}
@@ -119,7 +119,7 @@ const EmailsPage = () => {
         </div>
 
         <Button
-          className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold"
+          className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold"
           onClick={handleSend}
           disabled={sending || !selectedProject}
         >

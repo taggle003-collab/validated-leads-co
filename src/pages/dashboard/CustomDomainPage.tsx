@@ -109,23 +109,23 @@ const CustomDomainPage = () => {
   const appHostname = window.location.host;
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div>
+    <div className="space-y-6 max-w-3xl min-w-0">
+      <div className="min-w-0">
         <Button variant="ghost" size="sm" className="mb-2 -ml-2" onClick={() => navigate(`/dashboard/projects/${id}`)}>
           <ArrowLeft className="h-4 w-4" /> Back to project
         </Button>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Globe className="h-6 w-6 text-primary" /> Custom Domains
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="text-sm text-muted-foreground mt-1 overflow-anywhere">
           Connect your own domain (e.g. <span className="font-mono">waitlist.{project.slug || "yoursite"}.com</span>) so users see your brand instead of ours.
         </p>
       </div>
 
       {/* Add domain */}
-      <Card className="glass rounded-2xl border-border p-5 space-y-3">
+      <Card className="glass rounded-2xl border-border p-4 sm:p-5 space-y-3 min-w-0">
         <h2 className="text-sm font-medium">Add a new domain</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <Input
             placeholder="waitlist.yoursite.com"
             value={newDomain}
@@ -133,11 +133,11 @@ const CustomDomainPage = () => {
             className="bg-secondary border-border font-mono text-sm"
             onKeyDown={(e) => { if (e.key === "Enter") handleAdd(); }}
           />
-          <Button onClick={handleAdd} disabled={adding || !newDomain.trim()}>
+          <Button className="w-full sm:w-auto" onClick={handleAdd} disabled={adding || !newDomain.trim()}>
             {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-4 w-4" /> Add</>}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground overflow-anywhere">
           Use a subdomain like <span className="font-mono">waitlist.</span> rather than the root domain - it's simpler and won't affect your main site.
         </p>
       </Card>
@@ -151,11 +151,11 @@ const CustomDomainPage = () => {
       ) : (
         <div className="space-y-4">
           {domains.map((d) => (
-            <Card key={d.id} className="glass rounded-2xl border-border p-5 space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
+            <Card key={d.id} className="glass rounded-2xl border-border p-4 sm:p-5 space-y-4 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 min-w-0">
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-mono font-medium">{d.domain}</p>
+                    <p className="font-mono font-medium overflow-anywhere">{d.domain}</p>
                     {d.verified ? (
                       <Badge className="bg-primary/15 text-primary border-primary/30 text-[10px]">
                         <CheckCircle2 className="h-3 w-3 mr-1" /> Active
@@ -173,8 +173,8 @@ const CustomDomainPage = () => {
                     <p className="text-xs text-muted-foreground mt-1">Verified {new Date(d.verifiedAt).toLocaleString()}</p>
                   )}
                 </div>
-                <div className="flex gap-1">
-                  <Button variant="outline" size="sm" onClick={() => handleVerify(d.id)} disabled={verifying === d.id}>
+                <div className="flex gap-1 w-full sm:w-auto">
+                  <Button variant="outline" size="sm" className="flex-1 sm:flex-none" onClick={() => handleVerify(d.id)} disabled={verifying === d.id}>
                     {verifying === d.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <><RefreshCw className="h-4 w-4" /> Verify</>}
                   </Button>
                   <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => handleDelete(d.id)}>
@@ -184,7 +184,7 @@ const CustomDomainPage = () => {
               </div>
 
               {!d.verified && (
-                <div className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
+                <div className="rounded-xl border border-border bg-secondary/40 p-3 sm:p-4 space-y-3 min-w-0">
                   <p className="text-xs font-medium text-foreground">
                     Add these two DNS records at your domain provider (Cloudflare, Namecheap, GoDaddy, etc.):
                   </p>
@@ -192,7 +192,7 @@ const CustomDomainPage = () => {
                   {/* CNAME */}
                   <div className="space-y-1.5">
                     <p className="text-[10px] uppercase tracking-wider text-muted-foreground">1. CNAME - points your domain to this app</p>
-                    <div className="grid grid-cols-12 gap-2 items-center text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
                       <Field label="Type" value="CNAME" span={2} onCopy={copy} />
                       <Field label="Name" value={d.domain} span={5} onCopy={copy} mono />
                       <Field label="Value" value={appHostname} span={5} onCopy={copy} mono />
@@ -202,7 +202,7 @@ const CustomDomainPage = () => {
                   {/* TXT */}
                   <div className="space-y-1.5">
                     <p className="text-[10px] uppercase tracking-wider text-muted-foreground">2. TXT - proves you own the domain</p>
-                    <div className="grid grid-cols-12 gap-2 items-center text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
                       <Field label="Type" value="TXT" span={2} onCopy={copy} />
                       <Field label="Name" value={`_validated.${d.domain}`} span={5} onCopy={copy} mono />
                       <Field label="Value" value={`validated-verify=${d.verificationToken}`} span={5} onCopy={copy} mono />
@@ -231,6 +231,11 @@ const CustomDomainPage = () => {
   );
 };
 
+const spanClass: Record<number, string> = {
+  2: "sm:col-span-2",
+  5: "sm:col-span-5",
+};
+
 const Field = ({
   label,
   value,
@@ -244,10 +249,10 @@ const Field = ({
   mono?: boolean;
   onCopy: (v: string, l: string) => void;
 }) => (
-  <div className={`col-span-${span} flex items-center gap-1`}>
+  <div className={`${spanClass[span] || "sm:col-span-1"} flex items-center gap-1 min-w-0`}>
     <div className="flex-1 min-w-0 rounded-md bg-background border border-border px-2 py-1.5 flex items-center gap-1.5">
       <span className="text-[9px] uppercase text-muted-foreground shrink-0">{label}</span>
-      <span className={`truncate ${mono ? "font-mono" : ""}`}>{value}</span>
+      <span className={`truncate min-w-0 ${mono ? "font-mono" : ""}`}>{value}</span>
     </div>
     <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => onCopy(value, label)}>
       <Copy className="h-3 w-3" />

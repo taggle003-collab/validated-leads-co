@@ -55,24 +55,24 @@ const CreateProjectPage = () => {
   const canGoStep2 = form.name.trim() && form.tagline.trim() && form.description.trim();
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center gap-3">
+    <div className="max-w-2xl mx-auto space-y-6 min-w-0">
+      <div className="flex items-start gap-3 min-w-0">
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate("/dashboard/projects")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div>
-          <h1 className="text-2xl font-bold">Create Waitlist Project</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold leading-tight">Create Waitlist Project</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Set up a new paid waitlist to validate your idea</p>
         </div>
       </div>
 
       {/* Steps indicator */}
-      <div className="flex items-center gap-2">
-        <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium ${step === 1 ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"}`}>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div className={`flex items-center justify-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-center ${step === 1 ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"}`}>
           1. Product Info
         </div>
         <div className="h-px w-6 bg-border" />
-        <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium ${step === 2 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+        <div className={`flex items-center justify-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-center ${step === 2 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
           2. Details & Launch
         </div>
       </div>
@@ -91,7 +91,7 @@ const CreateProjectPage = () => {
             </div>
           </Card>
 
-          <Card className="rounded-2xl p-6 border-border space-y-5">
+          <Card className="rounded-2xl p-4 sm:p-6 border-border space-y-5">
             <div>
               <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
                 <Type className="h-3.5 w-3.5 text-muted-foreground" /> Project Name <span className="text-destructive">*</span>
@@ -193,12 +193,12 @@ const CreateProjectPage = () => {
 
       {step === 2 && (
         <>
-          <Card className="rounded-2xl p-6 border-border space-y-5">
+          <Card className="rounded-2xl p-4 sm:p-6 border-border space-y-5">
             <div>
               <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
                 <LinkIcon className="h-3.5 w-3.5 text-muted-foreground" /> Custom URL Slug
               </label>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm text-muted-foreground whitespace-nowrap">/waitlist/</span>
                 <Input
                   placeholder="my-product"
@@ -270,10 +270,10 @@ const CreateProjectPage = () => {
             </div>
           </Card>
 
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setStep(1)}>← Back</Button>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button variant="outline" className="w-full sm:w-auto" onClick={() => setStep(1)}>← Back</Button>
             <Button
-              className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold flex-1"
+              className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold flex-1"
               onClick={handleCreate}
               disabled={loading}
             >

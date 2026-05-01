@@ -78,8 +78,8 @@ const AnalyticsPage = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="space-y-6 min-w-0">
+      <div className="min-w-0">
         <h1 className="text-2xl font-bold">Analytics</h1>
         <p className="text-sm text-muted-foreground mt-1">Insights across your projects</p>
       </div>
@@ -88,14 +88,14 @@ const AnalyticsPage = () => {
         {best && (
           <Card className="glass rounded-2xl p-5 border-border border-primary/20">
             <p className="text-xs text-muted-foreground mb-1">Best Performing</p>
-            <p className="text-lg font-bold">{best.name}</p>
+            <p className="text-lg font-bold overflow-anywhere">{best.name}</p>
             <p className="text-sm text-muted-foreground">{best.users} users, ${best.revenue} revenue</p>
           </Card>
         )}
         {highestConv && (
           <Card className="glass rounded-2xl p-5 border-border border-accent/20">
             <p className="text-xs text-muted-foreground mb-1">Highest Conversion</p>
-            <p className="text-lg font-bold">{highestConv.name}</p>
+            <p className="text-lg font-bold overflow-anywhere">{highestConv.name}</p>
             <p className="text-sm text-muted-foreground">{highestConv.conversion}% conversion rate</p>
           </Card>
         )}
@@ -106,8 +106,8 @@ const AnalyticsPage = () => {
         <div className="space-y-4">
           {projects.map((p) => (
             <div key={p.name} className="space-y-1.5">
-              <div className="flex justify-between text-sm">
-                <span>{p.name}</span>
+              <div className="flex justify-between gap-3 text-sm">
+                <span className="min-w-0 overflow-anywhere">{p.name}</span>
                 <span className="font-medium">{p.conversion}%</span>
               </div>
               <div className="h-2 bg-muted rounded-full overflow-hidden">

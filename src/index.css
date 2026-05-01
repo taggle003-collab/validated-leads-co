@@ -55,6 +55,12 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
+  html, body, #root {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Georgia', 'Times New Roman', serif !important;
     font-weight: 400 !important;
@@ -83,6 +89,11 @@
     font-style: italic;
     color: hsl(160 60% 55%);
     text-shadow: none;
+  }
+
+  .overflow-anywhere {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 }
 
