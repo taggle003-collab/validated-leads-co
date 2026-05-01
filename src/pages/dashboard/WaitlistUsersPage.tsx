@@ -36,7 +36,7 @@ const WaitlistUsersPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       <div>
         <h1 className="text-2xl font-bold">Waitlist Users</h1>
         <p className="text-sm text-muted-foreground mt-1">All signups across your projects</p>
@@ -66,8 +66,8 @@ const WaitlistUsersPage = () => {
             <TableBody>
               {filtered.map((s) => (
                 <TableRow key={s.id}>
-                  <TableCell className="font-mono text-sm">{s.email}</TableCell>
-                  <TableCell className="text-sm">{projectMap[s.projectId] || s.projectId}</TableCell>
+                  <TableCell className="font-mono text-sm max-w-[220px] truncate">{s.email}</TableCell>
+                  <TableCell className="text-sm max-w-[180px] truncate">{projectMap[s.projectId] || s.projectId}</TableCell>
                   <TableCell>
                     {s.plan === "paid" ? (
                       <Badge className="text-[11px] bg-gradient-to-r from-yellow-400/20 to-amber-500/20 border-yellow-400/30 text-yellow-400">
