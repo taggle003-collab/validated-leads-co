@@ -87,8 +87,8 @@ const SettingsPage = () => {
   };
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <div>
+    <div className="max-w-2xl space-y-6 min-w-0">
+      <div className="min-w-0">
         <h1 className="text-2xl font-bold">Settings</h1>
         <p className="text-sm text-muted-foreground mt-1">Manage your profile</p>
         {isDemo && (
@@ -96,9 +96,9 @@ const SettingsPage = () => {
         )}
       </div>
 
-      <Card className="glass rounded-2xl p-6 border-border space-y-6">
+      <Card className="glass rounded-2xl p-4 sm:p-6 border-border space-y-6 min-w-0">
         {/* Profile Image */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           <div className="relative group">
             <Avatar className="h-20 w-20">
               {profileImage ? (
@@ -119,7 +119,7 @@ const SettingsPage = () => {
               />
             </label>
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="font-medium">Profile Photo</p>
             <p className="text-xs text-muted-foreground">Click to upload (max 2MB)</p>
           </div>
@@ -176,7 +176,7 @@ const SettingsPage = () => {
         </div>
 
         <Button
-          className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold"
+          className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold"
           onClick={handleSave}
           disabled={saving}
         >
