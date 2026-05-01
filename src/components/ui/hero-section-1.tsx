@@ -36,7 +36,7 @@ export function HeroSection() {
             <div className="mt-10 flex items-center justify-center gap-4">
               <Button size="lg" className="rounded-lg" asChild>
                 <Link to="/signup">
-                  Start Verifying Users
+                  Get Started
                 </Link>
               </Button>
               <Button size="lg" variant="ghost" className="text-muted-foreground hover:text-foreground" asChild>
@@ -114,7 +114,7 @@ const HeroHeader = () => {
                 </Button>
                 <Button size="sm" className="text-[13px] rounded-lg" asChild>
                   <Link to="/signup">
-                    Get Started
+                    Start Verifying Users
                   </Link>
                 </Button>
               </div>
@@ -145,7 +145,7 @@ const HeroHeader = () => {
                   <Link to="/login">Log in</Link>
                 </Button>
                 <Button size="sm" asChild>
-                  <Link to="/signup">Get Started</Link>
+                  <Link to="/signup">Start Verifying Users</Link>
                 </Button>
               </div>
             </div>
