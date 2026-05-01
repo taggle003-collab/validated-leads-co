@@ -89,7 +89,7 @@ const PaymentsPage = () => {
           <p className="text-muted-foreground">No payments yet. Share your waitlist link to start earning!</p>
         </Card>
       ) : (
-        <Card className="glass rounded-2xl border-border overflow-hidden">
+        <Card className="glass rounded-2xl border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>

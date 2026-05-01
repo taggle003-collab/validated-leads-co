@@ -157,7 +157,7 @@ const ProjectDetailPage = () => {
         </TabsContent>
 
         <TabsContent value="users">
-          <Card className="glass rounded-2xl border-border overflow-hidden">
+          <Card className="glass rounded-2xl border-border overflow-x-auto">
             <div className="p-4 flex gap-2 border-b border-border">
               {(["all", "paid", "free"] as const).map((f) => (
                 <Button key={f} variant={filter === f ? "default" : "ghost"} size="sm" onClick={() => setFilter(f)} className="capitalize text-xs">{f}</Button>

@@ -53,7 +53,7 @@ const WaitlistUsersPage = () => {
           <p className="text-muted-foreground">No signups yet</p>
         </Card>
       ) : (
-        <Card className="glass rounded-2xl border-border overflow-hidden">
+        <Card className="glass rounded-2xl border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
