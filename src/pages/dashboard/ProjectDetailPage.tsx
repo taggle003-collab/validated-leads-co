@@ -105,40 +105,40 @@ const ProjectDetailPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold break-words">{project.name}</h1>
-          <p className="text-sm text-muted-foreground mt-1 break-words">{project.description}</p>
+        <div className="min-w-0 max-w-full">
+          <h1 className="text-2xl sm:text-3xl font-bold overflow-anywhere">{project.name}</h1>
+          <p className="text-sm text-muted-foreground mt-1 overflow-anywhere line-clamp-3">{project.description}</p>
         </div>
         <Badge className="bg-primary/10 text-primary capitalize">{project.status}</Badge>
       </div>
 
       {/* Waitlist link */}
-      <Card className="glass rounded-2xl p-4 border-border flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex-1 min-w-0">
+      <Card className="glass rounded-2xl p-4 border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 min-w-0">
+        <div className="w-full min-w-0 space-y-1">
           <p className="text-xs text-muted-foreground mb-1">Waitlist signup link</p>
-          <p className="text-sm font-mono truncate">{waitlistUrl}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="text-sm font-mono overflow-anywhere">{waitlistUrl}</p>
+          <p className="text-[11px] text-muted-foreground mt-1 overflow-anywhere">
             Auto-generated from your project slug. Want <span className="font-mono">waitlist.yourdomain.com</span>? Connect your own domain →
           </p>
         </div>
-        <div className="flex gap-2 flex-wrap">
-          <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(waitlistUrl); toast.success("Copied!"); }}>
+        <div className="flex w-full sm:w-auto gap-2">
+          <Button variant="outline" size="sm" className="flex-1 sm:flex-none" onClick={() => { navigator.clipboard.writeText(waitlistUrl); toast.success("Copied!"); }}>
             <Copy className="h-4 w-4" /> Copy
           </Button>
-          <Button variant="outline" size="sm" onClick={() => navigate(`/dashboard/projects/${id}/domains`)}>
+          <Button variant="outline" size="sm" className="flex-1 sm:flex-none" onClick={() => navigate(`/dashboard/projects/${id}/domains`)}>
             <Globe className="h-4 w-4" /> Custom domain
           </Button>
         </div>
       </Card>
 
-      <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="bg-secondary w-full sm:w-auto overflow-x-auto flex-nowrap justify-start">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="users">Waitlist Users</TabsTrigger>
-          <TabsTrigger value="emails">Emails</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
+      <Tabs defaultValue="overview" className="space-y-4 min-w-0">
+        <TabsList className="bg-secondary w-full h-auto grid grid-cols-2 sm:inline-flex sm:w-auto gap-1 p-1">
+          <TabsTrigger value="overview" className="text-xs sm:text-sm px-2 sm:px-3">Overview</TabsTrigger>
+          <TabsTrigger value="users" className="text-xs sm:text-sm px-2 sm:px-3">Users</TabsTrigger>
+          <TabsTrigger value="emails" className="text-xs sm:text-sm px-2 sm:px-3">Emails</TabsTrigger>
+          <TabsTrigger value="settings" className="text-xs sm:text-sm px-2 sm:px-3">Settings</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
