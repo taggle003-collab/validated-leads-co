@@ -106,10 +106,10 @@ const ProjectDetailPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{project.name}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{project.description}</p>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold break-words">{project.name}</h1>
+          <p className="text-sm text-muted-foreground mt-1 break-words">{project.description}</p>
         </div>
         <Badge className="bg-primary/10 text-primary capitalize">{project.status}</Badge>
       </div>
@@ -123,7 +123,7 @@ const ProjectDetailPage = () => {
             Auto-generated from your project slug. Want <span className="font-mono">waitlist.yourdomain.com</span>? Connect your own domain →
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(waitlistUrl); toast.success("Copied!"); }}>
             <Copy className="h-4 w-4" /> Copy
           </Button>
@@ -134,7 +134,7 @@ const ProjectDetailPage = () => {
       </Card>
 
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="bg-secondary">
+        <TabsList className="bg-secondary w-full sm:w-auto overflow-x-auto flex-nowrap justify-start">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="users">Waitlist Users</TabsTrigger>
           <TabsTrigger value="emails">Emails</TabsTrigger>
