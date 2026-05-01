@@ -150,11 +150,11 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
                 <Sparkles className="h-3 w-3 mr-1" /> {project.category}
               </Badge>
             )}
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-[1.1] overflow-anywhere max-w-full min-w-0">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-[1.1] break-all max-w-full min-w-0">
               {project.name}
             </h1>
             {project.tagline && (
-              <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-6 max-w-2xl mx-auto overflow-anywhere min-w-0">{project.tagline}</p>
+              <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-6 max-w-2xl mx-auto break-all min-w-0">{project.tagline}</p>
             )}
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <div className="flex items-center gap-1.5">
@@ -198,7 +198,7 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
                 {project.features.map((feature, i) => (
                   <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-secondary/50 border border-border min-w-0 max-w-full">
                     <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                    <span className="text-sm overflow-anywhere min-w-0">{feature}</span>
+                    <span className="text-sm break-all min-w-0">{feature}</span>
                   </div>
                 ))}
               </div>
