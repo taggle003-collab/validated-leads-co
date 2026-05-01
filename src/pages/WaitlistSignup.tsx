@@ -138,23 +138,23 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       {/* Hero Section */}
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-transparent to-transparent" />
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="container mx-auto px-4 pt-12 sm:pt-16 pb-8 relative">
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[min(500px,90vw)] h-[min(500px,90vw)] bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="w-full max-w-5xl mx-auto px-4 pt-10 sm:pt-16 pb-8 relative">
           <div className="max-w-3xl mx-auto text-center animate-fade-in">
             {project.category && (
               <Badge variant="outline" className="mb-4 text-xs border-primary/30 text-primary bg-primary/5">
                 <Sparkles className="h-3 w-3 mr-1" /> {project.category}
               </Badge>
             )}
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-[1.1]">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-[1.1] overflow-anywhere">
               {project.name}
             </h1>
             {project.tagline && (
-              <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-6 max-w-2xl mx-auto">{project.tagline}</p>
+              <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-6 max-w-2xl mx-auto overflow-anywhere">{project.tagline}</p>
             )}
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <div className="flex items-center gap-1.5">
@@ -176,13 +176,13 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
         </div>
       </div>
 
-      <div className="container mx-auto px-4 pb-16">
+      <div className="w-full max-w-5xl mx-auto px-4 pb-16">
         <div className="max-w-3xl mx-auto space-y-10">
 
           {/* About Section */}
           <section>
             <h2 className="text-xl font-semibold mb-3">About</h2>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{project.description}</p>
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-line overflow-anywhere">{project.description}</p>
             {project.websiteUrl && (
               <a href={project.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline mt-3">
                 <Globe className="h-3.5 w-3.5" /> Visit website
