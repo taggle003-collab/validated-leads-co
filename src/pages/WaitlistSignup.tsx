@@ -182,10 +182,10 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
           {/* About Section */}
           <section>
             <h2 className="text-xl font-semibold mb-3">About</h2>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line overflow-anywhere max-w-full min-w-0">{project.description}</p>
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-line break-all max-w-full min-w-0">{project.description}</p>
             {project.websiteUrl && (
-              <a href={project.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1.5 text-sm text-primary hover:underline mt-3 overflow-anywhere">
-                <Globe className="h-3.5 w-3.5" /> Visit website
+              <a href={project.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1.5 text-sm text-primary hover:underline mt-3 break-all">
+                <Globe className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Visit website</span>
               </a>
             )}
           </section>
