@@ -231,6 +231,11 @@ const CustomDomainPage = () => {
   );
 };
 
+const spanClass: Record<number, string> = {
+  2: "sm:col-span-2",
+  5: "sm:col-span-5",
+};
+
 const Field = ({
   label,
   value,
@@ -244,7 +249,7 @@ const Field = ({
   mono?: boolean;
   onCopy: (v: string, l: string) => void;
 }) => (
-  <div className={`sm:col-span-${span} flex items-center gap-1 min-w-0`}>
+  <div className={`${spanClass[span] || "sm:col-span-1"} flex items-center gap-1 min-w-0`}>
     <div className="flex-1 min-w-0 rounded-md bg-background border border-border px-2 py-1.5 flex items-center gap-1.5">
       <span className="text-[9px] uppercase text-muted-foreground shrink-0">{label}</span>
       <span className={`truncate min-w-0 ${mono ? "font-mono" : ""}`}>{value}</span>
