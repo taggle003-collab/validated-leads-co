@@ -244,10 +244,10 @@ const Field = ({
   mono?: boolean;
   onCopy: (v: string, l: string) => void;
 }) => (
-  <div className={`col-span-${span} flex items-center gap-1`}>
+  <div className={`sm:col-span-${span} flex items-center gap-1 min-w-0`}>
     <div className="flex-1 min-w-0 rounded-md bg-background border border-border px-2 py-1.5 flex items-center gap-1.5">
       <span className="text-[9px] uppercase text-muted-foreground shrink-0">{label}</span>
-      <span className={`truncate ${mono ? "font-mono" : ""}`}>{value}</span>
+      <span className={`truncate min-w-0 ${mono ? "font-mono" : ""}`}>{value}</span>
     </div>
     <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => onCopy(value, label)}>
       <Copy className="h-3 w-3" />
