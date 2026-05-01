@@ -19,21 +19,24 @@ export function HeroSection() {
           <div className="absolute inset-0 z-[1] bg-gradient-to-t from-background via-background/80 to-background/40" />
           
           <div className="relative z-[2] w-full max-w-4xl mx-auto px-6 md:px-10 text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs md:text-sm text-primary mb-6">
+              Stop Collecting Fake Signups
+            </div>
             <h1 className="text-5xl sm:text-6xl md:text-[5rem] font-light tracking-tight text-foreground leading-[1.05]" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-              Waitlists for{' '}
+              Turn Signups Into{' '}
               <br />
-              <span className="italic text-primary glow-text">real</span>{' '}
-              <span className="text-primary glow-text">demand</span>
+              <span className="italic text-primary glow-text">Verified</span>{' '}
+              <span className="text-primary glow-text">Users</span>
             </h1>
 
             <p className="mt-8 text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed mx-auto">
-              The best way to validate ideas before you build. Charge $1 to separate real customers from tire-kickers.
+              Collect users who are actually serious — not bots, spam, or curiosity clicks. Add a small $1 commitment before access and instantly filter high-intent users for your waitlist.
             </p>
 
             <div className="mt-10 flex items-center justify-center gap-4">
               <Button size="lg" className="rounded-lg" asChild>
                 <Link to="/signup">
-                  Get Started
+                  Start Verifying Users
                 </Link>
               </Button>
               <Button size="lg" variant="ghost" className="text-muted-foreground hover:text-foreground" asChild>
