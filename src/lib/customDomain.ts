@@ -107,14 +107,12 @@ export const getWaitlistUrl = (slug: string): string => {
   const portPart = port ? `:${port}` : "";
   const cleanSlug = (slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
 
-  const supportsSubdomain = canUseSubdomainForHost(hostname);
-  if (supportsSubdomain && cleanSlug) {
-    // Strip an existing leading subdomain like "www." so we attach to the apex.
-    const apex = hostname.replace(/^www\./, "");
-    return `${protocol}//${cleanSlug}.${apex}${portPart}`;
-  }
-
-  return `${protocol}//${hostname}${portPart}/waitlist/${cleanSlug || slug}`;
+  // Note: Lovable hosting does not provision wildcard subdomains for custom
+  // domains, so subdomain-style waitlist URLs (e.g. "myproject.useroath.com")
+  // would fail to resolve. Always use the path-based form which works on
+  // every host (localhost, Lovable previews, custom domains).
+  const apex = hostname.replace(/^www\./, "");
+  return `${protocol}//${apex}${portPart}/waitlist/${cleanSlug || slug}`;
 };
 
 /**

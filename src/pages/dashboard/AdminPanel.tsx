@@ -140,7 +140,7 @@ const AdminPanel = () => {
         </TabsList>
 
         <TabsContent value="users">
-          <Card className="glass rounded-2xl border-border overflow-hidden">
+          <Card className="glass rounded-2xl border-border overflow-x-auto">
             <div className="p-4 border-b border-border">
               <Input
                 placeholder="Search by user ID..."
@@ -179,7 +179,7 @@ const AdminPanel = () => {
         </TabsContent>
 
         <TabsContent value="projects">
-          <Card className="glass rounded-2xl border-border overflow-hidden">
+          <Card className="glass rounded-2xl border-border overflow-x-auto">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>

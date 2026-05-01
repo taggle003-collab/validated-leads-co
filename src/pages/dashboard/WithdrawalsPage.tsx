@@ -236,7 +236,7 @@ const WithdrawalsPage = () => {
         ))}
       </div>
 
-      <Card className="glass rounded-2xl border-border overflow-hidden">
+      <Card className="glass rounded-2xl border-border overflow-x-auto">
         <div className="p-4 border-b border-border">
           <h2 className="text-sm font-semibold">History</h2>
         </div>
