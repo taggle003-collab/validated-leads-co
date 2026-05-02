@@ -1,5 +1,6 @@
 // Supabase-backed data layer (replaces localStorage)
 import { supabase } from "@/integrations/supabase/client";
+import { secureWrite } from "@/lib/secureWrite";
 
 // === PROJECTS ===
 export interface Project {
@@ -35,21 +36,24 @@ const rowToProject = (row: any): Project => ({
 });
 
 export const createProject = async (userId: string, data: Omit<Project, "id" | "userId" | "createdAt" | "status">) => {
-  const { data: row, error } = await supabase.from("projects").insert({
-    name: data.name,
-    description: data.description,
-    slug: data.slug,
-    early_access_date: data.earlyAccessDate || null,
-    launch_date: data.launchDate || null,
-    tagline: data.tagline,
-    features: data.features,
-    website_url: data.websiteUrl,
-    category: data.category,
-    user_id: userId,
-    status: "active",
-  }).select("id").single();
-  if (error) throw error;
-  return row.id;
+  // user_id is forced server-side from the verified Firebase token; the param is kept for API compatibility.
+  void userId;
+  const res = await secureWrite<{ id: string }>({
+    type: "project.create",
+    payload: {
+      name: data.name,
+      description: data.description,
+      slug: data.slug,
+      early_access_date: data.earlyAccessDate || null,
+      launch_date: data.launchDate || null,
+      tagline: data.tagline,
+      features: data.features,
+      website_url: data.websiteUrl,
+      category: data.category,
+      status: "active",
+    },
+  });
+  return res.id;
 };
 
 export const getUserProjects = async (userId: string) => {
@@ -85,13 +89,11 @@ export const updateProject = async (projectId: string, data: Partial<Project>) =
   if (data.websiteUrl !== undefined) update.website_url = data.websiteUrl;
   if (data.category !== undefined) update.category = data.category;
   if (data.status !== undefined) update.status = data.status;
-  const { error } = await supabase.from("projects").update(update).eq("id", projectId);
-  if (error) throw error;
+  await secureWrite({ type: "project.update", projectId, payload: update });
 };
 
 export const deleteProject = async (projectId: string) => {
-  const { error } = await supabase.from("projects").delete().eq("id", projectId);
-  if (error) throw error;
+  await secureWrite({ type: "project.delete", projectId });
 };
 
 // === WAITLIST SIGNUPS ===
