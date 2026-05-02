@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { secureWrite } from "@/lib/secureWrite";
 
 export interface CustomDomain {
   id: string;
@@ -42,16 +43,12 @@ export const addCustomDomain = async (projectId: string, rawDomain: string) => {
   const domain = normalizeDomain(rawDomain);
   if (!isValidDomain(domain)) throw new Error("Enter a valid domain like waitlist.example.com");
 
-  const { data, error } = await supabase
-    .from("custom_domains")
-    .insert({ project_id: projectId, domain })
-    .select("*")
-    .single();
-  if (error) {
-    if (error.code === "23505") throw new Error("This domain is already connected to a project");
-    throw error;
-  }
-  return rowToDomain(data);
+  const res = await secureWrite<{ domain: any }>({
+    type: "domain.create",
+    projectId,
+    domain,
+  });
+  return rowToDomain(res.domain);
 };
 
 export const getDomainsForProject = async (projectId: string) => {
@@ -76,8 +73,7 @@ export const getProjectIdForHostname = async (hostname: string): Promise<string 
 };
 
 export const deleteCustomDomain = async (id: string) => {
-  const { error } = await supabase.from("custom_domains").delete().eq("id", id);
-  if (error) throw error;
+  await secureWrite({ type: "domain.delete", domainId: id });
 };
 
 export const verifyCustomDomain = async (id: string) => {
