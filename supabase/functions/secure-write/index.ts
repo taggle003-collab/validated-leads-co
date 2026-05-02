@@ -57,8 +57,11 @@ type Action =
   // Custom domain ops (project owner only)
   | { type: "domain.create"; projectId: string; domain: string }
   | { type: "domain.delete"; domainId: string }
-  // Withdrawal cancel (requester only, while still pending)
+  // Withdrawals
+  | { type: "withdrawal.create"; payload: Record<string, unknown> }
   | { type: "withdrawal.cancel"; withdrawalId: string }
+  | { type: "withdrawal.listMine" }
+  | { type: "withdrawal.listAll"; status?: string }
   // Blog ops (admin only)
   | { type: "blog.create"; payload: Record<string, unknown> }
   | { type: "blog.update"; postId: string; payload: Record<string, unknown> }
@@ -181,6 +184,47 @@ Deno.serve(async (req) => {
           .eq("id", action.withdrawalId);
         if (error) return json(400, { error: error.message });
         return json(200, { ok: true });
+      }
+
+      case "withdrawal.create": {
+        const p = action.payload as any;
+        // Server-trust: requester_id always = caller uid; role 'admin' only allowed for admins.
+        const role = p.role === "admin" && isAdmin ? "admin" : "creator";
+        const insert = {
+          requester_id: uid,
+          requester_email: p.requester_email,
+          role,
+          amount: p.amount,
+          payout_method: p.payout_method,
+          payout_destination: p.payout_destination,
+          project_id: p.project_id || null,
+        };
+        const { data, error } = await db
+          .from("withdrawal_requests")
+          .insert(insert)
+          .select("id")
+          .single();
+        if (error) return json(400, { error: error.message });
+        return json(200, { id: data.id });
+      }
+
+      case "withdrawal.listMine": {
+        const { data, error } = await db
+          .from("withdrawal_requests")
+          .select("*")
+          .eq("requester_id", uid)
+          .order("created_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "withdrawal.listAll": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        let q = db.from("withdrawal_requests").select("*").order("created_at", { ascending: false });
+        if (action.status) q = q.eq("status", action.status);
+        const { data, error } = await q;
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
       }
 
       case "blog.create": {
