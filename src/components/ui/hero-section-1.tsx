@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import AnimatedShaderBackground from '@/components/ui/animated-shader-background';
+const AnimatedShaderBackground = lazy(() => import('@/components/ui/animated-shader-background'));
 import logo from '@/assets/useroath-logo.png';
 
 export function HeroSection() {
@@ -12,8 +12,10 @@ export function HeroSection() {
       <HeroHeader />
       <main>
         <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-          {/* Animated shader background */}
-          <AnimatedShaderBackground />
+          {/* Animated shader background (lazy-loaded; falls back to a static gradient) */}
+          <Suspense fallback={<div className="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/10" />}>
+            <AnimatedShaderBackground />
+          </Suspense>
           
           {/* Dark overlay for text readability */}
           <div className="absolute inset-0 z-[1] bg-gradient-to-t from-background via-background/80 to-background/40" />
