@@ -1,10 +1,12 @@
 import { Card } from "@/components/ui/card";
-import { DollarSign, FolderKanban, Plus, ArrowRight } from "lucide-react";
+import { DollarSign, FolderKanban, Plus, ArrowRight, Copy } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getUserProjects, getUserPayments } from "@/lib/firestore";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { getWaitlistUrl } from "@/lib/customDomain";
+import { toast } from "sonner";
 
 const DashboardOverview = () => {
   const { user, profile } = useAuth();
@@ -25,6 +27,14 @@ const DashboardOverview = () => {
   const creatorRevenue = revenue * 0.9; // Creator gets 90%, platform takes 10%
 
   const displayName = profile?.name || user?.displayName || "Creator";
+
+  const handleCopy = (e: React.MouseEvent, slug: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = getWaitlistUrl(slug);
+    navigator.clipboard.writeText(url);
+    toast.success("Waitlist link copied");
+  };
 
   return (
     <div className="space-y-6 min-w-0">
@@ -67,6 +77,16 @@ const DashboardOverview = () => {
                       <p className="text-sm font-semibold truncate">{p.name}</p>
                       <p className="text-xs text-muted-foreground truncate">{p.tagline || p.slug}</p>
                     </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 shrink-0"
+                      onClick={(e) => handleCopy(e, p.slug)}
+                      title="Copy waitlist link"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
                     <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                   </div>
                 </Card>
