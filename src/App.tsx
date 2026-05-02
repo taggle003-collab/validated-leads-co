@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense, lazy } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,33 +8,39 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AdminRoute from "@/components/AdminRoute";
 import Index from "./pages/Index";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import Dashboard from "./pages/Dashboard";
-import DashboardOverview from "./pages/dashboard/DashboardOverview";
-import ProjectsPage from "./pages/dashboard/ProjectsPage";
-import CreateProjectPage from "./pages/dashboard/CreateProjectPage";
-import ProjectDetailPage from "./pages/dashboard/ProjectDetailPage";
-import CustomDomainPage from "./pages/dashboard/CustomDomainPage";
-import WaitlistUsersPage from "./pages/dashboard/WaitlistUsersPage";
-import EmailsPage from "./pages/dashboard/EmailsPage";
-import AnalyticsPage from "./pages/dashboard/AnalyticsPage";
-import PaymentsPage from "./pages/dashboard/PaymentsPage";
-import WithdrawalsPage from "./pages/dashboard/WithdrawalsPage";
-import SettingsPage from "./pages/dashboard/SettingsPage";
-import AdminPanel from "./pages/dashboard/AdminPanel";
-import AdminBlogList from "./pages/dashboard/admin/AdminBlogList";
-import AdminBlogEditor from "./pages/dashboard/admin/AdminBlogEditor";
-import AdminBroadcast from "./pages/dashboard/admin/AdminBroadcast";
-import WaitlistSignup from "./pages/WaitlistSignup";
-import NotFound from "./pages/NotFound";
-import BlogIndex from "./pages/blog/BlogIndex";
-import BlogPost from "./pages/blog/BlogPost";
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const DashboardOverview = lazy(() => import("./pages/dashboard/DashboardOverview"));
+const ProjectsPage = lazy(() => import("./pages/dashboard/ProjectsPage"));
+const CreateProjectPage = lazy(() => import("./pages/dashboard/CreateProjectPage"));
+const ProjectDetailPage = lazy(() => import("./pages/dashboard/ProjectDetailPage"));
+const CustomDomainPage = lazy(() => import("./pages/dashboard/CustomDomainPage"));
+const WaitlistUsersPage = lazy(() => import("./pages/dashboard/WaitlistUsersPage"));
+const EmailsPage = lazy(() => import("./pages/dashboard/EmailsPage"));
+const AnalyticsPage = lazy(() => import("./pages/dashboard/AnalyticsPage"));
+const PaymentsPage = lazy(() => import("./pages/dashboard/PaymentsPage"));
+const WithdrawalsPage = lazy(() => import("./pages/dashboard/WithdrawalsPage"));
+const SettingsPage = lazy(() => import("./pages/dashboard/SettingsPage"));
+const AdminPanel = lazy(() => import("./pages/dashboard/AdminPanel"));
+const AdminBlogList = lazy(() => import("./pages/dashboard/admin/AdminBlogList"));
+const AdminBlogEditor = lazy(() => import("./pages/dashboard/admin/AdminBlogEditor"));
+const AdminBroadcast = lazy(() => import("./pages/dashboard/admin/AdminBroadcast"));
+const WaitlistSignup = lazy(() => import("./pages/WaitlistSignup"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const BlogIndex = lazy(() => import("./pages/blog/BlogIndex"));
+const BlogPost = lazy(() => import("./pages/blog/BlogPost"));
 import { getProjectIdForHostname, getSlugFromSubdomain, canUseSubdomainForHost } from "@/lib/customDomain";
 import { getProjectBySlug } from "@/lib/firestore";
 
 const queryClient = new QueryClient();
+
+const RouteFallback = () => (
+  <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+  </div>
+);
 
 // If the app is being served on a creator's verified custom domain at "/",
 // resolve that hostname to a project and render the waitlist page directly.
@@ -97,7 +103,11 @@ const HostnameRouter = () => {
   }
 
   if (resolved.projectId) {
-    return <WaitlistSignup overrideProjectId={resolved.projectId} />;
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <WaitlistSignup overrideProjectId={resolved.projectId} />
+      </Suspense>
+    );
   }
 
   return <Index />;
@@ -110,6 +120,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<HostnameRouter />} />
             <Route path="/login" element={<Login />} />
@@ -141,6 +152,7 @@ const App = () => (
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
