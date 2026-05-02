@@ -1,6 +1,7 @@
 // Withdrawals data layer + balance computation
 import { supabase } from "@/integrations/supabase/client";
 import { getUserPayments } from "@/lib/firestore";
+import { secureWrite } from "@/lib/secureWrite";
 
 export const MIN_WITHDRAWAL = 50;
 export const CREATOR_SHARE = 0.9;
@@ -57,14 +58,13 @@ export const getCreatorBalance = async (userId: string) => {
     .reduce((sum, p) => sum + p.amount, 0);
   const earned = grossEarned * CREATOR_SHARE;
 
-  const { data: withdrawals, error } = await supabase
-    .from("withdrawal_requests")
-    .select("amount, status")
-    .eq("requester_id", userId)
-    .eq("role", "creator");
-  if (error) throw error;
+  void userId; // server uses authenticated uid
+  const { rows: withdrawals } = await secureWrite<{ rows: any[] }>({
+    type: "withdrawal.listMine",
+  });
 
   const locked = (withdrawals || [])
+    .filter((w: any) => w.role === "creator")
     .filter((w: any) => w.status === "pending" || w.status === "approved" || w.status === "paid")
     .reduce((sum: number, w: any) => sum + Number(w.amount), 0);
 
@@ -90,13 +90,13 @@ export const getAdminBalance = async () => {
   );
   const platformShare = grossPlatform * PLATFORM_SHARE;
 
-  const { data: withdrawals, error: wErr } = await supabase
-    .from("withdrawal_requests")
-    .select("amount, status")
-    .eq("role", "admin");
-  if (wErr) throw wErr;
+  // Admin-only listing of all withdrawal_requests (server enforces admin role).
+  const { rows: withdrawals } = await secureWrite<{ rows: any[] }>({
+    type: "withdrawal.listAll",
+  });
 
   const locked = (withdrawals || [])
+    .filter((w: any) => w.role === "admin")
     .filter((w: any) => w.status === "pending" || w.status === "approved" || w.status === "paid")
     .reduce((sum: number, w: any) => sum + Number(w.amount), 0);
 
@@ -120,51 +120,36 @@ export const requestWithdrawal = async (input: {
   if (input.amount < MIN_WITHDRAWAL) {
     throw new Error(`Minimum withdrawal is $${MIN_WITHDRAWAL}`);
   }
-  const { data, error } = await supabase
-    .from("withdrawal_requests")
-    .insert({
-      requester_id: input.requesterId,
+  const res = await secureWrite<{ id: string }>({
+    type: "withdrawal.create",
+    payload: {
       requester_email: input.requesterEmail,
       role: input.role,
       amount: input.amount,
       payout_method: input.payoutMethod,
       payout_destination: input.payoutDestination,
       project_id: input.projectId || null,
-    })
-    .select("id")
-    .single();
-  if (error) throw error;
-  return data.id;
+    },
+  });
+  return res.id;
 };
 
 export const getMyWithdrawals = async (userId: string) => {
-  const { data, error } = await supabase
-    .from("withdrawal_requests")
-    .select("*")
-    .eq("requester_id", userId)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data || []).map(rowToWithdrawal);
+  void userId;
+  const { rows } = await secureWrite<{ rows: any[] }>({ type: "withdrawal.listMine" });
+  return (rows || []).map(rowToWithdrawal);
 };
 
 export const getAllWithdrawals = async (status?: WithdrawalStatus) => {
-  let query = supabase
-    .from("withdrawal_requests")
-    .select("*")
-    .order("created_at", { ascending: false });
-  if (status) query = query.eq("status", status);
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data || []).map(rowToWithdrawal);
+  const { rows } = await secureWrite<{ rows: any[] }>({
+    type: "withdrawal.listAll",
+    status,
+  });
+  return (rows || []).map(rowToWithdrawal);
 };
 
 export const cancelWithdrawal = async (id: string) => {
-  const { error } = await supabase
-    .from("withdrawal_requests")
-    .update({ status: "rejected", admin_notes: "Cancelled by user" })
-    .eq("id", id)
-    .eq("status", "pending");
-  if (error) throw error;
+  await secureWrite({ type: "withdrawal.cancel", withdrawalId: id });
 };
 
 /** Calls the secure edge function to approve or reject a withdrawal. */
