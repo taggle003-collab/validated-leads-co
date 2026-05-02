@@ -1,5 +1,6 @@
 // Supabase-backed blog data layer.
 import { supabase } from "@/integrations/supabase/client";
+import { secureWrite } from "@/lib/secureWrite";
 
 export type BlogStatus = "draft" | "published";
 
@@ -103,9 +104,9 @@ export interface BlogPostInput {
 
 export const createPost = async (input: BlogPostInput): Promise<string> => {
   const reading = estimateReadingTime(input.bodyHtml);
-  const { data, error } = await supabase
-    .from("blog_posts")
-    .insert({
+  const res = await secureWrite<{ id: string }>({
+    type: "blog.create",
+    payload: {
       title: input.title,
       slug: input.slug,
       excerpt: input.excerpt,
@@ -116,11 +117,9 @@ export const createPost = async (input: BlogPostInput): Promise<string> => {
       status: input.status,
       reading_time: reading,
       published_at: input.status === "published" ? new Date().toISOString() : null,
-    })
-    .select("id")
-    .single();
-  if (error) throw error;
-  return data.id;
+    },
+  });
+  return res.id;
 };
 
 export const updatePost = async (id: string, input: Partial<BlogPostInput>) => {
@@ -144,11 +143,9 @@ export const updatePost = async (id: string, input: Partial<BlogPostInput>) => {
       }
     }
   }
-  const { error } = await supabase.from("blog_posts").update(update).eq("id", id);
-  if (error) throw error;
+  await secureWrite({ type: "blog.update", postId: id, payload: update });
 };
 
 export const deletePost = async (id: string) => {
-  const { error } = await supabase.from("blog_posts").delete().eq("id", id);
-  if (error) throw error;
+  await secureWrite({ type: "blog.delete", postId: id });
 };
