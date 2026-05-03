@@ -16,6 +16,7 @@ export interface BlogPost {
   status: BlogStatus;
   readingTime: string;
   publishedAt: string | null;
+  scheduledFor: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -32,6 +33,7 @@ const rowToPost = (row: any): BlogPost => ({
   status: (row.status as BlogStatus) || "draft",
   readingTime: row.reading_time || "3 min read",
   publishedAt: row.published_at,
+  scheduledFor: row.scheduled_for || null,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -100,6 +102,7 @@ export interface BlogPostInput {
   authorName?: string;
   authorId?: string | null;
   status: BlogStatus;
+  scheduledFor?: string | null;
 }
 
 export const createPost = async (input: BlogPostInput): Promise<string> => {
@@ -117,6 +120,7 @@ export const createPost = async (input: BlogPostInput): Promise<string> => {
       status: input.status,
       reading_time: reading,
       published_at: input.status === "published" ? new Date().toISOString() : null,
+      scheduled_for: input.scheduledFor || null,
     },
   });
   return res.id;
@@ -141,8 +145,10 @@ export const updatePost = async (id: string, input: Partial<BlogPostInput>) => {
       if (existing && !existing.publishedAt) {
         update.published_at = new Date().toISOString();
       }
+      update.scheduled_for = null;
     }
   }
+  if (input.scheduledFor !== undefined) update.scheduled_for = input.scheduledFor;
   await secureWrite({ type: "blog.update", postId: id, payload: update });
 };
 
