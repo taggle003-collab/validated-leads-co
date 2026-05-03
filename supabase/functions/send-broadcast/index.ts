@@ -47,16 +47,18 @@ interface RequestBody {
 }
 
 const FROM_ADDRESS = "UserOath <abhay@useroath.com>";
+const SITE_URL = "https://useroath.com";
 
-const wrapHtml = (subject: string, bodyHtml: string) => `<!doctype html>
+const wrapHtml = (subject: string, bodyHtml: string, unsubUrl: string) => `<!doctype html>
 <html><head><meta charset="utf-8"><title>${subject}</title></head>
 <body style="margin:0;padding:0;background:#ffffff;font-family:Arial,sans-serif;color:#111;">
   <div style="max-width:600px;margin:0 auto;padding:32px 24px;">
     <h1 style="font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0 0 24px;color:#111;">${subject}</h1>
     <div style="font-size:15px;line-height:1.65;color:#333;">${bodyHtml}</div>
     <hr style="border:none;border-top:1px solid #eaeaea;margin:32px 0 16px;">
-    <p style="font-size:12px;color:#888;margin:0;">
-      You're receiving this because you signed up at <a href="https://useroath.com" style="color:#10b981;">useroath.com</a>.
+    <p style="font-size:12px;color:#888;margin:0;line-height:1.6;">
+      You're receiving this because you signed up at <a href="${SITE_URL}" style="color:#10b981;">useroath.com</a>.<br>
+      Don't want these emails? <a href="${unsubUrl}" style="color:#10b981;">Unsubscribe</a>.
     </p>
   </div>
 </body></html>`;
@@ -104,12 +106,14 @@ Deno.serve(async (req) => {
     const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 
     // Resolve recipients based on audience.
-    const [paymentsRes, signupsRes] = await Promise.all([
+    const [paymentsRes, signupsRes, newsletterRes] = await Promise.all([
       supabase.from("payments").select("email").eq("status", "completed"),
       supabase.from("waitlist_signups").select("email"),
+      supabase.from("newsletter_subscribers").select("email").eq("status", "active"),
     ]);
     if (paymentsRes.error) throw paymentsRes.error;
     if (signupsRes.error) throw signupsRes.error;
+    if (newsletterRes.error) throw newsletterRes.error;
 
     const creatorEmails = new Set(
       (paymentsRes.data || []).map((p: any) => p.email?.toLowerCase()).filter(Boolean) as string[],
@@ -117,11 +121,23 @@ Deno.serve(async (req) => {
     const subscriberEmails = new Set(
       (signupsRes.data || []).map((s: any) => s.email?.toLowerCase()).filter(Boolean) as string[],
     );
+    const newsletterEmails = new Set(
+      (newsletterRes.data || []).map((s: any) => s.email?.toLowerCase()).filter(Boolean) as string[],
+    );
 
     let recipients: string[] = [];
     if (body.audience === "waitlist_creators") recipients = [...creatorEmails];
     else if (body.audience === "all_subscribers") recipients = [...subscriberEmails];
-    else recipients = [...new Set([...creatorEmails, ...subscriberEmails])];
+    else if ((body.audience as string) === "newsletter") recipients = [...newsletterEmails];
+    else recipients = [...new Set([...creatorEmails, ...subscriberEmails, ...newsletterEmails])];
+
+    // Filter out unsubscribed newsletter addresses globally
+    const { data: unsubRows } = await supabase
+      .from("newsletter_subscribers")
+      .select("email")
+      .eq("status", "unsubscribed");
+    const unsubSet = new Set((unsubRows || []).map((r: any) => r.email?.toLowerCase()).filter(Boolean));
+    recipients = recipients.filter((e) => !unsubSet.has(e));
 
     // Log the broadcast as pending first so we always have a record.
     const { data: logRow, error: logErr } = await supabase
@@ -148,6 +164,22 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Per-recipient unsubscribe tokens (lookup or create).
+    async function unsubTokenFor(email: string): Promise<string> {
+      const { data: existing } = await supabase
+        .from("newsletter_subscribers")
+        .select("unsubscribe_token")
+        .eq("email", email)
+        .maybeSingle();
+      if (existing?.unsubscribe_token) return existing.unsubscribe_token as string;
+      const { data: ins } = await supabase
+        .from("newsletter_subscribers")
+        .insert({ email, source: "broadcast" })
+        .select("unsubscribe_token")
+        .single();
+      return (ins?.unsubscribe_token as string) || "";
+    }
+
     // Resend's /emails endpoint allows up to 50 recipients per `to` field,
     // but BCC is not supported on /emails. To preserve privacy + throughput
     // we send each email individually, in parallel batches of 10.
@@ -156,6 +188,9 @@ Deno.serve(async (req) => {
     for (const batch of chunk(recipients, 10)) {
       const results = await Promise.allSettled(
         batch.map(async (to) => {
+          const token = await unsubTokenFor(to);
+          const unsubUrl = `${SITE_URL}/unsubscribe?token=${encodeURIComponent(token)}`;
+          const html = wrapHtml(subject, body.bodyHtml, unsubUrl);
           const res = await fetch(`${GATEWAY_URL}/emails`, {
             method: "POST",
             headers: {
@@ -168,13 +203,29 @@ Deno.serve(async (req) => {
               to: [to],
               subject,
               html,
+              headers: {
+                "List-Unsubscribe": `<${unsubUrl}>`,
+                "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+              },
+              tags: [{ name: "broadcast_id", value: broadcastId }],
             }),
           });
           if (!res.ok) {
             const text = await res.text();
+            await supabase.from("broadcast_events").insert({
+              broadcast_id: broadcastId, recipient_email: to,
+              audience_segment: body.audience, event_type: "failed",
+              metadata: { status: res.status, error: text.slice(0, 500) },
+            });
             throw new Error(`[${res.status}] ${text}`);
           }
-          return res.json();
+          const data = await res.json();
+          await supabase.from("broadcast_events").insert({
+            broadcast_id: broadcastId, recipient_email: to,
+            audience_segment: body.audience, event_type: "sent",
+            resend_email_id: data?.id || null,
+          });
+          return data;
         }),
       );
       for (const r of results) {
