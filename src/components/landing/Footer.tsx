@@ -39,6 +39,10 @@ const Footer = () => {
               <a href="#features" className="hover:text-foreground transition-colors">Features</a>
               <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
               <Link to="/dashboard" className="hover:text-foreground transition-colors">Dashboard</Link>
+              <Link to="/blog" className="hover:text-foreground transition-colors">Blog</Link>
+              <Link to="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+              <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
+              <Link to="/unsubscribe" className="hover:text-foreground transition-colors">Unsubscribe</Link>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
