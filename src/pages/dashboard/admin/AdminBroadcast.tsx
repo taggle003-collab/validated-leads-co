@@ -10,12 +10,13 @@ import { Badge } from "@/components/ui/badge";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Send, Mail, AlertTriangle } from "lucide-react";
+import { Send, Mail, AlertTriangle, Plus, Trash2, FileText } from "lucide-react";
 import RichTextEditor from "@/components/dashboard/RichTextEditor";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { auth } from "@/lib/firebase";
+import { listAllPosts, type BlogPost } from "@/lib/blog";
 
 type Audience = "all_users" | "waitlist_creators" | "all_subscribers";
 
@@ -44,6 +45,13 @@ const AdminBroadcast = () => {
   const [recipientPreview, setRecipientPreview] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [history, setHistory] = useState<BroadcastRow[]>([]);
+  // Queue of multiple drafts to send in one click
+  const [queue, setQueue] = useState<{ subject: string; bodyHtml: string; audience: Audience }[]>([]);
+  // Mass blog: send a published blog post as an email
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [blogPostId, setBlogPostId] = useState<string>("");
+  const [blogAudience, setBlogAudience] = useState<Audience>("all_users");
+  const [sendingBlog, setSendingBlog] = useState(false);
 
   const loadCounts = async () => {
     try {
@@ -74,6 +82,21 @@ const AdminBroadcast = () => {
 
   useEffect(() => { loadCounts(); /* eslint-disable-next-line */ }, [audience]);
   useEffect(() => { loadHistory(); }, []);
+  useEffect(() => {
+    listAllPosts().then((p) => setPosts(p.filter((x) => x.status === "published"))).catch(() => {});
+  }, []);
+
+  const invokeBroadcast = async (payload: { subject: string; bodyHtml: string; audience: Audience }) => {
+    const idToken = await auth.currentUser?.getIdToken();
+    if (!idToken) throw new Error("Not signed in");
+    const { data, error } = await supabase.functions.invoke("send-broadcast", {
+      body: { ...payload, senderId: user?.uid || null },
+      headers: { "x-firebase-token": idToken },
+    });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    return data;
+  };
 
   const send = async () => {
     if (!subject.trim()) { toast.error("Subject is required"); return; }
@@ -82,14 +105,7 @@ const AdminBroadcast = () => {
 
     setSending(true);
     try {
-      const idToken = await auth.currentUser?.getIdToken();
-      if (!idToken) throw new Error("Not signed in");
-      const { data, error } = await supabase.functions.invoke("send-broadcast", {
-        body: { subject, bodyHtml, audience, senderId: user?.uid || null },
-        headers: { "x-firebase-token": idToken },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      const data = await invokeBroadcast({ subject, bodyHtml, audience });
       toast.success(`Broadcast sent to ${data?.recipientCount ?? 0} recipients`);
       setSubject(""); setBodyHtml("");
       loadHistory();
@@ -97,6 +113,52 @@ const AdminBroadcast = () => {
       toast.error(e?.message || "Failed to send broadcast");
     } finally {
       setSending(false);
+    }
+  };
+
+  const addToQueue = () => {
+    if (!subject.trim() || !bodyHtml.trim() || bodyHtml === "<p></p>") {
+      toast.error("Subject and body required to queue"); return;
+    }
+    setQueue((q) => [...q, { subject, bodyHtml, audience }]);
+    setSubject(""); setBodyHtml("");
+    toast.success("Added to queue");
+  };
+
+  const sendQueue = async () => {
+    if (queue.length === 0) return;
+    if (!confirm(`Send all ${queue.length} queued emails now?`)) return;
+    setSending(true);
+    let ok = 0, fail = 0;
+    for (const item of queue) {
+      try { await invokeBroadcast(item); ok++; } catch { fail++; }
+    }
+    toast.success(`Sent ${ok} broadcasts${fail ? `, ${fail} failed` : ""}`);
+    setQueue([]);
+    loadHistory();
+    setSending(false);
+  };
+
+  const sendBlogAsEmail = async () => {
+    const post = posts.find((p) => p.id === blogPostId);
+    if (!post) { toast.error("Pick a published blog post"); return; }
+    if (!confirm(`Send "${post.title}" as an email broadcast?`)) return;
+    setSendingBlog(true);
+    try {
+      const blogUrl = `https://useroath.com/blog/${post.slug}`;
+      const html = `
+        ${post.coverImageUrl ? `<img src="${post.coverImageUrl}" alt="" style="width:100%;border-radius:8px;margin-bottom:20px;" />` : ""}
+        ${post.excerpt ? `<p style="font-size:15px;color:#555;font-style:italic;margin:0 0 20px;">${post.excerpt}</p>` : ""}
+        ${post.bodyHtml}
+        <p style="margin-top:28px;"><a href="${blogUrl}" style="color:#10b981;font-weight:600;">Read on useroath.com →</a></p>
+      `;
+      const data = await invokeBroadcast({ subject: post.title, bodyHtml: html, audience: blogAudience });
+      toast.success(`Blog sent to ${data?.recipientCount ?? 0} recipients`);
+      loadHistory();
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to send blog");
+    } finally {
+      setSendingBlog(false);
     }
   };
 
@@ -137,6 +199,11 @@ const AdminBroadcast = () => {
               <RichTextEditor value={bodyHtml} onChange={setBodyHtml} placeholder="Write your message…" />
             </div>
           </div>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={addToQueue} className="flex-1">
+              <Plus className="h-4 w-4 mr-2" /> Add to queue
+            </Button>
+          </div>
         </Card>
 
         <div className="space-y-4">
@@ -162,8 +229,67 @@ const AdminBroadcast = () => {
               <Send className="h-4 w-4 mr-2" /> {sending ? "Sending…" : "Send broadcast"}
             </Button>
           </Card>
+
+          {queue.length > 0 && (
+            <Card className="glass rounded-2xl border-border p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <Label>Queued ({queue.length})</Label>
+                <Button size="sm" variant="ghost" onClick={() => setQueue([])}>Clear</Button>
+              </div>
+              <ul className="space-y-2 max-h-48 overflow-y-auto">
+                {queue.map((q, i) => (
+                  <li key={i} className="flex items-center justify-between gap-2 text-xs bg-secondary/40 border border-border rounded-lg p-2">
+                    <div className="min-w-0">
+                      <p className="font-medium truncate">{q.subject}</p>
+                      <p className="text-muted-foreground truncate">{audienceLabel[q.audience]}</p>
+                    </div>
+                    <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive shrink-0"
+                      onClick={() => setQueue((x) => x.filter((_, j) => j !== i))}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <Button onClick={sendQueue} disabled={sending} className="w-full">
+                <Send className="h-4 w-4 mr-2" /> {sending ? "Sending all…" : `Send all ${queue.length} now`}
+              </Button>
+            </Card>
+          )}
         </div>
       </div>
+
+      <Card className="glass rounded-2xl border-border p-5 space-y-4">
+        <div className="flex items-center gap-2 text-primary">
+          <FileText className="h-5 w-5" />
+          <h3 className="font-semibold">Send a blog post as email</h3>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Pick any published blog post and email it to your audience in one click.
+        </p>
+        <div className="grid sm:grid-cols-[1fr_220px_auto] gap-3">
+          <Select value={blogPostId} onValueChange={setBlogPostId}>
+            <SelectTrigger className="bg-secondary border-border"><SelectValue placeholder="Select a published post" /></SelectTrigger>
+            <SelectContent>
+              {posts.length === 0 ? (
+                <div className="text-xs text-muted-foreground p-2">No published posts yet.</div>
+              ) : posts.map((p) => (
+                <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={blogAudience} onValueChange={(v) => setBlogAudience(v as Audience)}>
+            <SelectTrigger className="bg-secondary border-border"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all_users">Everyone</SelectItem>
+              <SelectItem value="waitlist_creators">Waitlist creators</SelectItem>
+              <SelectItem value="all_subscribers">All subscribers</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button onClick={sendBlogAsEmail} disabled={sendingBlog || !blogPostId}>
+            <Send className="h-4 w-4 mr-2" /> {sendingBlog ? "Sending…" : "Send blog"}
+          </Button>
+        </div>
+      </Card>
 
       <Card className="glass rounded-2xl border-border overflow-hidden">
         <div className="p-4 border-b border-border">
