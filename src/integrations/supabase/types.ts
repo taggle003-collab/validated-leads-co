@@ -25,6 +25,7 @@ export type Database = {
           id: string
           published_at: string | null
           reading_time: string
+          scheduled_for: string | null
           slug: string
           status: string
           title: string
@@ -40,6 +41,7 @@ export type Database = {
           id?: string
           published_at?: string | null
           reading_time?: string
+          scheduled_for?: string | null
           slug: string
           status?: string
           title: string
@@ -55,6 +57,7 @@ export type Database = {
           id?: string
           published_at?: string | null
           reading_time?: string
+          scheduled_for?: string | null
           slug?: string
           status?: string
           title?: string
@@ -104,6 +107,47 @@ export type Database = {
         }
         Relationships: []
       }
+      broadcast_events: {
+        Row: {
+          audience_segment: string | null
+          broadcast_id: string | null
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json | null
+          recipient_email: string
+          resend_email_id: string | null
+        }
+        Insert: {
+          audience_segment?: string | null
+          broadcast_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          metadata?: Json | null
+          recipient_email: string
+          resend_email_id?: string | null
+        }
+        Update: {
+          audience_segment?: string | null
+          broadcast_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+          recipient_email?: string
+          resend_email_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broadcast_events_broadcast_id_fkey"
+            columns: ["broadcast_id"]
+            isOneToOne: false
+            referencedRelation: "broadcast_emails"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       custom_domains: {
         Row: {
           created_at: string
@@ -147,6 +191,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      newsletter_subscribers: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          source: string
+          status: string
+          unsubscribe_token: string
+          unsubscribed_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          source?: string
+          status?: string
+          unsubscribe_token?: string
+          unsubscribed_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          source?: string
+          status?: string
+          unsubscribe_token?: string
+          unsubscribed_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
       }
       payments: {
         Row: {
