@@ -29,6 +29,7 @@ const AdminBlogEditor = () => {
   const [coverImageUrl, setCoverImageUrl] = useState("");
   const [bodyHtml, setBodyHtml] = useState("");
   const [published, setPublished] = useState(false);
+  const [scheduledFor, setScheduledFor] = useState<string>(""); // datetime-local string
   const [original, setOriginal] = useState<BlogPost | null>(null);
 
   useEffect(() => {
@@ -44,6 +45,11 @@ const AdminBlogEditor = () => {
         setCoverImageUrl(p.coverImageUrl || "");
         setBodyHtml(p.bodyHtml);
         setPublished(p.status === "published");
+        if (p.scheduledFor) {
+          const d = new Date(p.scheduledFor);
+          const pad = (n: number) => String(n).padStart(2, "0");
+          setScheduledFor(`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
+        }
       } catch (e: any) {
         toast.error(e?.message || "Failed to load");
       } finally {
@@ -63,7 +69,9 @@ const AdminBlogEditor = () => {
     if (!bodyHtml.trim() || bodyHtml === "<p></p>") { toast.error("Body cannot be empty"); return; }
 
     setSaving(true);
-    const status = (publishOverride ?? published) ? "published" : "draft";
+    const wantPublish = (publishOverride ?? published);
+    const scheduleIso = scheduledFor ? new Date(scheduledFor).toISOString() : null;
+    const status = wantPublish ? "published" : "draft";
     try {
       if (isNew) {
         const newId = await createPost({
@@ -72,6 +80,7 @@ const AdminBlogEditor = () => {
           authorName: profile?.name || user?.displayName || "UserOath Team",
           authorId: user?.uid || null,
           status,
+          scheduledFor: !wantPublish ? scheduleIso : null,
         });
         toast.success(status === "published" ? "Post published" : "Draft saved");
         navigate(`/dashboard/admin/blog/${newId}`);
@@ -80,6 +89,7 @@ const AdminBlogEditor = () => {
           title, slug: slugify(slug), excerpt, bodyHtml,
           coverImageUrl: coverImageUrl || null,
           status,
+          scheduledFor: !wantPublish ? scheduleIso : null,
         });
         toast.success(status === "published" ? "Post published" : "Saved");
         if (publishOverride !== undefined) setPublished(publishOverride);
@@ -175,6 +185,23 @@ const AdminBlogEditor = () => {
                 placeholder="https://…"
                 className="bg-secondary border-border mt-1.5"
               />
+            </div>
+            <div>
+              <Label>Schedule publish (optional)</Label>
+              <Input
+                type="datetime-local"
+                value={scheduledFor}
+                onChange={(e) => setScheduledFor(e.target.value)}
+                className="bg-secondary border-border mt-1.5"
+                disabled={published}
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">
+                {published
+                  ? "Already published."
+                  : scheduledFor
+                    ? "Will auto-publish at the chosen time."
+                    : "Leave empty to keep as draft."}
+              </p>
             </div>
           </Card>
         </div>

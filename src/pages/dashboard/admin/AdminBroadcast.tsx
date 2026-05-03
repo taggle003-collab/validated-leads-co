@@ -18,6 +18,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { auth } from "@/lib/firebase";
 import { listAllPosts, type BlogPost } from "@/lib/blog";
 
+interface AnalyticsRow { event_type: string; audience_segment: string | null; count: number; }
+
 type Audience = "all_users" | "waitlist_creators" | "all_subscribers";
 
 interface BroadcastRow {
@@ -45,6 +47,7 @@ const AdminBroadcast = () => {
   const [recipientPreview, setRecipientPreview] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [history, setHistory] = useState<BroadcastRow[]>([]);
+  const [analytics, setAnalytics] = useState<Record<string, Record<string, number>>>({});
   // Queue of multiple drafts to send in one click
   const [queue, setQueue] = useState<{ subject: string; bodyHtml: string; audience: Audience }[]>([]);
   // Mass blog: send a published blog post as an email
@@ -78,6 +81,20 @@ const AdminBroadcast = () => {
       .order("created_at", { ascending: false })
       .limit(20);
     setHistory((data as BroadcastRow[]) || []);
+    const ids = (data as BroadcastRow[] | null)?.map((b) => b.id) || [];
+    if (ids.length) {
+      const { data: ev } = await supabase
+        .from("broadcast_events")
+        .select("broadcast_id,event_type")
+        .in("broadcast_id", ids);
+      const agg: Record<string, Record<string, number>> = {};
+      for (const e of (ev as any[]) || []) {
+        const bid = e.broadcast_id;
+        agg[bid] = agg[bid] || {};
+        agg[bid][e.event_type] = (agg[bid][e.event_type] || 0) + 1;
+      }
+      setAnalytics(agg);
+    }
   };
 
   useEffect(() => { loadCounts(); /* eslint-disable-next-line */ }, [audience]);
@@ -322,6 +339,13 @@ const AdminBroadcast = () => {
                       : b.status === "failed" ? "bg-destructive/10 text-destructive text-[11px]"
                       : "bg-muted text-muted-foreground text-[11px]"
                     }>{b.status}</Badge>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {Object.entries(analytics[b.id] || {}).map(([k, v]) => (
+                        <span key={k} className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
+                          {k}: {v}
+                        </span>
+                      ))}
+                    </div>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
                     {b.sent_at ? new Date(b.sent_at).toLocaleString() : "—"}
