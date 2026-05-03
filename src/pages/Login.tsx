@@ -68,6 +68,12 @@ const Login = () => {
             <Button type="submit" className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" disabled={loading}>
               {loading ? "Signing in..." : <><ArrowRight className="h-4 w-4" /> Sign In</>}
             </Button>
+            <p className="text-[11px] text-muted-foreground leading-relaxed text-center">
+              By continuing you accept our{" "}
+              <Link to="/terms" className="text-primary hover:underline">Terms & Conditions</Link>{" "}
+              and{" "}
+              <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.
+            </p>
           </form>
 
           <div className="relative my-6">

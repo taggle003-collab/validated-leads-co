@@ -4,10 +4,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { Mail, Lock, User, ArrowRight } from "lucide-react";
 import { checkRateLimit, formatRemainingTime } from "@/lib/rateLimit";
 import Navbar from "@/components/Navbar";
+import { supabase } from "@/integrations/supabase/client";
 
 const Signup = () => {
   const { signup, loginWithGoogle } = useAuth();
@@ -16,6 +18,7 @@ const Signup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [newsletter, setNewsletter] = useState(true);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,6 +29,9 @@ const Signup = () => {
     setLoading(true);
     try {
       await signup(email, password, name);
+      if (newsletter) {
+        try { await supabase.functions.invoke("newsletter-subscribe", { body: { email, source: "signup" } }); } catch {}
+      }
       toast.success("Account created!");
       navigate("/dashboard");
     } catch (err: any) {
@@ -38,6 +44,15 @@ const Signup = () => {
   const handleGoogle = async () => {
     try {
       await loginWithGoogle();
+      if (newsletter) {
+        // Best-effort: subscribe via current user's email after auth
+        setTimeout(async () => {
+          try {
+            const u = (await import("@/lib/firebase")).auth.currentUser;
+            if (u?.email) await supabase.functions.invoke("newsletter-subscribe", { body: { email: u.email, source: "signup-google" } });
+          } catch {}
+        }, 500);
+      }
       toast.success("Welcome!");
       navigate("/dashboard");
     } catch (err: any) {
@@ -70,6 +85,17 @@ const Signup = () => {
             <Button type="submit" className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" disabled={loading}>
               {loading ? "Creating..." : <><ArrowRight className="h-4 w-4" /> Create Account</>}
             </Button>
+
+            <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer pt-1">
+              <Checkbox checked={newsletter} onCheckedChange={(v) => setNewsletter(!!v)} className="mt-0.5" />
+              <span>Subscribe to our newsletter (our latest blog posts). Unsubscribe anytime.</span>
+            </label>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              By continuing you accept our{" "}
+              <Link to="/terms" className="text-primary hover:underline">Terms & Conditions</Link>{" "}
+              and{" "}
+              <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.
+            </p>
           </form>
 
           <div className="relative my-6">
