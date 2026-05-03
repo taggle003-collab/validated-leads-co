@@ -31,6 +31,9 @@ const WaitlistSignup = lazy(() => import("./pages/WaitlistSignup"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const BlogIndex = lazy(() => import("./pages/blog/BlogIndex"));
 const BlogPost = lazy(() => import("./pages/blog/BlogPost"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 import { getProjectIdForHostname, getSlugFromSubdomain, canUseSubdomainForHost } from "@/lib/customDomain";
 import { getProjectBySlug } from "@/lib/firestore";
 
@@ -150,6 +153,9 @@ const App = () => (
             <Route path="/waitlist/:projectId" element={<WaitlistSignup />} />
             <Route path="/blog" element={<BlogIndex />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
