@@ -4,14 +4,38 @@
 // recipient in the chosen audience.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { jwtVerify, createRemoteJWKSet } from "https://esm.sh/jose@5.9.6";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+    "authorization, x-client-info, apikey, content-type, x-firebase-token, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+
+const FIREBASE_PROJECT_ID = "validator-757ba";
+const FIREBASE_JWKS = createRemoteJWKSet(
+  new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
+);
+async function verifyFirebaseToken(token: string): Promise<string | null> {
+  try {
+    const { payload } = await jwtVerify(token, FIREBASE_JWKS, {
+      issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
+      audience: FIREBASE_PROJECT_ID,
+    });
+    return typeof payload.sub === "string" ? payload.sub : null;
+  } catch { return null; }
+}
+async function isAdmin(uid: string): Promise<boolean> {
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/profiles/${uid}`;
+    const res = await fetch(url);
+    if (!res.ok) return false;
+    const doc = await res.json();
+    return (doc?.fields?.role?.stringValue || "creator") === "admin";
+  } catch { return false; }
+}
 
 type Audience = "all_users" | "waitlist_creators" | "all_subscribers";
 
@@ -47,6 +71,19 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
+    const fbToken = req.headers.get("x-firebase-token");
+    if (!fbToken) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const uid = await verifyFirebaseToken(fbToken);
+    if (!uid || !(await isAdmin(uid))) {
+      return new Response(JSON.stringify({ error: "Admin only" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
