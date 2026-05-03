@@ -15,6 +15,7 @@ import RichTextEditor from "@/components/dashboard/RichTextEditor";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { auth } from "@/lib/firebase";
 
 type Audience = "all_users" | "waitlist_creators" | "all_subscribers";
 
@@ -81,8 +82,11 @@ const AdminBroadcast = () => {
 
     setSending(true);
     try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) throw new Error("Not signed in");
       const { data, error } = await supabase.functions.invoke("send-broadcast", {
         body: { subject, bodyHtml, audience, senderId: user?.uid || null },
+        headers: { "x-firebase-token": idToken },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
