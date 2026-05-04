@@ -10,8 +10,8 @@ import {
   signOut,
   updateProfile as updateFirebaseProfile,
 } from "firebase/auth";
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface UserProfile {
   name: string;
@@ -52,24 +52,34 @@ export const useAuth = () => {
   return ctx;
 };
 
-const profileRef = (uid: string) => doc(db, "profiles", uid);
-
-const fetchProfile = async (uid: string, fallback: Partial<UserProfile>): Promise<UserProfile> => {
-  const snap = await getDoc(profileRef(uid));
-  if (snap.exists()) {
-    return { ...(fallback as UserProfile), ...(snap.data() as UserProfile) };
+/** Load the caller's role from Supabase via the secure-write edge function. */
+const fetchRole = async (idToken: string): Promise<string> => {
+  try {
+    const { data, error } = await supabase.functions.invoke("secure-write", {
+      body: { type: "roles.me" },
+      headers: { "x-firebase-token": idToken },
+    });
+    if (error) return "creator";
+    return (data as any)?.role || "creator";
+  } catch {
+    return "creator";
   }
-  const created: UserProfile = {
-    name: fallback.name || "",
-    email: fallback.email || "",
-    description: "",
-    profileImage: fallback.profileImage || "",
-    link: "",
-    role: "creator",
-    createdAt: serverTimestamp(),
-  };
-  await setDoc(profileRef(uid), created, { merge: true });
-  return created;
+};
+
+/** Persist editable profile fields locally in localStorage (Firestore is disabled). */
+const PROFILE_KEY = "userProfile_v1";
+const loadLocalProfile = (uid: string): Partial<UserProfile> => {
+  try {
+    const raw = localStorage.getItem(`${PROFILE_KEY}:${uid}`);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
+const saveLocalProfile = (uid: string, data: Partial<UserProfile>) => {
+  try {
+    localStorage.setItem(`${PROFILE_KEY}:${uid}`, JSON.stringify(data));
+  } catch {}
 };
 
 const toAuthUser = (u: FirebaseUser): AuthUser => ({
@@ -89,11 +99,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (fbUser) {
           const authUser = toAuthUser(fbUser);
           setUser(authUser);
-          const p = await fetchProfile(fbUser.uid, {
-            name: fbUser.displayName || "",
+          const local = loadLocalProfile(fbUser.uid);
+          const idToken = await fbUser.getIdToken();
+          const role = await fetchRole(idToken);
+          const p: UserProfile = {
+            name: local.name || fbUser.displayName || "",
             email: fbUser.email || "",
-            profileImage: fbUser.photoURL || "",
-          });
+            description: local.description || "",
+            profileImage: local.profileImage || fbUser.photoURL || "",
+            link: local.link || "",
+            role,
+            createdAt: local.createdAt || new Date().toISOString(),
+          };
           setProfile(p);
         } else {
           setUser(null);
@@ -116,19 +133,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await updateFirebaseProfile(cred.user, { displayName: name });
     }
     if (cred.user) {
-      await setDoc(
-        profileRef(cred.user.uid),
-        {
-          name,
-          email,
-          description: "",
-          profileImage: "",
-          link: "",
-          role: "creator",
-          createdAt: serverTimestamp(),
-        },
-        { merge: true },
-      );
+      saveLocalProfile(cred.user.uid, {
+        name, email, description: "", profileImage: "", link: "",
+        createdAt: new Date().toISOString(),
+      });
     }
   };
 
@@ -148,14 +156,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const updateUserProfile = async (data: Partial<UserProfile>) => {
     if (!user) throw new Error("Not signed in");
     const next: UserProfile = { ...(profile as UserProfile), ...data };
-    await setDoc(profileRef(user.uid), next, { merge: true });
+    saveLocalProfile(user.uid, next);
     setProfile(next);
   };
 
   const refreshProfile = async () => {
-    if (!user) return;
-    const snap = await getDoc(profileRef(user.uid));
-    if (snap.exists()) setProfile(snap.data() as UserProfile);
+    if (!user || !auth.currentUser) return;
+    const idToken = await auth.currentUser.getIdToken();
+    const role = await fetchRole(idToken);
+    setProfile((prev) => (prev ? { ...prev, role } : prev));
   };
 
   return (
