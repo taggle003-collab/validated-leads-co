@@ -182,8 +182,9 @@ const WithdrawalsPage = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="paypal">PayPal</SelectItem>
+                    <SelectItem value="upi">UPI (Google Pay / Paytm / PhonePe)</SelectItem>
                     <SelectItem value="bank">Bank transfer</SelectItem>
+                    <SelectItem value="paypal">PayPal</SelectItem>
                     <SelectItem value="wise">Wise</SelectItem>
                     <SelectItem value="crypto">Crypto (USDC)</SelectItem>
                   </SelectContent>
@@ -196,13 +197,27 @@ const WithdrawalsPage = () => {
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
                   placeholder={
-                    payoutMethod === "paypal"
+                    payoutMethod === "upi"
+                      ? "yourname@okicici / 9876543210@paytm"
+                      : payoutMethod === "paypal"
                       ? "your@paypal.email"
                       : payoutMethod === "crypto"
-                      ? "Wallet address"
+                      ? "Wallet address (USDC, e.g. 0x… or Solana)"
+                      : payoutMethod === "bank"
+                      ? "Account holder, account number, IFSC / IBAN, bank name"
                       : "Account / IBAN details"
                   }
                 />
+                {payoutMethod === "upi" && (
+                  <p className="text-[11px] text-muted-foreground mt-1.5">
+                    Enter your UPI ID. Works with Google Pay, Paytm, PhonePe, BHIM, etc.
+                  </p>
+                )}
+                {payoutMethod === "bank" && (
+                  <p className="text-[11px] text-muted-foreground mt-1.5">
+                    Indian banks: include IFSC. International: include SWIFT/IBAN.
+                  </p>
+                )}
               </div>
             </div>
             <DialogFooter>
