@@ -124,18 +124,13 @@ export const addWaitlistSignup = async (projectId: string, email: string, plan: 
 };
 
 export const getProjectSignups = async (projectId: string) => {
-  const { data, error } = await supabase.from("waitlist_signups").select("*").eq("project_id", projectId).order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data || []).map(rowToSignup);
+  const { rows } = await secureWrite<{ rows: any[] }>({ type: "signups.listByProject", projectId });
+  return (rows || []).map(rowToSignup);
 };
 
 export const getUserAllSignups = async (userId: string) => {
-  const projects = await getUserProjects(userId);
-  if (projects.length === 0) return [];
-  const ids = projects.map((p) => p.id);
-  const { data, error } = await supabase.from("waitlist_signups").select("*").in("project_id", ids).order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data || []).map(rowToSignup);
+  const { rows } = await secureWrite<{ rows: any[] }>({ type: "signups.listMine" });
+  return (rows || []).map(rowToSignup);
 };
 
 // === PAYMENTS ===
@@ -175,47 +170,32 @@ export const addPayment = async (data: Omit<Payment, "id" | "createdAt">) => {
 };
 
 export const getUserPayments = async (userId: string) => {
-  const projects = await getUserProjects(userId);
-  if (projects.length === 0) return [];
-  const ids = projects.map((p) => p.id);
-  const { data, error } = await supabase.from("payments").select("*").in("project_id", ids).order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data || []).map(rowToPayment);
+  const { rows } = await secureWrite<{ rows: any[] }>({ type: "payments.listMine" });
+  return (rows || []).map(rowToPayment);
 };
 
 export const getProjectPayments = async (projectId: string) => {
-  const { data, error } = await supabase.from("payments").select("*").eq("project_id", projectId).order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data || []).map(rowToPayment);
+  const { rows } = await secureWrite<{ rows: any[] }>({ type: "payments.listByProject", projectId });
+  return (rows || []).map(rowToPayment);
 };
 
 // === STATS HELPERS ===
 export const getProjectStats = async (projectId: string) => {
-  // Use lightweight count queries instead of pulling every signup row.
-  // This keeps the public waitlist page fast even with thousands of signups.
-  const [{ count: totalCount }, { count: paidCount }] = await Promise.all([
-    supabase
-      .from("waitlist_signups")
-      .select("id", { count: "exact", head: true })
-      .eq("project_id", projectId),
-    supabase
-      .from("waitlist_signups")
-      .select("id", { count: "exact", head: true })
-      .eq("project_id", projectId)
-      .eq("plan", "paid"),
-  ]);
-  const total = totalCount || 0;
-  const paid = paidCount || 0;
-  const free = total - paid;
-  const conversion = total > 0 ? ((paid / total) * 100).toFixed(1) : "0";
-  return { total, paid, free, conversion };
+  // Public stats (counts only) come from a public edge endpoint that does
+  // not require auth — safe because no PII is returned.
+  const { data, error } = await supabase.functions.invoke("public-project-stats", {
+    body: { projectId },
+  });
+  if (error) throw error;
+  return data as { total: number; paid: number; free: number; conversion: string };
 };
 
 // === EMAIL HELPERS ===
 export const getProjectEmails = async (projectId: string, target: "all" | "paid" | "free" = "all") => {
-  let query = supabase.from("waitlist_signups").select("email").eq("project_id", projectId);
-  if (target !== "all") query = query.eq("plan", target);
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data || []).map((r: any) => r.email as string);
+  const { emails } = await secureWrite<{ emails: string[] }>({
+    type: "signups.emailsByProject",
+    projectId,
+    target,
+  });
+  return emails || [];
 };

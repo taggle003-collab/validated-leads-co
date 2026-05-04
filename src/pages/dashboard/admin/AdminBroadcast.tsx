@@ -58,42 +58,42 @@ const AdminBroadcast = () => {
 
   const loadCounts = async () => {
     try {
-      const [{ data: payments }, { data: signups }] = await Promise.all([
-        supabase.from("payments").select("email").eq("status", "completed"),
-        supabase.from("waitlist_signups").select("email"),
-      ]);
-      const creatorEmails = new Set((payments || []).map((p: any) => p.email).filter(Boolean));
-      const subscriberEmails = new Set((signups || []).map((s: any) => s.email).filter(Boolean));
-      const all = new Set([...creatorEmails, ...subscriberEmails]);
-
-      if (audience === "waitlist_creators") setRecipientPreview(creatorEmails.size);
-      else if (audience === "all_subscribers") setRecipientPreview(subscriberEmails.size);
-      else setRecipientPreview(all.size);
+      const { secureWrite } = await import("@/lib/secureWrite");
+      const counts = await secureWrite<{ creators: number; subscribers: number; all: number }>({
+        type: "broadcast.recipientCounts",
+      });
+      if (audience === "waitlist_creators") setRecipientPreview(counts.creators);
+      else if (audience === "all_subscribers") setRecipientPreview(counts.subscribers);
+      else setRecipientPreview(counts.all);
     } catch {
       setRecipientPreview(null);
     }
   };
 
   const loadHistory = async () => {
-    const { data } = await supabase
-      .from("broadcast_emails")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(20);
-    setHistory((data as BroadcastRow[]) || []);
-    const ids = (data as BroadcastRow[] | null)?.map((b) => b.id) || [];
-    if (ids.length) {
-      const { data: ev } = await supabase
-        .from("broadcast_events")
-        .select("broadcast_id,event_type")
-        .in("broadcast_id", ids);
-      const agg: Record<string, Record<string, number>> = {};
-      for (const e of (ev as any[]) || []) {
-        const bid = e.broadcast_id;
-        agg[bid] = agg[bid] || {};
-        agg[bid][e.event_type] = (agg[bid][e.event_type] || 0) + 1;
+    try {
+      const { secureWrite } = await import("@/lib/secureWrite");
+      const { rows } = await secureWrite<{ rows: BroadcastRow[] }>({
+        type: "broadcast.history",
+        limit: 20,
+      });
+      setHistory(rows || []);
+      const ids = (rows || []).map((b) => b.id);
+      if (ids.length) {
+        const { rows: ev } = await secureWrite<{ rows: any[] }>({
+          type: "broadcast.events",
+          broadcastIds: ids,
+        });
+        const agg: Record<string, Record<string, number>> = {};
+        for (const e of ev || []) {
+          const bid = e.broadcast_id;
+          agg[bid] = agg[bid] || {};
+          agg[bid][e.event_type] = (agg[bid][e.event_type] || 0) + 1;
+        }
+        setAnalytics(agg);
       }
-      setAnalytics(agg);
+    } catch {
+      // ignore — non-admin or transient
     }
   };
 
