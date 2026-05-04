@@ -434,6 +434,10 @@ Deno.serve(async (req) => {
         });
       }
 
+      case "roles.me": {
+        return json(200, { role, isAdmin });
+      }
+
       default:
         return json(400, { error: "Unknown action type" });
     }
