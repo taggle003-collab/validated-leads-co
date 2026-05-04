@@ -57,6 +57,7 @@ type Action =
   // Custom domain ops (project owner only)
   | { type: "domain.create"; projectId: string; domain: string }
   | { type: "domain.delete"; domainId: string }
+  | { type: "domain.listByProject"; projectId: string }
   // Withdrawals
   | { type: "withdrawal.create"; payload: Record<string, unknown> }
   | { type: "withdrawal.cancel"; withdrawalId: string }
@@ -65,7 +66,21 @@ type Action =
   // Blog ops (admin only)
   | { type: "blog.create"; payload: Record<string, unknown> }
   | { type: "blog.update"; postId: string; payload: Record<string, unknown> }
-  | { type: "blog.delete"; postId: string };
+  | { type: "blog.delete"; postId: string }
+  // Signups (project owner / admin)
+  | { type: "signups.listByProject"; projectId: string }
+  | { type: "signups.listMine" }
+  | { type: "signups.statsByProject"; projectId: string }
+  | { type: "signups.emailsByProject"; projectId: string; target?: "all" | "paid" | "free" }
+  // Payments (project owner / admin)
+  | { type: "payments.listByProject"; projectId: string }
+  | { type: "payments.listMine" }
+  // Broadcasts (admin only)
+  | { type: "broadcast.history"; limit?: number }
+  | { type: "broadcast.events"; broadcastIds: string[] }
+  | { type: "broadcast.recipientCounts" }
+  // Admin overview (admin only)
+  | { type: "admin.overview" };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
