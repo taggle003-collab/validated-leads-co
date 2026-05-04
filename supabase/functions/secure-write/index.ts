@@ -113,17 +113,18 @@ Deno.serve(async (req) => {
     const uid = await verifyFirebaseToken(fbToken);
     if (!uid) return json(401, { error: "Invalid token" });
 
-    const role = await getFirebaseRole(uid);
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const db = createClient(SUPABASE_URL, SERVICE_KEY);
+
+    const { email } = await decodeFirebaseClaims(fbToken);
+    const role = await getRole(db, uid, email);
     const isAdmin = role === "admin";
 
     const action = (await req.json()) as Action;
     if (!action || typeof action.type !== "string") {
       return json(400, { error: "Missing action" });
     }
-
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const db = createClient(SUPABASE_URL, SERVICE_KEY);
 
     switch (action.type) {
       case "project.create": {
