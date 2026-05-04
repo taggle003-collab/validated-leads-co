@@ -52,24 +52,20 @@ export const addCustomDomain = async (projectId: string, rawDomain: string) => {
 };
 
 export const getDomainsForProject = async (projectId: string) => {
-  const { data, error } = await supabase
-    .from("custom_domains")
-    .select("*")
-    .eq("project_id", projectId)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data || []).map(rowToDomain);
+  const { rows } = await secureWrite<{ rows: any[] }>({
+    type: "domain.listByProject",
+    projectId,
+  });
+  return (rows || []).map(rowToDomain);
 };
 
 export const getProjectIdForHostname = async (hostname: string): Promise<string | null> => {
   const domain = normalizeDomain(hostname);
-  const { data } = await supabase
-    .from("custom_domains")
-    .select("project_id, verified")
-    .eq("domain", domain)
-    .eq("verified", true)
-    .maybeSingle();
-  return data?.project_id || null;
+  const { data, error } = await supabase.rpc("get_project_id_for_hostname", {
+    p_hostname: domain,
+  });
+  if (error) return null;
+  return (data as string | null) || null;
 };
 
 export const deleteCustomDomain = async (id: string) => {
