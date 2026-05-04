@@ -35,15 +35,13 @@ const AdminPanel = () => {
   useEffect(() => {
     (async () => {
       try {
-        const [{ data: projectsData }, { data: signupsData }, { data: paymentsData }] = await Promise.all([
-          supabase.from("projects").select("id, name, user_id, status"),
-          supabase.from("waitlist_signups").select("project_id, plan"),
-          supabase.from("payments").select("project_id, amount, status"),
-        ]);
-
-        const allProjects = projectsData || [];
-        const allSignups = signupsData || [];
-        const allPayments = paymentsData || [];
+        const { secureWrite } = await import("@/lib/secureWrite");
+        const overview = await secureWrite<{
+          projects: any[]; signups: any[]; payments: any[];
+        }>({ type: "admin.overview" });
+        const allProjects = overview.projects || [];
+        const allSignups = overview.signups || [];
+        const allPayments = overview.payments || [];
 
         // Per-project aggregations
         const projectRows: ProjectRow[] = allProjects.map((p: any) => {
