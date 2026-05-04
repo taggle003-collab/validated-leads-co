@@ -101,7 +101,9 @@ type Action =
   | { type: "broadcast.events"; broadcastIds: string[] }
   | { type: "broadcast.recipientCounts" }
   // Admin overview (admin only)
-  | { type: "admin.overview" };
+  | { type: "admin.overview" }
+  // Role lookup for the current caller
+  | { type: "roles.me" };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
