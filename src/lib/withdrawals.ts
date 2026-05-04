@@ -78,16 +78,12 @@ export const getCreatorBalance = async (userId: string) => {
 
 /** Computes the platform admin balance: 10% of all completed payments minus admin withdrawals. */
 export const getAdminBalance = async () => {
-  const { data: payments, error } = await supabase
-    .from("payments")
-    .select("amount, status")
-    .eq("status", "completed");
-  if (error) throw error;
-
-  const grossPlatform = (payments || []).reduce(
-    (sum: number, p: any) => sum + Number(p.amount),
-    0,
-  );
+  const { payments } = await secureWrite<{ payments: any[] }>({
+    type: "admin.overview",
+  });
+  const grossPlatform = (payments || [])
+    .filter((p: any) => p.status === "completed")
+    .reduce((sum: number, p: any) => sum + Number(p.amount), 0);
   const platformShare = grossPlatform * PLATFORM_SHARE;
 
   // Admin-only listing of all withdrawal_requests (server enforces admin role).

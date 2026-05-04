@@ -7,8 +7,6 @@ const corsHeaders = {
 
 const TEST_BASE_URL = "https://test.dodopayments.com";
 const LIVE_BASE_URL = "https://live.dodopayments.com";
-const WAITLIST_PRODUCT_NAME = "Validated Waitlist Early Access";
-const WAITLIST_PRODUCT_DESCRIPTION = "One-time $1 early access payment for validated waitlist priority access.";
 const WAITLIST_PRODUCT_PRICE = 100;
 const WAITLIST_PAYMENT_METHODS = [
   "apple_pay",
@@ -84,12 +82,19 @@ const callDodoApi = async ({
   return attempt;
 };
 
-const resolveCheckoutProductId = async (apiKey: string) => {
+const resolveCheckoutProductId = async (
+  apiKey: string,
+  projectId: string,
+  projectName: string,
+  projectDescription: string,
+) => {
   const configuredProductId = Deno.env.get("DODO_PAYMENTS_PRODUCT_ID")?.trim();
   if (configuredProductId) {
     return configuredProductId;
   }
 
+  // Per-project product so each creator's checkout shows their own brand name
+  // ("<Project> – Early Access") instead of a generic platform label.
   const existingProductsAttempt = await callDodoApi({
     apiKey,
     method: "GET",
@@ -106,16 +111,17 @@ const resolveCheckoutProductId = async (apiKey: string) => {
     }>;
   };
 
+  const safeName = (projectName || "Early Access").trim().slice(0, 60);
+  const productName = `${safeName} – Early Access`;
+  const productDescription =
+    (projectDescription || `Priority early access to ${safeName}.`).trim().slice(0, 240);
+
   const matchedProduct = existingProducts.items?.find((product) => {
     const productPrice = product.price_detail?.price ?? product.price;
-
     return Boolean(
       product.product_id &&
       productPrice === WAITLIST_PRODUCT_PRICE &&
-      (
-        product.metadata?.validated_waitlist_product === "true" ||
-        product.name === WAITLIST_PRODUCT_NAME
-      ),
+      product.metadata?.project_id === projectId,
     );
   });
 
@@ -124,11 +130,12 @@ const resolveCheckoutProductId = async (apiKey: string) => {
   }
 
   const createProductPayload = JSON.stringify({
-    name: WAITLIST_PRODUCT_NAME,
-    description: WAITLIST_PRODUCT_DESCRIPTION,
+    name: productName,
+    description: productDescription,
     tax_category: "digital_products",
     metadata: {
-      validated_waitlist_product: "true",
+      project_id: projectId,
+      project_name: safeName,
       payment_type: "early_access",
     },
     price: {
@@ -182,7 +189,7 @@ serve(async (req) => {
       throw new Error("DODO_PAYMENTS_API_KEY is not configured");
     }
 
-    const { projectId, email, projectName, projectPreview } = await req.json();
+    const { projectId, email, projectName, projectPreview, projectDescription } = await req.json();
     if (!projectId || !email || !email.includes("@")) {
       return new Response(JSON.stringify({ error: "Invalid input" }), {
         status: 400,
@@ -199,7 +206,12 @@ serve(async (req) => {
       returnUrl.searchParams.set("preview", projectPreview);
     }
 
-    const checkoutProductId = await resolveCheckoutProductId(DODO_API_KEY);
+    const checkoutProductId = await resolveCheckoutProductId(
+      DODO_API_KEY,
+      projectId,
+      projectName || "",
+      projectDescription || "",
+    );
 
     const checkoutPayload = JSON.stringify({
       customer: {

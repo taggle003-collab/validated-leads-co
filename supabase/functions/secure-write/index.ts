@@ -31,16 +31,37 @@ async function verifyFirebaseToken(token: string): Promise<string | null> {
   }
 }
 
-async function getFirebaseRole(uid: string): Promise<string> {
+async function decodeFirebaseClaims(token: string): Promise<{ email?: string }> {
   try {
-    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/profiles/${uid}`;
-    const res = await fetch(url);
-    if (!res.ok) return "creator";
-    const doc = await res.json();
-    return doc?.fields?.role?.stringValue || "creator";
+    const { payload } = await jwtVerify(token, FIREBASE_JWKS, {
+      issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
+      audience: FIREBASE_PROJECT_ID,
+    });
+    return { email: typeof payload.email === "string" ? payload.email : undefined };
   } catch {
-    return "creator";
+    return {};
   }
+}
+
+async function getRole(db: any, uid: string, email: string | undefined): Promise<string> {
+  // 1) Direct match on user_id
+  const { data: byUid } = await db
+    .from("user_roles").select("role").eq("user_id", uid).maybeSingle();
+  if (byUid?.role) return byUid.role;
+
+  // 2) Pending email-based seed: backfill user_id and return the role.
+  if (email) {
+    const { data: byEmail } = await db
+      .from("user_roles").select("id, role")
+      .eq("email", email.toLowerCase())
+      .eq("user_id", "pending")
+      .maybeSingle();
+    if (byEmail?.role) {
+      await db.from("user_roles").update({ user_id: uid }).eq("id", byEmail.id);
+      return byEmail.role;
+    }
+  }
+  return "creator";
 }
 
 const json = (status: number, body: unknown) =>
@@ -80,7 +101,9 @@ type Action =
   | { type: "broadcast.events"; broadcastIds: string[] }
   | { type: "broadcast.recipientCounts" }
   // Admin overview (admin only)
-  | { type: "admin.overview" };
+  | { type: "admin.overview" }
+  // Role lookup for the current caller
+  | { type: "roles.me" };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -92,17 +115,18 @@ Deno.serve(async (req) => {
     const uid = await verifyFirebaseToken(fbToken);
     if (!uid) return json(401, { error: "Invalid token" });
 
-    const role = await getFirebaseRole(uid);
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const db = createClient(SUPABASE_URL, SERVICE_KEY);
+
+    const { email } = await decodeFirebaseClaims(fbToken);
+    const role = await getRole(db, uid, email);
     const isAdmin = role === "admin";
 
     const action = (await req.json()) as Action;
     if (!action || typeof action.type !== "string") {
       return json(400, { error: "Missing action" });
     }
-
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const db = createClient(SUPABASE_URL, SERVICE_KEY);
 
     switch (action.type) {
       case "project.create": {
@@ -408,6 +432,10 @@ Deno.serve(async (req) => {
           signups: signups || [],
           payments: payments || [],
         });
+      }
+
+      case "roles.me": {
+        return json(200, { role, isAdmin });
       }
 
       default:

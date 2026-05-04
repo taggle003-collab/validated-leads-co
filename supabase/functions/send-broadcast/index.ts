@@ -18,23 +18,35 @@ const FIREBASE_PROJECT_ID = "validator-757ba";
 const FIREBASE_JWKS = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
 );
-async function verifyFirebaseToken(token: string): Promise<string | null> {
+async function verifyFirebaseToken(token: string): Promise<{ uid: string; email?: string } | null> {
   try {
     const { payload } = await jwtVerify(token, FIREBASE_JWKS, {
       issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
       audience: FIREBASE_PROJECT_ID,
     });
-    return typeof payload.sub === "string" ? payload.sub : null;
+    if (typeof payload.sub !== "string") return null;
+    return {
+      uid: payload.sub,
+      email: typeof payload.email === "string" ? payload.email : undefined,
+    };
   } catch { return null; }
 }
-async function isAdmin(uid: string): Promise<boolean> {
-  try {
-    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/profiles/${uid}`;
-    const res = await fetch(url);
-    if (!res.ok) return false;
-    const doc = await res.json();
-    return (doc?.fields?.role?.stringValue || "creator") === "admin";
-  } catch { return false; }
+async function isAdmin(db: any, uid: string, email?: string): Promise<boolean> {
+  const { data: byUid } = await db
+    .from("user_roles").select("role").eq("user_id", uid).eq("role", "admin").maybeSingle();
+  if (byUid) return true;
+  if (email) {
+    const { data: byEmail } = await db
+      .from("user_roles").select("id, role")
+      .eq("email", email.toLowerCase())
+      .eq("user_id", "pending")
+      .maybeSingle();
+    if (byEmail?.role === "admin") {
+      await db.from("user_roles").update({ user_id: uid }).eq("id", byEmail.id);
+      return true;
+    }
+  }
+  return false;
 }
 
 type Audience = "all_users" | "waitlist_creators" | "all_subscribers";
@@ -79,10 +91,10 @@ Deno.serve(async (req) => {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const uid = await verifyFirebaseToken(fbToken);
-    if (!uid || !(await isAdmin(uid))) {
-      return new Response(JSON.stringify({ error: "Admin only" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const verified = await verifyFirebaseToken(fbToken);
+    if (!verified) {
+      return new Response(JSON.stringify({ error: "Invalid token" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -93,6 +105,13 @@ Deno.serve(async (req) => {
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured (Resend connector)");
     if (!SUPABASE_URL || !SERVICE_KEY) throw new Error("Supabase env not configured");
+
+    const supabaseAdminCheck = createClient(SUPABASE_URL, SERVICE_KEY);
+    if (!(await isAdmin(supabaseAdminCheck, verified.uid, verified.email))) {
+      return new Response(JSON.stringify({ error: "Admin only" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const body = (await req.json()) as RequestBody;
     if (!body?.subject?.trim()) throw new Error("subject is required");
