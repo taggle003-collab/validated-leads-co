@@ -91,10 +91,10 @@ Deno.serve(async (req) => {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const uid = await verifyFirebaseToken(fbToken);
-    if (!uid || !(await isAdmin(uid))) {
-      return new Response(JSON.stringify({ error: "Admin only" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const verified = await verifyFirebaseToken(fbToken);
+    if (!verified) {
+      return new Response(JSON.stringify({ error: "Invalid token" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -105,6 +105,13 @@ Deno.serve(async (req) => {
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured (Resend connector)");
     if (!SUPABASE_URL || !SERVICE_KEY) throw new Error("Supabase env not configured");
+
+    const supabaseAdminCheck = createClient(SUPABASE_URL, SERVICE_KEY);
+    if (!(await isAdmin(supabaseAdminCheck, verified.uid, verified.email))) {
+      return new Response(JSON.stringify({ error: "Admin only" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const body = (await req.json()) as RequestBody;
     if (!body?.subject?.trim()) throw new Error("subject is required");
