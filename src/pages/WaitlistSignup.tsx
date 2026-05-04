@@ -89,7 +89,12 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
     try {
       if (selectedPlan === "paid") {
         const { data, error } = await supabase.functions.invoke("create-checkout", {
-          body: { projectId, email, projectName: project?.name },
+          body: {
+            projectId,
+            email,
+            projectName: project?.name,
+            projectDescription: project?.tagline || project?.description,
+          },
         });
         if (error) throw error;
         if (data?.payment_link) { window.location.href = data.payment_link; return; }
