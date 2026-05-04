@@ -75,17 +75,10 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const uid = await verifyFirebaseToken(fbToken);
-    if (!uid) {
+    const verified = await verifyFirebaseTokenFull(fbToken);
+    if (!verified) {
       return new Response(JSON.stringify({ error: "Invalid token" }), {
         status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const admin = await isFirebaseAdmin(uid);
-    if (!admin) {
-      return new Response(JSON.stringify({ error: "Forbidden: admin only" }), {
-        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -93,8 +86,16 @@ Deno.serve(async (req) => {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const DODO_API_KEY = Deno.env.get("DODO_PAYMENTS_API_KEY");
-
     const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
+
+    const admin = await isAdmin(supabase, verified.uid, verified.email);
+    if (!admin) {
+      return new Response(JSON.stringify({ error: "Forbidden: admin only" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const body = (await req.json()) as ActionPayload;
 
     if (!body.withdrawalId || !body.action) {
