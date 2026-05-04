@@ -34,6 +34,7 @@ const BlogPost = lazy(() => import("./pages/blog/BlogPost"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
+const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
 import { getProjectIdForHostname, getSlugFromSubdomain, canUseSubdomainForHost } from "@/lib/customDomain";
 import { getProjectBySlug } from "@/lib/firestore";
 
@@ -156,6 +157,7 @@ const App = () => (
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/email-unsubscribe" element={<EmailUnsubscribe />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
