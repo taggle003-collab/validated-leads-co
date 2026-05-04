@@ -267,6 +267,149 @@ Deno.serve(async (req) => {
         return json(200, { ok: true });
       }
 
+      case "domain.listByProject": {
+        const { data: proj } = await db
+          .from("projects").select("user_id").eq("id", action.projectId).maybeSingle();
+        if (!proj) return json(404, { error: "Project not found" });
+        if (proj.user_id !== uid && !isAdmin) return json(403, { error: "Forbidden" });
+        const { data, error } = await db
+          .from("custom_domains").select("*")
+          .eq("project_id", action.projectId)
+          .order("created_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "signups.listByProject": {
+        const { data: proj } = await db
+          .from("projects").select("user_id").eq("id", action.projectId).maybeSingle();
+        if (!proj) return json(404, { error: "Not found" });
+        if (proj.user_id !== uid && !isAdmin) return json(403, { error: "Forbidden" });
+        const { data, error } = await db
+          .from("waitlist_signups").select("*")
+          .eq("project_id", action.projectId)
+          .order("created_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "signups.listMine": {
+        const { data: projs } = await db.from("projects").select("id").eq("user_id", uid);
+        const ids = (projs || []).map((p: any) => p.id);
+        if (ids.length === 0) return json(200, { rows: [] });
+        const { data, error } = await db
+          .from("waitlist_signups").select("*")
+          .in("project_id", ids)
+          .order("created_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "signups.statsByProject": {
+        // Public stats for the public waitlist page — no auth needed.
+        // We allow this without ownership check because counts are not sensitive
+        // and the public page needs them. Skip the uid check for this action.
+        const projectId = action.projectId;
+        const [totalRes, paidRes] = await Promise.all([
+          db.from("waitlist_signups").select("id", { count: "exact", head: true }).eq("project_id", projectId),
+          db.from("waitlist_signups").select("id", { count: "exact", head: true }).eq("project_id", projectId).eq("plan", "paid"),
+        ]);
+        const total = totalRes.count || 0;
+        const paid = paidRes.count || 0;
+        const free = total - paid;
+        const conversion = total > 0 ? ((paid / total) * 100).toFixed(1) : "0";
+        return json(200, { total, paid, free, conversion });
+      }
+
+      case "signups.emailsByProject": {
+        const { data: proj } = await db
+          .from("projects").select("user_id").eq("id", action.projectId).maybeSingle();
+        if (!proj) return json(404, { error: "Not found" });
+        if (proj.user_id !== uid && !isAdmin) return json(403, { error: "Forbidden" });
+        let q = db.from("waitlist_signups").select("email").eq("project_id", action.projectId);
+        if (action.target && action.target !== "all") q = q.eq("plan", action.target);
+        const { data, error } = await q;
+        if (error) return json(400, { error: error.message });
+        return json(200, { emails: (data || []).map((r: any) => r.email) });
+      }
+
+      case "payments.listByProject": {
+        const { data: proj } = await db
+          .from("projects").select("user_id").eq("id", action.projectId).maybeSingle();
+        if (!proj) return json(404, { error: "Not found" });
+        if (proj.user_id !== uid && !isAdmin) return json(403, { error: "Forbidden" });
+        const { data, error } = await db
+          .from("payments").select("*")
+          .eq("project_id", action.projectId)
+          .order("created_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "payments.listMine": {
+        const { data: projs } = await db.from("projects").select("id").eq("user_id", uid);
+        const ids = (projs || []).map((p: any) => p.id);
+        if (ids.length === 0) return json(200, { rows: [] });
+        const { data, error } = await db
+          .from("payments").select("*")
+          .in("project_id", ids)
+          .order("created_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "broadcast.history": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const { data, error } = await db
+          .from("broadcast_emails").select("*")
+          .order("created_at", { ascending: false })
+          .limit(action.limit || 20);
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "broadcast.events": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        if (!Array.isArray(action.broadcastIds) || action.broadcastIds.length === 0) {
+          return json(200, { rows: [] });
+        }
+        const { data, error } = await db
+          .from("broadcast_events").select("broadcast_id,event_type")
+          .in("broadcast_id", action.broadcastIds);
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "broadcast.recipientCounts": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const [{ data: payments }, { data: signups }] = await Promise.all([
+          db.from("payments").select("email").eq("status", "completed"),
+          db.from("waitlist_signups").select("email"),
+        ]);
+        const creatorEmails = new Set((payments || []).map((p: any) => p.email).filter(Boolean));
+        const subscriberEmails = new Set((signups || []).map((s: any) => s.email).filter(Boolean));
+        const all = new Set([...creatorEmails, ...subscriberEmails]);
+        return json(200, {
+          creators: creatorEmails.size,
+          subscribers: subscriberEmails.size,
+          all: all.size,
+        });
+      }
+
+      case "admin.overview": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const [{ data: projects }, { data: signups }, { data: payments }] = await Promise.all([
+          db.from("projects").select("id, name, user_id, status"),
+          db.from("waitlist_signups").select("project_id, plan"),
+          db.from("payments").select("project_id, amount, status"),
+        ]);
+        return json(200, {
+          projects: projects || [],
+          signups: signups || [],
+          payments: payments || [],
+        });
+      }
+
       default:
         return json(400, { error: "Unknown action type" });
     }
