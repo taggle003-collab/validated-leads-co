@@ -67,6 +67,11 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
         try {
           await addWaitlistSignup(projectId, paymentEmail, "paid");
           await addPayment({ projectId, email: paymentEmail, amount: 1, status: "completed", provider: "dodo" });
+          supabase.functions
+            .invoke("notify-waitlist-signup", {
+              body: { projectId, signupEmail: paymentEmail, plan: "paid" },
+            })
+            .catch((e) => console.warn("notify-waitlist-signup failed", e));
           setEmail(paymentEmail);
           setSelectedPlan("paid");
           setPaymentSuccess(true);
@@ -101,6 +106,11 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
         throw new Error("Failed to create payment link");
       } else {
         await addWaitlistSignup(projectId, email, "free");
+        supabase.functions
+          .invoke("notify-waitlist-signup", {
+            body: { projectId, signupEmail: email, plan: "free" },
+          })
+          .catch((e) => console.warn("notify-waitlist-signup failed", e));
         setSubmitted(true);
         toast.success("You're on the waitlist!");
       }
