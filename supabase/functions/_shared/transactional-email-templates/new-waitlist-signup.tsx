@@ -48,7 +48,7 @@ const NewWaitlistSignupEmail = ({
           View all signups and analytics in your{' '}
           <a href={dashboardUrl} style={link}>UserOath dashboard</a>.
         </Text>
-        <Text style={footer}>UserOath — Verified users, not fake signups.</Text>
+        <Text style={footer}>UserOath. Verified users, not fake signups.</Text>
       </Container>
     </Body>
   </Html>
