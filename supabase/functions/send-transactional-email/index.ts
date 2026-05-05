@@ -14,6 +14,8 @@ const SENDER_DOMAIN = "notify.useroath.com"
 // When display_from_root is enabled, this can be the root domain for cleaner branding,
 // even though actual sending uses the subdomain above.
 const FROM_DOMAIN = "useroath.com"
+const DEFAULT_APP_FROM = `Abhay <abhay@${FROM_DOMAIN}>`
+const DEFAULT_APP_REPLY_TO = `abhay@${FROM_DOMAIN}`
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -317,8 +319,8 @@ Deno.serve(async (req) => {
     payload: {
       message_id: messageId,
       to: effectiveRecipient,
-      from: fromOverride || `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-      reply_to: replyToOverride,
+      from: fromOverride || DEFAULT_APP_FROM,
+      reply_to: replyToOverride || DEFAULT_APP_REPLY_TO,
       sender_domain: SENDER_DOMAIN,
       subject: resolvedSubject,
       html,
