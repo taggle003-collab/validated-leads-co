@@ -82,85 +82,13 @@ const callDodoApi = async ({
   return attempt;
 };
 
-const resolveCheckoutProductId = async (
-  apiKey: string,
-  projectId: string,
-  projectName: string,
-  projectDescription: string,
-) => {
+// Single shared Dodo product used for every creator's $1 early access
+// checkout. Avoids creating a new product per project on the Dodo side.
+const SHARED_EARLY_ACCESS_PRODUCT_ID = "pdt_0NeEWWJRHdWQLOS89wXDA";
+
+const resolveCheckoutProductId = () => {
   const configuredProductId = Deno.env.get("DODO_PAYMENTS_PRODUCT_ID")?.trim();
-  if (configuredProductId) {
-    return configuredProductId;
-  }
-
-  // Per-project product so each creator's checkout shows their own brand name
-  // ("<Project> – Early Access") instead of a generic platform label.
-  const existingProductsAttempt = await callDodoApi({
-    apiKey,
-    method: "GET",
-    path: "/products?page_size=100&page_number=0&recurring=false",
-  });
-
-  const existingProducts = JSON.parse(existingProductsAttempt.responseText) as {
-    items?: Array<{
-      product_id?: string;
-      name?: string;
-      price?: number;
-      price_detail?: { price?: number; type?: string | null };
-      metadata?: Record<string, string>;
-    }>;
-  };
-
-  const safeName = (projectName || "Early Access").trim().slice(0, 60);
-  const productName = `${safeName} – Early Access`;
-  const productDescription =
-    (projectDescription || `Priority early access to ${safeName}.`).trim().slice(0, 240);
-
-  const matchedProduct = existingProducts.items?.find((product) => {
-    const productPrice = product.price_detail?.price ?? product.price;
-    return Boolean(
-      product.product_id &&
-      productPrice === WAITLIST_PRODUCT_PRICE &&
-      product.metadata?.project_id === projectId,
-    );
-  });
-
-  if (matchedProduct?.product_id) {
-    return matchedProduct.product_id;
-  }
-
-  const createProductPayload = JSON.stringify({
-    name: productName,
-    description: productDescription,
-    tax_category: "digital_products",
-    metadata: {
-      project_id: projectId,
-      project_name: safeName,
-      payment_type: "early_access",
-    },
-    price: {
-      currency: "USD",
-      discount: 0,
-      price: WAITLIST_PRODUCT_PRICE,
-      purchasing_power_parity: false,
-      type: "one_time_price",
-    },
-  });
-
-  const createdProductAttempt = await callDodoApi({
-    apiKey,
-    method: "POST",
-    path: "/products",
-    body: createProductPayload,
-  });
-
-  const createdProduct = JSON.parse(createdProductAttempt.responseText) as { product_id?: string };
-
-  if (!createdProduct.product_id) {
-    throw new Error("Dodo product creation succeeded but no product_id was returned");
-  }
-
-  return createdProduct.product_id;
+  return configuredProductId || SHARED_EARLY_ACCESS_PRODUCT_ID;
 };
 
 const createCheckoutSession = async ({
@@ -206,12 +134,7 @@ serve(async (req) => {
       returnUrl.searchParams.set("preview", projectPreview);
     }
 
-    const checkoutProductId = await resolveCheckoutProductId(
-      DODO_API_KEY,
-      projectId,
-      projectName || "",
-      projectDescription || "",
-    );
+    const checkoutProductId = resolveCheckoutProductId();
 
     const checkoutPayload = JSON.stringify({
       customer: {
