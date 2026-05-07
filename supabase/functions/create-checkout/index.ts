@@ -117,7 +117,7 @@ serve(async (req) => {
       throw new Error("DODO_PAYMENTS_API_KEY is not configured");
     }
 
-    const { projectId, email, projectName, projectPreview, projectDescription } = await req.json();
+    const { projectId, email, projectPreview } = await req.json();
     if (!projectId || !email || !email.includes("@")) {
       return new Response(JSON.stringify({ error: "Invalid input" }), {
         status: 400,
@@ -151,7 +151,6 @@ serve(async (req) => {
       return_url: returnUrl.toString(),
       metadata: {
         project_id: projectId,
-        project_name: projectName || "",
         email,
         type: "early_access",
       },
