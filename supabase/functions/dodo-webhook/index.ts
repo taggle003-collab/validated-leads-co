@@ -1,9 +1,76 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-dodo-signature, dodo-signature, webhook-signature",
+};
+
+const SHARED_EARLY_ACCESS_PRODUCT_ID = "pdt_0NeEWWJRHdWQLOS89wXDA";
+
+const resolveCheckoutProductId = () => {
+  const configuredProductId = Deno.env.get("DODO_PAYMENTS_PRODUCT_ID")?.trim();
+  return configuredProductId || SHARED_EARLY_ACCESS_PRODUCT_ID;
+};
+
+const normalizeEmail = (value: unknown) =>
+  typeof value === "string" ? value.trim().toLowerCase() : "";
+
+const extractPayment = (event: any) => event?.data || event?.payload || event;
+
+const isSuccessfulEarlyAccessPayment = (event: any, payment: any) => {
+  const productId = resolveCheckoutProductId();
+  const productCart = Array.isArray(payment?.product_cart) ? payment.product_cart : [];
+  const hasProduct = productCart.length === 0 || productCart.some((item: any) => item?.product_id === productId);
+  return (
+    (event?.type === "payment.succeeded" || event?.type === "payment.completed" || payment?.status === "succeeded") &&
+    payment?.metadata?.type === "early_access" &&
+    payment?.metadata?.project_id &&
+    hasProduct
+  );
+};
+
+const recordPayment = async (payment: any) => {
+  const projectId = payment.metadata.project_id;
+  const email = normalizeEmail(payment.metadata.email || payment.customer?.email);
+  if (!email) throw new Error("Missing payment email");
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
+  const amount = Math.max(0, Number(payment.total_amount || 100) / 100);
+  const providerId = payment.payment_id || payment.checkout_session_id || null;
+
+  const { error: signupError } = await supabase
+    .from("waitlist_signups")
+    .upsert({ project_id: projectId, email, plan: "paid" }, { onConflict: "project_id,email" });
+  if (signupError) throw signupError;
+
+  if (!providerId) return;
+
+  const { data: existingPayment } = await supabase
+    .from("payments")
+    .select("id")
+    .eq("provider", "dodo")
+    .eq("provider_id", providerId)
+    .maybeSingle();
+
+  const paymentMutation = existingPayment
+    ? supabase.from("payments").update({ status: "completed", amount }).eq("id", existingPayment.id)
+    : supabase.from("payments").insert({
+        project_id: projectId,
+        email,
+        amount,
+        status: "completed",
+        provider: "dodo",
+        provider_id: providerId,
+      });
+
+  const { error: paymentError } = await paymentMutation;
+  if (paymentError) throw paymentError;
 };
 
 /** Constant-time hex comparison. */
