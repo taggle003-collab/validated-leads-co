@@ -133,20 +133,27 @@ serve(async (req) => {
       );
     if (signupError) throw signupError;
 
-    const { error: paymentError } = await supabase
-      .from("payments")
-      .upsert(
-        {
-          project_id: projectId,
-          email: normalizedEmail,
-          amount,
-          status: "completed",
-          provider: "dodo",
-          provider_id: providerId,
-        },
-        { onConflict: "provider,provider_id" },
-      );
-    if (paymentError) throw paymentError;
+    if (providerId) {
+      const { data: existingPayment } = await supabase
+        .from("payments")
+        .select("id")
+        .eq("provider", "dodo")
+        .eq("provider_id", providerId)
+        .maybeSingle();
+
+      const paymentMutation = existingPayment
+        ? supabase.from("payments").update({ status: "completed", amount }).eq("id", existingPayment.id)
+        : supabase.from("payments").insert({
+            project_id: projectId,
+            email: normalizedEmail,
+            amount,
+            status: "completed",
+            provider: "dodo",
+            provider_id: providerId,
+          });
+      const { error: paymentError } = await paymentMutation;
+      if (paymentError) throw paymentError;
+    }
 
     return json(200, {
       success: true,
