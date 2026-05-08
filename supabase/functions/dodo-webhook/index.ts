@@ -32,7 +32,7 @@ const isSuccessfulEarlyAccessPayment = (event: any, payment: any) => {
 };
 
 const recordPayment = async (payment: any) => {
-  const projectId = payment.metadata.project_id;
+  const metadataProjectId = String(payment.metadata.project_id || "");
   const email = normalizeEmail(payment.metadata.email || payment.customer?.email);
   if (!email) throw new Error("Missing payment email");
 
@@ -40,6 +40,16 @@ const recordPayment = async (payment: any) => {
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
+
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  let projectQuery = supabase.from("projects").select("id").limit(1);
+  projectQuery = uuidRegex.test(metadataProjectId)
+    ? projectQuery.eq("id", metadataProjectId)
+    : projectQuery.eq("slug", metadataProjectId);
+  const { data: projects, error: projectError } = await projectQuery;
+  if (projectError) throw projectError;
+  const projectId = projects?.[0]?.id;
+  if (!projectId) throw new Error("Project not found for payment");
 
   const amount = Math.max(0, Number(payment.total_amount || 100) / 100);
   const providerId = payment.payment_id || payment.checkout_session_id || null;
