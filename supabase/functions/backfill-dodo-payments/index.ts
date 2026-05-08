@@ -53,11 +53,18 @@ serve(async (req) => {
     for (const payment of payments) {
       const metadata = payment?.metadata || {};
       const email = normalizeEmail(metadata.email || payment?.customer?.email);
-      const projectId = metadata.project_id;
-      if (payment?.status !== "succeeded" || metadata.type !== "early_access" || !projectId || !email) {
+      const metadataProjectId = String(metadata.project_id || "");
+      if (payment?.status !== "succeeded" || metadata.type !== "early_access" || !metadataProjectId || !email) {
         skipped++;
         continue;
       }
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      let projectQuery = supabase.from("projects").select("id").limit(1);
+      projectQuery = uuidRegex.test(metadataProjectId) ? projectQuery.eq("id", metadataProjectId) : projectQuery.eq("slug", metadataProjectId);
+      const { data: projects, error: projectError } = await projectQuery;
+      if (projectError) { errors.push(projectError.message); continue; }
+      const projectId = projects?.[0]?.id;
+      if (!projectId) { skipped++; continue; }
       const amount = Math.max(0, Number(payment.total_amount || 100) / 100);
       const providerId = payment.payment_id || payment.checkout_session_id || null;
       const { error: signupError } = await supabase.from("waitlist_signups").upsert(
