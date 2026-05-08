@@ -113,9 +113,12 @@ serve(async (req) => {
         req.headers.get("dodo-signature") ||
         req.headers.get("webhook-signature") ||
         "";
+      const webhookId = req.headers.get("webhook-id") || "";
+      const webhookTimestamp = req.headers.get("webhook-timestamp") || "";
+      const signedPayload = webhookId && webhookTimestamp ? `${webhookId}.${webhookTimestamp}.${rawBody}` : rawBody;
       // Strip a possible "sha256=" prefix.
       const providedHex = provided.replace(/^sha256=/i, "").trim().toLowerCase();
-      const expected = await hmacSha256Hex(secret, rawBody);
+      const expected = await hmacSha256Hex(secret, signedPayload);
       if (!providedHex || !timingSafeEqualHex(providedHex, expected)) {
         console.warn("Dodo webhook: invalid signature");
         return new Response(JSON.stringify({ error: "Invalid signature" }), {
@@ -131,13 +134,10 @@ serve(async (req) => {
     console.log("Dodo webhook received:", JSON.stringify(body));
 
     const event = body;
-    if (event.type === "payment.completed" || event.status === "succeeded") {
-      const metadata = event.metadata || {};
-      const projectId = metadata.project_id;
-      const email = metadata.email || event.customer?.email;
-      if (projectId && email) {
-        console.log(`Payment completed: project=${projectId}, email=${email}`);
-      }
+    const payment = extractPayment(event);
+    if (isSuccessfulEarlyAccessPayment(event, payment)) {
+      await recordPayment(payment);
+      console.log(`Payment recorded: project=${payment.metadata.project_id}, email=${payment.metadata.email || payment.customer?.email}`);
     }
 
     return new Response(JSON.stringify({ received: true }), {
