@@ -20,4 +20,4 @@ project_id = "uhyeuyjzvhiwuzbauuwe"
   [functions.dodo-webhook]
     verify_jwt = false
   [functions.backfill-dodo-payments]
-    verify_jwt = false
+    verify_jwt = true
