@@ -65,14 +65,14 @@ const callDodoApi = async (apiKey: string, path: string) => {
 const normalizeEmail = (value: unknown) =>
   typeof value === "string" ? value.trim().toLowerCase() : "";
 
-const paymentMatches = (payment: any, projectId: string, email: string, productId: string) => {
+const paymentMatches = (payment: any, projectIdentifiers: string[], email: string, productId: string) => {
   const metadata = payment?.metadata || {};
   const productCart = Array.isArray(payment?.product_cart) ? payment.product_cart : [];
   const hasProduct = productCart.length === 0 || productCart.some((item: any) => item?.product_id === productId);
   return (
     payment?.status === "succeeded" &&
     metadata?.type === "early_access" &&
-    metadata?.project_id === projectId &&
+    projectIdentifiers.includes(String(metadata?.project_id || "")) &&
     normalizeEmail(metadata?.email || payment?.customer?.email) === email &&
     hasProduct
   );
@@ -99,7 +99,7 @@ serve(async (req) => {
 
     const { data: project, error: projectError } = await supabase
       .from("projects")
-      .select("id")
+      .select("id, slug")
       .eq("id", projectId)
       .maybeSingle();
     if (projectError) throw projectError;
@@ -116,7 +116,8 @@ serve(async (req) => {
 
     const dodoData = await callDodoApi(apiKey, `/payments?${params.toString()}`);
     const payments = Array.isArray(dodoData?.items) ? dodoData.items : [];
-    const matchedPayment = payments.find((payment: any) => paymentMatches(payment, projectId, normalizedEmail, productId));
+    const projectIdentifiers = [project.id, project.slug].filter(Boolean);
+    const matchedPayment = payments.find((payment: any) => paymentMatches(payment, projectIdentifiers, normalizedEmail, productId));
 
     if (!matchedPayment) {
       return json(200, { success: false, pending: true, error: "Payment is still being confirmed" });
