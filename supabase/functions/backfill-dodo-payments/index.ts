@@ -65,7 +65,7 @@ serve(async (req) => {
       if (projectError) { errors.push(projectError.message); continue; }
       const projectId = projects?.[0]?.id;
       if (!projectId) { skipped++; continue; }
-      const amount = Math.max(0, Number(payment.total_amount || 100) / 100);
+      const amount = 1;
       const providerId = payment.payment_id || payment.checkout_session_id || null;
       const { error: signupError } = await supabase.from("waitlist_signups").upsert(
         { project_id: projectId, email, plan: "paid" },

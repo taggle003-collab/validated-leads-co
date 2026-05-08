@@ -123,7 +123,7 @@ serve(async (req) => {
       return json(200, { success: false, pending: true, error: "Payment is still being confirmed" });
     }
 
-    const amount = Math.max(0, Number(matchedPayment.total_amount || 100) / 100);
+    const amount = 1;
     const providerId = matchedPayment.payment_id || matchedPayment.checkout_session_id || null;
 
     const { error: signupError } = await supabase

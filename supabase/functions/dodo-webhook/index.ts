@@ -51,7 +51,7 @@ const recordPayment = async (payment: any) => {
   const projectId = projects?.[0]?.id;
   if (!projectId) throw new Error("Project not found for payment");
 
-  const amount = Math.max(0, Number(payment.total_amount || 100) / 100);
+  const amount = 1;
   const providerId = payment.payment_id || payment.checkout_session_id || null;
 
   const { error: signupError } = await supabase
