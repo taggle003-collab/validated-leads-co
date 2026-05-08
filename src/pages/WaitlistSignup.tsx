@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { CreditCard, Zap, CheckCircle2, Users, Crown, Star, Globe, Calendar, ArrowRight, Shield, Sparkles } from "lucide-react";
-import { getProject, getProjectBySlug, addWaitlistSignup, addPayment, getProjectStats } from "@/lib/firestore";
+import { getProject, getProjectBySlug, addWaitlistSignup, getProjectStats } from "@/lib/firestore";
 import type { Project } from "@/lib/firestore";
 import { supabase } from "@/integrations/supabase/client";
 import { checkRateLimit, formatRemainingTime } from "@/lib/rateLimit";
@@ -62,31 +62,61 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
   useEffect(() => {
     const paymentStatus = searchParams.get("payment");
     const paymentEmail = searchParams.get("email");
-    if (paymentStatus === "success" && paymentEmail && projectId) {
-      (async () => {
+    const canonicalProjectId = project?.id;
+    if (paymentStatus === "success" && paymentEmail && canonicalProjectId) {
+      let cancelled = false;
+      const syncPaidSignup = async (attempt = 0) => {
         try {
-          await addWaitlistSignup(projectId, paymentEmail, "paid");
-          await addPayment({ projectId, email: paymentEmail, amount: 1, status: "completed", provider: "dodo" });
+          const { data, error } = await supabase.functions.invoke("sync-dodo-payment", {
+            body: { projectId: canonicalProjectId, email: paymentEmail },
+          });
+
+          if (error) throw error;
+
+          if (!data?.success && attempt < 6) {
+            window.setTimeout(() => syncPaidSignup(attempt + 1), 2000);
+            return;
+          }
+
+          if (!data?.success) {
+            throw new Error(data?.error || "Payment is still being confirmed. Please refresh in a moment.");
+          }
+
           supabase.functions
             .invoke("notify-waitlist-signup", {
-              body: { projectId, signupEmail: paymentEmail, plan: "paid" },
+              body: { projectId: canonicalProjectId, signupEmail: paymentEmail, plan: "paid" },
             })
             .catch((e) => console.warn("notify-waitlist-signup failed", e));
+          if (cancelled) return;
           setEmail(paymentEmail);
           setSelectedPlan("paid");
           setPaymentSuccess(true);
           setSubmitted(true);
+          getProjectStats(canonicalProjectId)
+            .then((stats) => {
+              if (cancelled) return;
+              setSignupCount(stats.total);
+              setPaidCount(stats.paid);
+            })
+            .catch(() => {});
         } catch (err) {
           console.error("Error recording payment:", err);
+          if (!cancelled) toast.error(err instanceof Error ? err.message : "Payment confirmation failed");
         }
-      })();
+      };
+
+      syncPaidSignup();
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [searchParams, projectId]);
+  }, [searchParams, project?.id]);
 
   const handleSubmit = async () => {
     if (!email || !email.includes("@")) { toast.error("Please enter a valid email"); return; }
     if (!selectedPlan) { toast.error("Please select a plan"); return; }
-    if (!projectId) return;
+    const canonicalProjectId = project?.id;
+    if (!canonicalProjectId) return;
     const { allowed, remainingMs } = checkRateLimit("waitlist_signup", 3, 10 * 60 * 1000);
     if (!allowed) { toast.error(`Too many signups. Try again in ${formatRemainingTime(remainingMs)}`); return; }
 
@@ -95,7 +125,7 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
       if (selectedPlan === "paid") {
         const { data, error } = await supabase.functions.invoke("create-checkout", {
           body: {
-            projectId,
+              projectId: canonicalProjectId,
             email,
             projectName: project?.name,
             projectDescription: project?.tagline || project?.description,
@@ -105,10 +135,10 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
         if (data?.payment_link) { window.location.href = data.payment_link; return; }
         throw new Error("Failed to create payment link");
       } else {
-        await addWaitlistSignup(projectId, email, "free");
+        await addWaitlistSignup(canonicalProjectId, email, "free");
         supabase.functions
           .invoke("notify-waitlist-signup", {
-            body: { projectId, signupEmail: email, plan: "free" },
+            body: { projectId: canonicalProjectId, signupEmail: email, plan: "free" },
           })
           .catch((e) => console.warn("notify-waitlist-signup failed", e));
         setSubmitted(true);
