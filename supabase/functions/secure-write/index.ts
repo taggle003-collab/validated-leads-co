@@ -93,6 +93,8 @@ type Action =
   | { type: "signups.listMine" }
   | { type: "signups.statsByProject"; projectId: string }
   | { type: "signups.emailsByProject"; projectId: string; target?: "all" | "paid" | "free" }
+  // Waitlists the current user has joined (as a subscriber)
+  | { type: "signups.listJoined" }
   // Payments (project owner / admin)
   | { type: "payments.listByProject"; projectId: string }
   | { type: "payments.listMine" }
