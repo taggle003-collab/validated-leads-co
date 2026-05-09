@@ -88,7 +88,8 @@ serve(async (req) => {
     const { projectId, email } = await req.json();
     const normalizedEmail = normalizeEmail(email);
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!projectId || !uuidRegex.test(projectId) || !normalizedEmail.includes("@")) {
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!projectId || !uuidRegex.test(projectId) || normalizedEmail.length > 254 || !emailRe.test(normalizedEmail)) {
       return json(400, { error: "Invalid input" });
     }
 
