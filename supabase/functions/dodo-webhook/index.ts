@@ -114,10 +114,17 @@ serve(async (req) => {
 
   try {
     const secret = Deno.env.get("DODO_WEBHOOK_SECRET");
+    if (!secret) {
+      console.error("DODO_WEBHOOK_SECRET is not configured — refusing webhook");
+      return new Response(JSON.stringify({ error: "Webhook secret not configured" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const rawBody = await req.text();
 
-    // Verify HMAC signature when a signing secret is configured.
-    if (secret) {
+    // Verify HMAC signature (secret is required).
+    {
       const provided =
         req.headers.get("x-dodo-signature") ||
         req.headers.get("dodo-signature") ||
@@ -136,8 +143,6 @@ serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-    } else {
-      console.warn("DODO_WEBHOOK_SECRET not set — webhook signature not verified");
     }
 
     const body = JSON.parse(rawBody);
