@@ -23,6 +23,7 @@ const AnalyticsPage = lazy(() => import("./pages/dashboard/AnalyticsPage"));
 const PaymentsPage = lazy(() => import("./pages/dashboard/PaymentsPage"));
 const WithdrawalsPage = lazy(() => import("./pages/dashboard/WithdrawalsPage"));
 const SettingsPage = lazy(() => import("./pages/dashboard/SettingsPage"));
+const JoinedWaitlistsPage = lazy(() => import("./pages/dashboard/JoinedWaitlistsPage"));
 const AdminPanel = lazy(() => import("./pages/dashboard/AdminPanel"));
 const AdminBlogList = lazy(() => import("./pages/dashboard/admin/AdminBlogList"));
 const AdminBlogEditor = lazy(() => import("./pages/dashboard/admin/AdminBlogEditor"));
@@ -142,6 +143,7 @@ const App = () => (
               <Route path="payments" element={<PaymentsPage />} />
               <Route path="withdrawals" element={<WithdrawalsPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="joined" element={<JoinedWaitlistsPage />} />
               <Route path="admin" element={<AdminRoute><AdminPanel /></AdminRoute>} />
               <Route path="admin/users" element={<AdminRoute><AdminPanel /></AdminRoute>} />
               <Route path="admin/credits" element={<AdminRoute><AdminPanel /></AdminRoute>} />
