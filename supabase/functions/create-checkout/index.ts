@@ -118,7 +118,8 @@ serve(async (req) => {
     }
 
     const { projectId, email, projectPreview } = await req.json();
-    if (!projectId || !email || !email.includes("@")) {
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!projectId || typeof email !== "string" || email.length > 254 || !emailRe.test(email)) {
       return new Response(JSON.stringify({ error: "Invalid input" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
