@@ -359,6 +359,34 @@ Deno.serve(async (req) => {
         return json(200, { emails: (data || []).map((r: any) => r.email) });
       }
 
+      case "signups.listJoined": {
+        if (!email) return json(200, { rows: [] });
+        const { data: signups, error: sErr } = await db
+          .from("waitlist_signups")
+          .select("id, project_id, email, plan, created_at")
+          .eq("email", email.toLowerCase())
+          .order("created_at", { ascending: false });
+        if (sErr) return json(400, { error: sErr.message });
+        const ids = Array.from(new Set((signups || []).map((s: any) => s.project_id)));
+        let projects: any[] = [];
+        if (ids.length > 0) {
+          const { data: projs, error: pErr } = await db
+            .from("projects")
+            .select("id, name, slug, tagline, early_access_date, launch_date, website_url, category, status")
+            .in("id", ids);
+          if (pErr) return json(400, { error: pErr.message });
+          projects = projs || [];
+        }
+        const projMap = new Map(projects.map((p: any) => [p.id, p]));
+        const rows = (signups || []).map((s: any) => ({
+          id: s.id,
+          plan: s.plan,
+          joinedAt: s.created_at,
+          project: projMap.get(s.project_id) || null,
+        }));
+        return json(200, { rows });
+      }
+
       case "payments.listByProject": {
         const { data: proj } = await db
           .from("projects").select("user_id").eq("id", action.projectId).maybeSingle();
