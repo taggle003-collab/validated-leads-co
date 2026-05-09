@@ -8,6 +8,26 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
+  // Require an internal shared secret. This function is intended to be invoked
+  // server-to-server only (e.g. from other edge functions / trusted backends).
+  const internalSecret = Deno.env.get('INTERNAL_FUNCTION_SECRET')
+  if (!internalSecret) {
+    console.error('INTERNAL_FUNCTION_SECRET is not configured')
+    return json({ error: 'server misconfigured' }, 500)
+  }
+  const provided = req.headers.get('x-internal-secret') || ''
+  if (provided.length !== internalSecret.length) {
+    return json({ error: 'unauthorized' }, 401)
+  }
+  // Constant-time compare
+  let mismatch = 0
+  for (let i = 0; i < internalSecret.length; i++) {
+    mismatch |= provided.charCodeAt(i) ^ internalSecret.charCodeAt(i)
+  }
+  if (mismatch !== 0) {
+    return json({ error: 'unauthorized' }, 401)
+  }
+
   const url = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
   const supabase = createClient(url, serviceKey)
@@ -18,6 +38,15 @@ Deno.serve(async (req) => {
   }
   const { projectId, signupEmail, plan } = body || {}
   if (!projectId || !signupEmail) return json({ error: 'missing fields' }, 400)
+
+  // Defense-in-depth: only notify for signups that actually exist.
+  const { data: existingSignup } = await supabase
+    .from('waitlist_signups')
+    .select('id')
+    .eq('project_id', projectId)
+    .eq('email', String(signupEmail).toLowerCase())
+    .maybeSingle()
+  if (!existingSignup) return json({ error: 'signup not found' }, 404)
 
   // Look up project + owner
   const { data: project } = await supabase
