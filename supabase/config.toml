@@ -21,3 +21,5 @@ project_id = "uhyeuyjzvhiwuzbauuwe"
     verify_jwt = false
   [functions.backfill-dodo-payments]
     verify_jwt = true
+  [functions.request-unsubscribe-link]
+    verify_jwt = false
