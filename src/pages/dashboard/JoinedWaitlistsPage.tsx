@@ -37,6 +37,14 @@ const daysUntil = (value: string | null | undefined) => {
   return diff;
 };
 
+const normalizeUrl = (url: string | null | undefined) => {
+  if (!url) return "";
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+};
+
 const JoinedWaitlistsPage = () => {
   const { user } = useAuth();
   const [rows, setRows] = useState<JoinedRow[]>([]);
@@ -137,7 +145,7 @@ const JoinedWaitlistsPage = () => {
                 )}
                 {p?.website_url && (
                   <a
-                    href={p.website_url}
+                    href={normalizeUrl(p.website_url)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:underline"
