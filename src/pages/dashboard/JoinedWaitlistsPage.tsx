@@ -124,16 +124,28 @@ const JoinedWaitlistsPage = () => {
                 </div>
               </div>
 
-              {p?.website_url && (
-                <a
-                  href={p.website_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
-                >
-                  Visit site <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                {p?.id && (
+                  <a
+                    href={`/waitlist/${p.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+                  >
+                    View waitlist <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+                {p?.website_url && (
+                  <a
+                    href={p.website_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:underline"
+                  >
+                    Visit site <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
             </Card>
           );
         })}
