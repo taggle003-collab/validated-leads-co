@@ -45,10 +45,23 @@ const Unsubscribe = () => {
   };
 
   const requestLink = async () => {
-    if (!manualEmail) return;
-    // We can't unsubscribe by email alone (requires token); just confirm to the user
-    // by inserting their email and showing instructions to use the email link.
-    toast.info("Please use the unsubscribe link in any of our emails to confirm.");
+    if (!manualEmail || !manualEmail.includes("@")) {
+      toast.error("Enter a valid email");
+      return;
+    }
+    setWorking(true);
+    try {
+      const { error } = await supabase.functions.invoke("request-unsubscribe-link", {
+        body: { email: manualEmail.trim().toLowerCase(), origin: window.location.origin },
+      });
+      if (error) throw error;
+      toast.success("If that email is on our list, we've sent unsubscribe instructions.");
+      setManualEmail("");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to send instructions");
+    } finally {
+      setWorking(false);
+    }
   };
 
   return (
@@ -68,7 +81,9 @@ const Unsubscribe = () => {
               </p>
               <div className="space-y-3">
                 <Input value={manualEmail} onChange={(e) => setManualEmail(e.target.value)} placeholder="you@example.com" className="bg-secondary border-border" />
-                <Button className="w-full" onClick={requestLink}>Continue</Button>
+                <Button className="w-full" onClick={requestLink} disabled={working}>
+                  {working ? "Sending…" : "Continue"}
+                </Button>
               </div>
             </>
           )}
