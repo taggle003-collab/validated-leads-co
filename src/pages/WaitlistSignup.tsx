@@ -228,8 +228,13 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
           <section>
             <h2 className="text-xl font-semibold mb-3">About</h2>
             <p className="text-muted-foreground leading-relaxed whitespace-pre-line break-all max-w-full min-w-0">{project.description}</p>
-            {project.websiteUrl && (
-              <a href={project.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1.5 text-sm text-primary hover:underline mt-3 break-all">
+            {project.websiteUrl && project.websiteUrl.trim() !== "" && (
+              <a
+                href={/^https?:\/\//i.test(project.websiteUrl.trim()) ? project.websiteUrl.trim() : `https://${project.websiteUrl.trim()}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex max-w-full items-center gap-1.5 text-sm text-primary hover:underline mt-3 break-all"
+              >
                 <Globe className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Visit website</span>
               </a>
             )}
