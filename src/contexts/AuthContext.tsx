@@ -106,7 +106,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
     // Seed on mount so a fresh visit counts as activity.
     markActive();
-    const events: (keyof WindowEventMap)[] = [
+    const events: string[] = [
       "click", "keydown", "mousemove", "scroll", "touchstart", "visibilitychange", "focus",
     ];
     events.forEach((e) => window.addEventListener(e, markActive, { passive: true } as any));
