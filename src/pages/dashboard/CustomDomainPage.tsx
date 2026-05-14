@@ -108,6 +108,14 @@ const CustomDomainPage = () => {
 
   const appHostname = window.location.host;
 
+  const isApexDomain = (domain: string) => {
+    // Treat any domain with exactly two labels (e.g. "abhay.com") as apex.
+    // Anything with 3+ labels (e.g. "waitlist.abhay.com") is treated as a subdomain.
+    // Common multi-part TLDs (co.uk, com.au, etc.) are best handled as subdomains
+    // by users — apex CNAME flattening / ALIAS handles edge cases at the DNS provider.
+    return domain.split(".").length === 2;
+  };
+
   return (
     <div className="space-y-6 max-w-3xl min-w-0">
       <div className="min-w-0">
@@ -118,7 +126,9 @@ const CustomDomainPage = () => {
           <Globe className="h-6 w-6 text-primary" /> Custom Domains
         </h1>
         <p className="text-sm text-muted-foreground mt-1 overflow-anywhere">
-          Connect your own domain (e.g. <span className="font-mono">waitlist.{project.slug || "yoursite"}.com</span>) so users see your brand instead of ours.
+          Connect your own domain — either a root domain like{" "}
+          <span className="font-mono">{project.slug || "yoursite"}.com</span> or a subdomain like{" "}
+          <span className="font-mono">waitlist.{project.slug || "yoursite"}.com</span>.
         </p>
       </div>
 
@@ -127,7 +137,7 @@ const CustomDomainPage = () => {
         <h2 className="text-sm font-medium">Add a new domain</h2>
         <div className="flex flex-col sm:flex-row gap-2">
           <Input
-            placeholder="waitlist.yoursite.com"
+            placeholder="yoursite.com or waitlist.yoursite.com"
             value={newDomain}
             onChange={(e) => setNewDomain(e.target.value)}
             className="bg-secondary border-border font-mono text-sm"
@@ -138,7 +148,8 @@ const CustomDomainPage = () => {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground overflow-anywhere">
-          Use a subdomain like <span className="font-mono">waitlist.</span> rather than the root domain - it's simpler and won't affect your main site.
+          Both root domains (<span className="font-mono">abhay.com</span>) and subdomains
+          (<span className="font-mono">waitlist.abhay.com</span>) are supported. The DNS records you'll need are shown after adding.
         </p>
       </Card>
 
@@ -189,15 +200,35 @@ const CustomDomainPage = () => {
                     Add these two DNS records at your domain provider (Cloudflare, Namecheap, GoDaddy, etc.):
                   </p>
 
-                  {/* CNAME */}
-                  <div className="space-y-1.5">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">1. CNAME - points your domain to this app</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
-                      <Field label="Type" value="CNAME" span={2} onCopy={copy} />
-                      <Field label="Name" value={d.domain} span={5} onCopy={copy} mono />
-                      <Field label="Value" value={appHostname} span={5} onCopy={copy} mono />
+                  {/* Pointing record — A for apex, CNAME for subdomain */}
+                  {isApexDomain(d.domain) ? (
+                    <div className="space-y-1.5">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        1. A record — points your root domain to this app
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
+                        <Field label="Type" value="A" span={2} onCopy={copy} />
+                        <Field label="Name" value="@" span={5} onCopy={copy} mono />
+                        <Field label="Value" value="185.158.133.1" span={5} onCopy={copy} mono />
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Tip: also add an <span className="font-mono">A</span> record with name{" "}
+                        <span className="font-mono">www</span> → <span className="font-mono">185.158.133.1</span>{" "}
+                        if you want <span className="font-mono">www.{d.domain}</span> to work too.
+                      </p>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        1. CNAME — points your subdomain to this app
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
+                        <Field label="Type" value="CNAME" span={2} onCopy={copy} />
+                        <Field label="Name" value={d.domain} span={5} onCopy={copy} mono />
+                        <Field label="Value" value={appHostname} span={5} onCopy={copy} mono />
+                      </div>
+                    </div>
+                  )}
 
                   {/* TXT */}
                   <div className="space-y-1.5">
