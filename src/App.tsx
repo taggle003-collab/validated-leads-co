@@ -172,6 +172,7 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/email-unsubscribe" element={<EmailUnsubscribe />} />
+            <Route path="/:slug" element={<SlugRouter />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
