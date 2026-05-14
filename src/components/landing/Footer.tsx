@@ -43,6 +43,7 @@ const Footer = () => {
               <Link to="/terms" className="hover:text-foreground transition-colors">Terms</Link>
               <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
               <Link to="/unsubscribe" className="hover:text-foreground transition-colors">Unsubscribe</Link>
+              <a href="https://buildfrompain.xyz" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">BuildFromPain ↗</a>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
