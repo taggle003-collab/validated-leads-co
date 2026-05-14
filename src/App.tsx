@@ -120,6 +120,16 @@ const HostnameRouter = () => {
   return <Index />;
 };
 
+// Handles /:slug on the main platform domain (e.g. www.useroath.com/mywaitlist).
+const SlugRouter = () => {
+  const { slug } = useParams();
+  return (
+    <Suspense fallback={<RouteFallback />}>
+      <WaitlistSignup overrideProjectId={slug} />
+    </Suspense>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
