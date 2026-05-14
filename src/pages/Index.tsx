@@ -14,19 +14,11 @@ const Footer = lazy(() => import("@/components/landing/Footer"));
 const SectionFallback = () => <div className="min-h-[40vh]" />;
 
 const Index = () => {
-  const [showBanner, setShowBanner] = useState(false);
+  // Always show the banner on every visit/refresh. Dismissal only hides it
+  // for the current session (resets when the page is reloaded or revisited).
+  const [showBanner, setShowBanner] = useState(true);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (localStorage.getItem("bfp_banner_dismissed") !== "1") {
-      setShowBanner(true);
-    }
-  }, []);
-
-  const dismissBanner = () => {
-    setShowBanner(false);
-    try { localStorage.setItem("bfp_banner_dismissed", "1"); } catch {}
-  };
+  const dismissBanner = () => setShowBanner(false);
 
   return (
     <div className="min-h-screen bg-background">
