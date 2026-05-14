@@ -93,6 +93,43 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Inactivity auto-logout: sign out only if the user has not interacted
+  // with the app for this many days. Otherwise sessions persist forever
+  // (Firebase uses local/IndexedDB persistence — see src/lib/firebase.ts).
+  const INACTIVITY_DAYS = 30;
+  const INACTIVITY_MS = INACTIVITY_DAYS * 24 * 60 * 60 * 1000;
+  const ACTIVITY_KEY = "lastActivityAt_v1";
+
+  useEffect(() => {
+    const markActive = () => {
+      try { localStorage.setItem(ACTIVITY_KEY, String(Date.now())); } catch {}
+    };
+    // Seed on mount so a fresh visit counts as activity.
+    markActive();
+    const events: (keyof WindowEventMap)[] = [
+      "click", "keydown", "mousemove", "scroll", "touchstart", "visibilitychange", "focus",
+    ];
+    events.forEach((e) => window.addEventListener(e, markActive, { passive: true } as any));
+
+    // Check inactivity on load and every 5 minutes while the tab is open.
+    const checkInactivity = async () => {
+      try {
+        const raw = localStorage.getItem(ACTIVITY_KEY);
+        const last = raw ? parseInt(raw, 10) : Date.now();
+        if (auth.currentUser && Date.now() - last > INACTIVITY_MS) {
+          await signOut(auth);
+        }
+      } catch {}
+    };
+    checkInactivity();
+    const interval = window.setInterval(checkInactivity, 5 * 60 * 1000);
+
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, markActive as any));
+      window.clearInterval(interval);
+    };
+  }, []);
+
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
       try {
