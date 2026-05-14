@@ -109,8 +109,8 @@ const CustomDomainPage = () => {
   const appHostname = window.location.host;
 
   const isApexDomain = (domain: string) => {
-    // Treat any domain with exactly two labels (e.g. "abhay.com") as apex.
-    // Anything with 3+ labels (e.g. "waitlist.abhay.com") is treated as a subdomain.
+    // Treat any domain with exactly two labels (e.g. "buildfrompain.xyz") as apex.
+    // Anything with 3+ labels (e.g. "waitlist.buildfrompain.xyz") is treated as a subdomain.
     // Common multi-part TLDs (co.uk, com.au, etc.) are best handled as subdomains
     // by users — apex CNAME flattening / ALIAS handles edge cases at the DNS provider.
     return domain.split(".").length === 2;
@@ -127,8 +127,8 @@ const CustomDomainPage = () => {
         </h1>
         <p className="text-sm text-muted-foreground mt-1 overflow-anywhere">
           Connect your own domain — either a root domain like{" "}
-          <span className="font-mono">{project.slug || "yoursite"}.com</span> or a subdomain like{" "}
-          <span className="font-mono">waitlist.{project.slug || "yoursite"}.com</span>.
+          <span className="font-mono">buildfrompain.xyz</span> or a subdomain like{" "}
+          <span className="font-mono">waitlist.buildfrompain.xyz</span>.
         </p>
       </div>
 
@@ -137,7 +137,7 @@ const CustomDomainPage = () => {
         <h2 className="text-sm font-medium">Add a new domain</h2>
         <div className="flex flex-col sm:flex-row gap-2">
           <Input
-            placeholder="yoursite.com or waitlist.yoursite.com"
+            placeholder="buildfrompain.xyz or waitlist.buildfrompain.xyz"
             value={newDomain}
             onChange={(e) => setNewDomain(e.target.value)}
             className="bg-secondary border-border font-mono text-sm"
@@ -148,8 +148,8 @@ const CustomDomainPage = () => {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground overflow-anywhere">
-          Both root domains (<span className="font-mono">abhay.com</span>) and subdomains
-          (<span className="font-mono">waitlist.abhay.com</span>) are supported. The DNS records you'll need are shown after adding.
+          Both root domains (<span className="font-mono">buildfrompain.xyz</span>) and subdomains
+          (<span className="font-mono">waitlist.buildfrompain.xyz</span>) are supported. The DNS records you'll need are shown after adding.
         </p>
       </Card>
 
