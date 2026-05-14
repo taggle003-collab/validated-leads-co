@@ -37,6 +37,7 @@ const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
+import { useParams } from "react-router-dom";
 import { getProjectIdForHostname, getSlugFromSubdomain, canUseSubdomainForHost } from "@/lib/customDomain";
 import { getProjectBySlug } from "@/lib/firestore";
 
