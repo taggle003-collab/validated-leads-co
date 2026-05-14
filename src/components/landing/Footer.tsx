@@ -28,6 +28,27 @@ const Footer = () => {
 
       {/* Bottom */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-6 sm:py-8">
+        <div className="mb-6 rounded-xl border border-border/60 bg-card/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="text-sm text-muted-foreground">
+            <span className="text-foreground font-medium">Don't have an idea yet?</span>{" "}
+            Discover real frustrations people want solved on{" "}
+            <a
+              href="https://buildfrompain.xyz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline font-medium"
+            >
+              BuildFromPain
+            </a>
+            {" "}— then validate them here.
+          </div>
+          <Button variant="outline" size="sm" asChild className="rounded-lg shrink-0">
+            <a href="https://buildfrompain.xyz" target="_blank" rel="noopener noreferrer">
+              Visit BuildFromPain
+              <ArrowRight className="ml-2 size-3.5" />
+            </a>
+          </Button>
+        </div>
         <div className="flex flex-col sm:flex-row items-center sm:items-center justify-between gap-4 sm:gap-6">
           <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
             <div className="flex items-center gap-2">
