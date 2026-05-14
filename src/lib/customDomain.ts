@@ -93,21 +93,19 @@ export { normalizeDomain };
  * Creators can also connect their own domain via the custom domain flow,
  * which is handled separately in `HostnameRouter`.
  */
-export const getWaitlistUrl = (slug: string): string => {
-  if (typeof window === "undefined") return `/waitlist/${slug}`;
-  const { protocol, hostname, port } = window.location;
-  const portPart = port ? `:${port}` : "";
-  const cleanSlug = (slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+/**
+ * The public platform apex used for generating waitlist subdomain URLs.
+ * Always points to useroath.com regardless of where the dashboard is being
+ * viewed from (Lovable preview, localhost, etc.).
+ */
+const PLATFORM_APEX = "useroath.com";
 
-  const apex = hostname.replace(/^www\./, "");
-  const finalSlug = cleanSlug || slug;
-  // Use subdomain-style URLs (slug.useroath.com) when the host supports
-  // wildcard subdomains (e.g. Vercel with *.useroath.com configured).
-  // Falls back to path-based URLs on localhost / Lovable preview hosts.
-  if (canUseSubdomainForHost(hostname)) {
-    return `${protocol}//${finalSlug}.${apex}${portPart}`;
-  }
-  return `${protocol}//${apex}${portPart}/waitlist/${finalSlug}`;
+export const getWaitlistUrl = (slug: string): string => {
+  const cleanSlug = (slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "") || slug;
+  // Always use the platform apex (useroath.com) so links shared from the
+  // dashboard work for end users, regardless of where the dashboard itself
+  // is being viewed (Lovable preview, custom domain, localhost, etc.).
+  return `https://${cleanSlug}.${PLATFORM_APEX}`;
 };
 
 /**
