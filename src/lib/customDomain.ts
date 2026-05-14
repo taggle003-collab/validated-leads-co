@@ -101,12 +101,9 @@ export const getWaitlistUrl = (slug: string): string => {
 
   const apex = hostname.replace(/^www\./, "");
   const finalSlug = cleanSlug || slug;
-
-  // Use subdomain-style URL (e.g. myproject.useroath.com) on hosts that
-  // support it. Fall back to path-based for localhost / Lovable previews.
-  if (canUseSubdomainForHost(hostname)) {
-    return `${protocol}//${finalSlug}.${apex}${portPart}`;
-  }
+  // Subdomain-style URLs (slug.useroath.com) require wildcard DNS + SSL on
+  // the apex domain. Lovable hosting does not provision that, so we always
+  // use the path-based form which works on every host.
   return `${protocol}//${apex}${portPart}/waitlist/${finalSlug}`;
 };
 
