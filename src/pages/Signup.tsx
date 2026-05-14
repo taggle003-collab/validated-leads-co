@@ -56,7 +56,14 @@ const Signup = () => {
       toast.success("Welcome!");
       navigate("/dashboard");
     } catch (err: any) {
-      toast.error(err.message || "Google login failed");
+      const code = err?.code || "";
+      if (
+        code === "auth/cancelled-popup-request" ||
+        code === "auth/popup-closed-by-user" ||
+        code === "auth/user-cancelled" ||
+        code === "auth/popup-blocked"
+      ) return;
+      toast.error("Google login failed. Please try again.");
     }
   };
 
