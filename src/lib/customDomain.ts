@@ -102,10 +102,10 @@ const PLATFORM_APEX = "useroath.com";
 
 export const getWaitlistUrl = (slug: string): string => {
   const cleanSlug = (slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "") || slug;
-  // Always use the platform apex (useroath.com) so links shared from the
+  // Use path-based URLs on www.useroath.com so links shared from the
   // dashboard work for end users, regardless of where the dashboard itself
   // is being viewed (Lovable preview, custom domain, localhost, etc.).
-  return `https://${cleanSlug}.${PLATFORM_APEX}`;
+  return `https://www.${PLATFORM_APEX}/${cleanSlug}`;
 };
 
 /**
