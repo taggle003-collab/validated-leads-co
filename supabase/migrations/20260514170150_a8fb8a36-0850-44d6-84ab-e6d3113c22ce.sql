@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.get_project_id_for_hostname(text) TO anon, authenticated;
