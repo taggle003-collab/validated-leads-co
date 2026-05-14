@@ -37,6 +37,7 @@ const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
+import { useParams } from "react-router-dom";
 import { getProjectIdForHostname, getSlugFromSubdomain, canUseSubdomainForHost } from "@/lib/customDomain";
 import { getProjectBySlug } from "@/lib/firestore";
 
@@ -119,6 +120,16 @@ const HostnameRouter = () => {
   return <Index />;
 };
 
+// Handles /:slug on the main platform domain (e.g. www.useroath.com/mywaitlist).
+const SlugRouter = () => {
+  const { slug } = useParams();
+  return (
+    <Suspense fallback={<RouteFallback />}>
+      <WaitlistSignup overrideProjectId={slug} />
+    </Suspense>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -161,6 +172,7 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/email-unsubscribe" element={<EmailUnsubscribe />} />
+            <Route path="/:slug" element={<SlugRouter />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
