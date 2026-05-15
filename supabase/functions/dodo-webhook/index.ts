@@ -31,6 +31,48 @@ const isSuccessfulEarlyAccessPayment = (event: any, payment: any) => {
   );
 };
 
+const isSuccessfulCreatorPlanPayment = (event: any, payment: any) => {
+  const succeeded =
+    event?.type === "payment.succeeded" ||
+    event?.type === "payment.completed" ||
+    payment?.status === "succeeded";
+  return (
+    succeeded &&
+    payment?.metadata?.type === "creator_plan" &&
+    payment?.metadata?.user_id &&
+    (payment?.metadata?.plan === "pro" || payment?.metadata?.plan === "lifetime")
+  );
+};
+
+const recordCreatorPlanPayment = async (payment: any) => {
+  const userId = String(payment.metadata.user_id || "");
+  const plan = String(payment.metadata.plan || "") as "pro" | "lifetime";
+  if (!userId || (plan !== "pro" && plan !== "lifetime")) return;
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
+  const waitlistLimit = plan === "pro" ? 100 : 1_000_000;
+  const providerId = payment.payment_id || payment.checkout_session_id || null;
+
+  const { error } = await supabase
+    .from("creator_subscriptions")
+    .upsert(
+      {
+        user_id: userId,
+        plan,
+        waitlist_limit: waitlistLimit,
+        status: "active",
+        dodo_payment_id: providerId,
+      },
+      { onConflict: "user_id" },
+    );
+  if (error) throw error;
+  console.log(`Creator plan upgraded: user=${userId}, plan=${plan}`);
+};
+
 const recordPayment = async (payment: any) => {
   const metadataProjectId = String(payment.metadata.project_id || "");
   const email = normalizeEmail(payment.metadata.email || payment.customer?.email);
@@ -153,6 +195,8 @@ serve(async (req) => {
     if (isSuccessfulEarlyAccessPayment(event, payment)) {
       await recordPayment(payment);
       console.log(`Payment recorded: project=${payment.metadata.project_id}, email=${payment.metadata.email || payment.customer?.email}`);
+    } else if (isSuccessfulCreatorPlanPayment(event, payment)) {
+      await recordCreatorPlanPayment(payment);
     }
 
     return new Response(JSON.stringify({ received: true }), {
