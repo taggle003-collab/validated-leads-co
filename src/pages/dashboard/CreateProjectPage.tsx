@@ -1,14 +1,16 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { createProject } from "@/lib/firestore";
+import { createProject, getUserProjects } from "@/lib/firestore";
+import { useUserPlan } from "@/hooks/useUserPlan";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Sparkles, Calendar, Link as LinkIcon, FileText, Type, Plus, X, Tag, Globe, Zap } from "lucide-react";
+import { ArrowLeft, Sparkles, Calendar, Link as LinkIcon, FileText, Type, Plus, X, Tag, Globe, Zap, Lock } from "lucide-react";
 
 const CATEGORIES = ["SaaS", "Mobile App", "AI/ML", "E-commerce", "Developer Tool", "Marketplace", "Community", "Other"];
 
@@ -17,6 +19,16 @@ const CreateProjectPage = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
+  const { data: userPlan } = useUserPlan();
+  const { data: existingProjects } = useQuery({
+    queryKey: ["projects", user?.uid],
+    enabled: !!user?.uid,
+    queryFn: () => getUserProjects(user!.uid),
+  });
+  const projectCount = existingProjects?.length ?? 0;
+  const limit = userPlan?.waitlistLimit ?? 1;
+  const planId = userPlan?.plan ?? "free";
+  const limitReached = projectCount >= limit;
   const [form, setForm] = useState({
     name: "", description: "", slug: "", earlyAccessDate: "", launchDate: "",
     tagline: "", websiteUrl: "", category: "",
@@ -33,6 +45,14 @@ const CreateProjectPage = () => {
   };
 
   const handleCreate = async () => {
+    if (limitReached) {
+      toast.error(
+        planId === "free"
+          ? "Free plan is limited to 1 waitlist. Upgrade to create more."
+          : `You've reached your plan limit of ${limit} waitlists.`,
+      );
+      return;
+    }
     if (!form.name.trim()) { toast.error("Project name is required"); return; }
     if (!form.tagline.trim()) { toast.error("Add a short tagline"); return; }
     if (!form.description.trim()) { toast.error("Add a description"); return; }
@@ -65,6 +85,27 @@ const CreateProjectPage = () => {
           <p className="text-sm text-muted-foreground mt-0.5">Set up a new paid waitlist to validate your idea</p>
         </div>
       </div>
+
+      {limitReached && (
+        <Card className="rounded-2xl p-5 border-yellow-400/40 bg-yellow-400/5">
+          <div className="flex items-start gap-3">
+            <Lock className="h-5 w-5 text-yellow-400 mt-0.5 shrink-0" />
+            <div className="space-y-2 flex-1">
+              <p className="text-sm font-medium text-foreground">
+                {planId === "free"
+                  ? "You've used your 1 free waitlist"
+                  : `You've reached your plan limit of ${limit} waitlists`}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Upgrade to Pro for 100 waitlists ($19 once) or Lifetime for unlimited ($49 once).
+              </p>
+              <Button size="sm" asChild>
+                <Link to="/#pricing">View plans</Link>
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {/* Steps indicator */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
