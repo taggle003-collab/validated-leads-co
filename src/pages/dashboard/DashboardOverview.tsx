@@ -76,7 +76,7 @@ const DashboardOverview = () => {
           </div>
           {planId !== "lifetime" && (
             <Button asChild size="sm" variant={planId === "free" ? "default" : "outline"}>
-              <Link to="/#pricing">{planId === "free" ? "Upgrade" : "Go Lifetime"}</Link>
+              <Link to="/pricing">{planId === "free" ? "Upgrade" : "Go Lifetime"}</Link>
             </Button>
           )}
         </div>

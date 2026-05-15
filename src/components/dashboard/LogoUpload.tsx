@@ -50,7 +50,7 @@ export function LogoUpload({ value, onChange, disabled, locked, pathPrefix = "lo
           <p className="text-sm font-medium">Logo upload is a Pro feature</p>
           <p className="text-xs text-muted-foreground">Upgrade to add your brand logo to the waitlist page.</p>
         </div>
-        <Button asChild size="sm" variant="outline"><Link to="/#pricing">Upgrade</Link></Button>
+        <Button asChild size="sm" variant="outline"><Link to="/pricing">Upgrade</Link></Button>
       </div>
     );
   }
