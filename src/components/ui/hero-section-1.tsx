@@ -13,7 +13,7 @@ export function HeroSection() {
     <>
       <HeroHeader />
       <main>
-        <section className="relative min-h-screen flex items-start md:items-center justify-center overflow-hidden pt-12 md:pt-0">
+        <section className="relative min-h-screen flex items-start md:items-center justify-center overflow-hidden pt-24 md:pt-0">
           {/* Animated shader background (lazy-loaded; falls back to a static gradient) */}
           <Suspense fallback={<div className="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/10" />}>
             <AnimatedShaderBackground />
