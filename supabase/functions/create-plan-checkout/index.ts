@@ -77,8 +77,7 @@ serve(async (req) => {
     }
 
     const origin = req.headers.get("origin") || "https://validated-leads-co.lovable.app";
-    const returnUrl = new URL(`/dashboard`, origin);
-    returnUrl.searchParams.set("upgrade", "success");
+    const returnUrl = new URL(`/upgrade/processing`, origin);
     returnUrl.searchParams.set("plan", plan);
 
     const email = claims.email || `user-${claims.uid}@noreply.useroath.com`;
