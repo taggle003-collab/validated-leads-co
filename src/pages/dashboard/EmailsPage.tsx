@@ -87,7 +87,7 @@ const EmailsPage = () => {
               <p className="text-xs text-muted-foreground">
                 On the Free plan you can preview the broadcast composer. Upgrade to Pro ($19) or Lifetime ($49) to actually send emails to your waitlist.
               </p>
-              <Button asChild size="sm"><Link to="/#pricing">Upgrade plan</Link></Button>
+              <Button asChild size="sm"><Link to="/pricing">Upgrade plan</Link></Button>
             </div>
           </div>
         </Card>

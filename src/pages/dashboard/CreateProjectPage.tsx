@@ -103,7 +103,7 @@ const CreateProjectPage = () => {
                 Upgrade to Pro for 100 waitlists ($19 once) or Lifetime for unlimited ($49 once).
               </p>
               <Button size="sm" asChild>
-                <Link to="/#pricing">View plans</Link>
+                <Link to="/pricing">View plans</Link>
               </Button>
             </div>
           </div>
