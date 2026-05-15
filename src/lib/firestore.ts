@@ -14,6 +14,7 @@ export interface Project {
   features: string[];
   websiteUrl: string;
   category: string;
+  logoUrl?: string | null;
   status: "active" | "launched" | "draft";
   userId: string;
   createdAt: string;
@@ -30,6 +31,7 @@ const rowToProject = (row: any): Project => ({
   features: row.features || [],
   websiteUrl: row.website_url,
   category: row.category,
+  logoUrl: row.logo_url || null,
   status: row.status,
   userId: row.user_id,
   createdAt: row.created_at,
@@ -50,6 +52,7 @@ export const createProject = async (userId: string, data: Omit<Project, "id" | "
       features: data.features,
       website_url: data.websiteUrl,
       category: data.category,
+      logo_url: data.logoUrl || null,
       status: "active",
     },
   });
@@ -88,6 +91,7 @@ export const updateProject = async (projectId: string, data: Partial<Project>) =
   if (data.features !== undefined) update.features = data.features;
   if (data.websiteUrl !== undefined) update.website_url = data.websiteUrl;
   if (data.category !== undefined) update.category = data.category;
+  if (data.logoUrl !== undefined) update.logo_url = data.logoUrl;
   if (data.status !== undefined) update.status = data.status;
   await secureWrite({ type: "project.update", projectId, payload: update });
 };
