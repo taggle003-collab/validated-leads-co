@@ -39,6 +39,7 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
 const Pricing = lazy(() => import("./pages/Pricing"));
+const UpgradeProcessing = lazy(() => import("./pages/UpgradeProcessing"));
 import { useParams } from "react-router-dom";
 import { getProjectIdForHostname, getSlugFromSubdomain, canUseSubdomainForHost } from "@/lib/customDomain";
 import { getProjectBySlug } from "@/lib/firestore";
@@ -181,6 +182,7 @@ const App = () => (
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/email-unsubscribe" element={<EmailUnsubscribe />} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/upgrade/processing" element={<ProtectedRoute><UpgradeProcessing /></ProtectedRoute>} />
             <Route path="/:slug" element={<SlugRouter />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
