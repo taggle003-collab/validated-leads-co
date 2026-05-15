@@ -9,6 +9,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import AdminRoute from "@/components/AdminRoute";
 import CookieConsent from "@/components/CookieConsent";
 import Index from "./pages/Index";
+import { usePageviewTracker } from "@/hooks/usePageviewTracker";
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
@@ -130,6 +131,11 @@ const SlugRouter = () => {
   );
 };
 
+const RouteAnalytics = () => {
+  usePageviewTracker();
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -137,6 +143,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <RouteAnalytics />
           <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<HostnameRouter />} />
