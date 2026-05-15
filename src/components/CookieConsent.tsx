@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Cookie } from "lucide-react";
 import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { getOrCreateVisitorId } from "@/lib/visitor";
 
 const STORAGE_KEY = "useroath_cookie_consent_v1";
 
@@ -22,6 +24,16 @@ const CookieConsent = () => {
   const decide = (value: "accepted" | "rejected") => {
     try { localStorage.setItem(STORAGE_KEY, value); } catch {}
     setVisible(false);
+    // Fire-and-forget: log decision to admin analytics. Failures are silent.
+    try {
+      supabase.from("cookie_consent_log").insert({
+        decision: value,
+        visitor_id: getOrCreateVisitorId(),
+        path: window.location.pathname,
+        referrer: document.referrer || null,
+        user_agent: navigator.userAgent.slice(0, 500),
+      }).then(() => {}, () => {});
+    } catch {}
   };
 
   if (!visible) return null;
