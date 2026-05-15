@@ -145,7 +145,7 @@ const CustomDomainPage = () => {
               <p className="text-xs text-muted-foreground">
                 You can preview how this works on the Free plan. Upgrade to Pro ($19) or Lifetime ($49) to connect your own domain to your waitlist.
               </p>
-              <Button asChild size="sm"><Link to="/#pricing">View plans</Link></Button>
+              <Button asChild size="sm"><Link to="/pricing">View plans</Link></Button>
             </div>
           </div>
         </Card>
