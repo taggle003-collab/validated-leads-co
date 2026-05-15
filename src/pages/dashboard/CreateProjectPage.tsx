@@ -9,6 +9,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { createProject, getUserProjects } from "@/lib/firestore";
 import { useUserPlan } from "@/hooks/useUserPlan";
+import { usePlanFeatures } from "@/hooks/usePlanFeatures";
+import { LogoUpload } from "@/components/dashboard/LogoUpload";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Sparkles, Calendar, Link as LinkIcon, FileText, Type, Plus, X, Tag, Globe, Zap, Lock } from "lucide-react";
 
@@ -20,6 +22,7 @@ const CreateProjectPage = () => {
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const { data: userPlan } = useUserPlan();
+  const planFeatures = usePlanFeatures();
   const { data: existingProjects } = useQuery({
     queryKey: ["projects", user?.uid],
     enabled: !!user?.uid,
@@ -31,7 +34,7 @@ const CreateProjectPage = () => {
   const limitReached = projectCount >= limit;
   const [form, setForm] = useState({
     name: "", description: "", slug: "", earlyAccessDate: "", launchDate: "",
-    tagline: "", websiteUrl: "", category: "",
+    tagline: "", websiteUrl: "", category: "", logoUrl: "" as string | null | "",
   });
   const [features, setFeatures] = useState<string[]>([""]);
   const [step, setStep] = useState(1);
@@ -61,7 +64,7 @@ const CreateProjectPage = () => {
     try {
       const slug = form.slug || form.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
       const cleanFeatures = features.filter(f => f.trim());
-      await createProject(user.uid, { ...form, slug, features: cleanFeatures });
+      await createProject(user.uid, { ...form, slug, features: cleanFeatures, logoUrl: form.logoUrl || null });
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Project created!");
       navigate("/dashboard/projects");
@@ -191,6 +194,18 @@ const CreateProjectPage = () => {
                   </Button>
                 ))}
               </div>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-muted-foreground" /> Brand Logo
+              </label>
+              <p className="text-xs text-muted-foreground mb-2">Shown at the top of your waitlist page so signups recognise your brand</p>
+              <LogoUpload
+                value={form.logoUrl || null}
+                onChange={(url) => setForm({ ...form, logoUrl: url || "" })}
+                locked={!planFeatures.canUploadLogo}
+              />
             </div>
 
             <div>

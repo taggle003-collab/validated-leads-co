@@ -41,6 +41,11 @@ export function HeroSection() {
                   Get Started
                 </Link>
               </Button>
+              <Button size="lg" variant="outline" className="rounded-lg" asChild>
+                <Link to="/waitlist/demo">
+                  View Demo
+                </Link>
+              </Button>
               <Button size="lg" variant="ghost" className="text-muted-foreground hover:text-foreground" asChild>
                 <Link to="/login">
                   Sign in

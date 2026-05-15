@@ -10,9 +10,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { getUserProjects, getProjectEmails } from "@/lib/firestore";
 import { supabase } from "@/integrations/supabase/client";
+import { usePlanFeatures } from "@/hooks/usePlanFeatures";
+import { Lock } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const EmailsPage = () => {
   const { user, profile } = useAuth();
+  const planFeatures = usePlanFeatures();
   const [selectedProject, setSelectedProject] = useState<string>("");
   const [emailTarget, setEmailTarget] = useState<"all" | "paid" | "free">("all");
   const [emailSubject, setEmailSubject] = useState("");
@@ -35,6 +39,10 @@ const EmailsPage = () => {
   });
 
   const handleSend = async () => {
+    if (!planFeatures.canBroadcastEmails) {
+      toast.error("Broadcast emails are a Pro feature. Upgrade to send to your waitlist.");
+      return;
+    }
     if (!selectedProject) { toast.error("Select a project first"); return; }
     if (!emailSubject || !emailBody) { toast.error("Subject and body are required"); return; }
     if (recipientCount === 0) { toast.error("No recipients for this filter"); return; }
@@ -69,6 +77,21 @@ const EmailsPage = () => {
         <h1 className="text-2xl font-bold">Emails</h1>
         <p className="text-sm text-muted-foreground mt-1">Send broadcasts to your waitlist users</p>
       </div>
+
+      {!planFeatures.canBroadcastEmails && (
+        <Card className="rounded-2xl p-5 border-yellow-400/40 bg-yellow-400/5">
+          <div className="flex items-start gap-3">
+            <Lock className="h-5 w-5 text-yellow-400 mt-0.5 shrink-0" />
+            <div className="space-y-2 flex-1">
+              <p className="text-sm font-medium">Broadcast emails are a Pro feature</p>
+              <p className="text-xs text-muted-foreground">
+                On the Free plan you can preview the broadcast composer. Upgrade to Pro ($19) or Lifetime ($49) to actually send emails to your waitlist.
+              </p>
+              <Button asChild size="sm"><Link to="/#pricing">Upgrade plan</Link></Button>
+            </div>
+          </div>
+        </Card>
+      )}
 
       <Card className="glass rounded-2xl p-4 sm:p-6 border-border space-y-5 min-w-0">
         <div className="flex items-center gap-2 text-primary">

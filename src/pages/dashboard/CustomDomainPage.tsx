@@ -15,10 +15,14 @@ import {
 } from "@/lib/customDomain";
 import { getProject } from "@/lib/firestore";
 import type { Project } from "@/lib/firestore";
+import { usePlanFeatures } from "@/hooks/usePlanFeatures";
+import { Link } from "react-router-dom";
+import { Lock } from "lucide-react";
 
 const CustomDomainPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const planFeatures = usePlanFeatures();
   const [project, setProject] = useState<Project | null>(null);
   const [domains, setDomains] = useState<CustomDomain[]>([]);
   const [loading, setLoading] = useState(true);
@@ -132,6 +136,21 @@ const CustomDomainPage = () => {
         </p>
       </div>
 
+      {!planFeatures.canCustomDomain && (
+        <Card className="rounded-2xl p-5 border-yellow-400/40 bg-yellow-400/5">
+          <div className="flex items-start gap-3">
+            <Lock className="h-5 w-5 text-yellow-400 mt-0.5 shrink-0" />
+            <div className="space-y-2 flex-1">
+              <p className="text-sm font-medium">Custom domains are a Pro feature</p>
+              <p className="text-xs text-muted-foreground">
+                You can preview how this works on the Free plan. Upgrade to Pro ($19) or Lifetime ($49) to connect your own domain to your waitlist.
+              </p>
+              <Button asChild size="sm"><Link to="/#pricing">View plans</Link></Button>
+            </div>
+          </div>
+        </Card>
+      )}
+
       {/* Add domain */}
       <Card className="glass rounded-2xl border-border p-4 sm:p-5 space-y-3 min-w-0">
         <h2 className="text-sm font-medium">Add a new domain</h2>
@@ -142,8 +161,9 @@ const CustomDomainPage = () => {
             onChange={(e) => setNewDomain(e.target.value)}
             className="bg-secondary border-border font-mono text-sm"
             onKeyDown={(e) => { if (e.key === "Enter") handleAdd(); }}
+            disabled={!planFeatures.canCustomDomain}
           />
-          <Button className="w-full sm:w-auto" onClick={handleAdd} disabled={adding || !newDomain.trim()}>
+          <Button className="w-full sm:w-auto" onClick={handleAdd} disabled={adding || !newDomain.trim() || !planFeatures.canCustomDomain}>
             {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-4 w-4" /> Add</>}
           </Button>
         </div>

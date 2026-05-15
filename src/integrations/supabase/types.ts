@@ -428,6 +428,7 @@ export type Database = {
           features: string[]
           id: string
           launch_date: string | null
+          logo_url: string | null
           name: string
           slug: string
           status: string
@@ -443,6 +444,7 @@ export type Database = {
           features?: string[]
           id?: string
           launch_date?: string | null
+          logo_url?: string | null
           name: string
           slug: string
           status?: string
@@ -458,6 +460,7 @@ export type Database = {
           features?: string[]
           id?: string
           launch_date?: string | null
+          logo_url?: string | null
           name?: string
           slug?: string
           status?: string
