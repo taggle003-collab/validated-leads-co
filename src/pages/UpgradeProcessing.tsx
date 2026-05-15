@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { CheckCircle2, Sparkles, Crown, Infinity as InfinityIcon } from "lucide-react";
+import { CheckCircle2, Crown, Infinity as InfinityIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -126,8 +126,6 @@ export default function UpgradeProcessing() {
               )}
             </div>
           </div>
-          <Sparkles className="absolute -top-2 -right-2 w-5 h-5 text-primary animate-pulse" />
-          <Sparkles className="absolute -bottom-1 -left-3 w-4 h-4 text-accent animate-pulse" style={{ animationDelay: "0.5s" }} />
         </div>
 
         <h1 className="text-3xl font-light text-foreground mb-2" style={{ fontFamily: "'Georgia', serif" }}>
@@ -138,7 +136,7 @@ export default function UpgradeProcessing() {
           )}
         </h1>
         <p className="text-sm text-muted-foreground mb-10">
-          {activated ? "You're all set. Redirecting to your dashboard…" : "Hang tight — this only takes a moment."}
+          {activated ? "You're all set. Redirecting to your dashboard." : "Hang tight, this only takes a moment."}
         </p>
 
         <ul className="space-y-3 text-left max-w-xs mx-auto">
