@@ -1,5 +1,10 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, browserLocalPersistence, setPersistence, indexedDBLocalPersistence } from "firebase/auth";
+import {
+  getAuth,
+  browserLocalPersistence,
+  setPersistence,
+  indexedDBLocalPersistence,
+} from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -17,8 +22,18 @@ export const auth = getAuth(app);
 // Persist the session across tabs and browser restarts. Users stay signed
 // in indefinitely until they explicitly log out (or until the inactivity
 // watcher in AuthContext signs them out).
-setPersistence(auth, indexedDBLocalPersistence).catch(() => {
-  setPersistence(auth, browserLocalPersistence).catch(() => {});
-});
+//
+// We export `authReady` so consumers (AuthContext) can wait for persistence
+// to be applied BEFORE attaching `onAuthStateChanged`. Without this, the
+// first auth state callback can fire with `null` on a cold load and cause
+// protected routes to bounce the user to /login even though they have a
+// saved session.
+export const authReady: Promise<void> = setPersistence(auth, indexedDBLocalPersistence)
+  .catch(() => setPersistence(auth, browserLocalPersistence))
+  .catch(() => {
+    // Last-resort: keep going even if persistence can't be set (e.g. private
+    // mode with storage disabled). Session will then be in-memory only.
+  })
+  .then(() => undefined);
 export const db = getFirestore(app);
 export default app;
