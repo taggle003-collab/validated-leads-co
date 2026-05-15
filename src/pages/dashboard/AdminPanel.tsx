@@ -5,9 +5,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldCheck, Users, FolderKanban, DollarSign } from "lucide-react";
+import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import AdminWithdrawalsTab from "@/components/dashboard/AdminWithdrawalsTab";
+import AdminCookiesTab from "@/components/dashboard/AdminCookiesTab";
 
 interface UserRow {
   user_id: string;
@@ -135,6 +136,7 @@ const AdminPanel = () => {
           <TabsTrigger value="users">Creators</TabsTrigger>
           <TabsTrigger value="projects">All Projects</TabsTrigger>
           <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
+          <TabsTrigger value="cookies"><Cookie className="h-3.5 w-3.5 mr-1.5" />Cookies</TabsTrigger>
         </TabsList>
 
         <TabsContent value="users">
@@ -212,6 +214,9 @@ const AdminPanel = () => {
         </TabsContent>
         <TabsContent value="withdrawals">
           <AdminWithdrawalsTab />
+        </TabsContent>
+        <TabsContent value="cookies">
+          <AdminCookiesTab />
         </TabsContent>
       </Tabs>
     </div>
