@@ -139,6 +139,11 @@ const PricingSection = () => {
                     {p.badge}
                   </div>
                 )}
+                {currentPlan === p.id && user && (
+                  <div className="absolute -top-2.5 right-4 bg-foreground text-background text-[10px] font-bold tracking-wider px-3 py-1 rounded-full">
+                    YOUR PLAN
+                  </div>
+                )}
                 <div className="flex items-center gap-2 mb-4">
                   <Icon className={`h-4 w-4 ${p.highlight ? "text-primary" : "text-muted-foreground"}`} />
                   <p className="text-xs uppercase tracking-wider text-muted-foreground">{p.name}</p>
