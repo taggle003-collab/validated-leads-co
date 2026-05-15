@@ -10,7 +10,7 @@ import {
   signOut,
   updateProfile as updateFirebaseProfile,
 } from "firebase/auth";
-import { auth, authReady } from "@/lib/firebase";
+import { auth, authReady, setAuthRememberPreference } from "@/lib/firebase";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface UserProfile {
@@ -35,9 +35,9 @@ interface AuthContextType {
   /** Always false now - kept for backwards compatibility with components that checked it. */
   isDemo: boolean;
   profile: UserProfile | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
   signup: (email: string, password: string, name: string) => Promise<void>;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: (rememberMe?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updateUserProfile: (data: Partial<UserProfile>) => Promise<void>;
@@ -175,7 +175,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, rememberMe = true) => {
+    await setAuthRememberPreference(rememberMe);
     await signInWithEmailAndPassword(auth, email, password);
   };
 
@@ -192,7 +193,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const loginWithGoogle = async () => {
+  const loginWithGoogle = async (rememberMe = true) => {
+    await setAuthRememberPreference(rememberMe);
     const provider = new GoogleAuthProvider();
     await signInWithPopup(auth, provider);
   };
