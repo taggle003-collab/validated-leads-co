@@ -42,7 +42,7 @@ const PLANS: Array<{
     id: "pro",
     name: "Pro",
     price: "$0.1",
-    cadence: "one-time",
+    cadence: "per month",
     blurb: "For serious builders shipping multiple ideas",
     icon: Crown,
     highlight: true,
