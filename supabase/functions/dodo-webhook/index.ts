@@ -125,8 +125,8 @@ const recordPayment = async (payment: any) => {
   if (paymentError) throw paymentError;
 };
 
-/** Constant-time hex comparison. */
-function timingSafeEqualHex(a: string, b: string): boolean {
+/** Constant-time string comparison. */
+function timingSafeEqualStr(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let result = 0;
   for (let i = 0; i < a.length; i++) {
@@ -135,18 +135,33 @@ function timingSafeEqualHex(a: string, b: string): boolean {
   return result === 0;
 }
 
-async function hmacSha256Hex(secret: string, message: string): Promise<string> {
+async function hmacSha256Base64(secretBytes: Uint8Array, message: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(secret),
+    secretBytes,
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
   );
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
-  return Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  let bin = "";
+  const bytes = new Uint8Array(sig);
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function decodeWebhookSecret(secret: string): Uint8Array {
+  // Standard Webhooks secrets are typically prefixed "whsec_" and base64-encoded.
+  const raw = secret.startsWith("whsec_") ? secret.slice("whsec_".length) : secret;
+  try {
+    const bin = atob(raw);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch {
+    // Fall back to treating the secret as a raw UTF-8 string.
+    return new TextEncoder().encode(secret);
+  }
 }
 
 serve(async (req) => {
@@ -165,20 +180,33 @@ serve(async (req) => {
     }
     const rawBody = await req.text();
 
-    // Verify HMAC signature (secret is required).
+    // Verify Standard Webhooks signature (Dodo Payments format).
+    // Header format: "v1,<base64sig> v1,<base64sig2> ..."
     {
       const provided =
+        req.headers.get("webhook-signature") ||
         req.headers.get("x-dodo-signature") ||
         req.headers.get("dodo-signature") ||
-        req.headers.get("webhook-signature") ||
         "";
       const webhookId = req.headers.get("webhook-id") || "";
       const webhookTimestamp = req.headers.get("webhook-timestamp") || "";
-      const signedPayload = webhookId && webhookTimestamp ? `${webhookId}.${webhookTimestamp}.${rawBody}` : rawBody;
-      // Strip a possible "sha256=" prefix.
-      const providedHex = provided.replace(/^sha256=/i, "").trim().toLowerCase();
-      const expected = await hmacSha256Hex(secret, signedPayload);
-      if (!providedHex || !timingSafeEqualHex(providedHex, expected)) {
+      if (!provided || !webhookId || !webhookTimestamp) {
+        console.warn("Dodo webhook: missing signature headers");
+        return new Response(JSON.stringify({ error: "Missing signature headers" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const signedPayload = `${webhookId}.${webhookTimestamp}.${rawBody}`;
+      const secretBytes = decodeWebhookSecret(secret);
+      const expected = await hmacSha256Base64(secretBytes, signedPayload);
+      const candidates = provided
+        .split(" ")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => (part.includes(",") ? part.split(",")[1] : part));
+      const ok = candidates.some((sig) => timingSafeEqualStr(sig, expected));
+      if (!ok) {
         console.warn("Dodo webhook: invalid signature");
         return new Response(JSON.stringify({ error: "Invalid signature" }), {
           status: 400,
