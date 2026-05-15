@@ -3,17 +3,21 @@ import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Mail, Lock, ArrowRight } from "lucide-react";
 import { checkRateLimit, formatRemainingTime } from "@/lib/rateLimit";
 import Navbar from "@/components/Navbar";
+import { getSavedRememberPreference } from "@/lib/firebase";
 
 const Login = () => {
   const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(() => getSavedRememberPreference());
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -23,7 +27,7 @@ const Login = () => {
     if (!allowed) { toast.error(`Too many attempts. Try again in ${formatRemainingTime(remainingMs)}`); return; }
     setLoading(true);
     try {
-      await login(email, password);
+      await login(email, password, rememberMe);
       toast.success("Welcome back!");
       navigate("/dashboard");
     } catch (err: any) {
@@ -35,7 +39,7 @@ const Login = () => {
 
   const handleGoogle = async () => {
     try {
-      await loginWithGoogle();
+      await loginWithGoogle(rememberMe);
       toast.success("Welcome!");
       navigate("/dashboard");
     } catch (err: any) {
@@ -70,6 +74,17 @@ const Login = () => {
 
             <div className="text-right">
               <Link to="/forgot-password" className="text-xs text-primary hover:underline">Forgot password?</Link>
+            </div>
+
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2">
+              <Checkbox
+                id="remember-me"
+                checked={rememberMe}
+                onCheckedChange={(checked) => setRememberMe(checked === true)}
+              />
+              <Label htmlFor="remember-me" className="cursor-pointer text-sm text-foreground">
+                Remember me
+              </Label>
             </div>
 
             <Button type="submit" className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold" disabled={loading}>
