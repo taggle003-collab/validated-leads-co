@@ -162,13 +162,13 @@ const PricingSection = () => {
                   ))}
                 </ul>
                 {p.id === "free" ? (
-                  currentPlan === "free" && user ? (
+                  user ? (
                     <Button variant="outline" className="w-full rounded-lg" disabled>
-                      Current plan
+                      {currentPlan === "free" ? "Current plan" : "Included"}
                     </Button>
                   ) : (
                     <Button variant="outline" className="w-full rounded-lg" asChild>
-                      <Link to={user ? "/dashboard" : "/signup"}>{p.cta}</Link>
+                      <Link to="/signup">{p.cta}</Link>
                     </Button>
                   )
                 ) : (
