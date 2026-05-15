@@ -9,6 +9,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { createProject, getUserProjects } from "@/lib/firestore";
 import { useUserPlan } from "@/hooks/useUserPlan";
+import { usePlanFeatures } from "@/hooks/usePlanFeatures";
+import { LogoUpload } from "@/components/dashboard/LogoUpload";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Sparkles, Calendar, Link as LinkIcon, FileText, Type, Plus, X, Tag, Globe, Zap, Lock } from "lucide-react";
 
@@ -20,6 +22,7 @@ const CreateProjectPage = () => {
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const { data: userPlan } = useUserPlan();
+  const features = usePlanFeatures();
   const { data: existingProjects } = useQuery({
     queryKey: ["projects", user?.uid],
     enabled: !!user?.uid,
@@ -31,7 +34,7 @@ const CreateProjectPage = () => {
   const limitReached = projectCount >= limit;
   const [form, setForm] = useState({
     name: "", description: "", slug: "", earlyAccessDate: "", launchDate: "",
-    tagline: "", websiteUrl: "", category: "",
+    tagline: "", websiteUrl: "", category: "", logoUrl: "" as string | null | "",
   });
   const [features, setFeatures] = useState<string[]>([""]);
   const [step, setStep] = useState(1);
@@ -61,7 +64,7 @@ const CreateProjectPage = () => {
     try {
       const slug = form.slug || form.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
       const cleanFeatures = features.filter(f => f.trim());
-      await createProject(user.uid, { ...form, slug, features: cleanFeatures });
+      await createProject(user.uid, { ...form, slug, features: cleanFeatures, logoUrl: form.logoUrl || null });
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       toast.success("Project created!");
       navigate("/dashboard/projects");
