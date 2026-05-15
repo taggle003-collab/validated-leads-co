@@ -225,6 +225,7 @@ const CreateProjectPage = () => {
 
           <Button
             className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold w-full"
+            disabled={limitReached}
             onClick={() => canGoStep2 ? setStep(2) : toast.error("Fill in name, tagline, and description")}
           >
             Continue to Details →
@@ -316,7 +317,7 @@ const CreateProjectPage = () => {
             <Button
               className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold flex-1"
               onClick={handleCreate}
-              disabled={loading}
+              disabled={loading || limitReached}
             >
               {loading ? "Creating..." : "Create Waitlist Project"}
             </Button>
