@@ -10,7 +10,7 @@ import {
   signOut,
   updateProfile as updateFirebaseProfile,
 } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, authReady } from "@/lib/firebase";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface UserProfile {
@@ -131,7 +131,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (fbUser) => {
+    let unsub: (() => void) | undefined;
+    let cancelled = false;
+
+    const onUser = async (fbUser: FirebaseUser | null) => {
       try {
         if (fbUser) {
           const authUser = toAuthUser(fbUser);
@@ -156,8 +159,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } finally {
         setLoading(false);
       }
+    };
+
+    // Wait for IndexedDB/localStorage persistence to be applied before
+    // subscribing — otherwise the first callback can fire with `null` on
+    // cold loads and force users to re-login on every refresh.
+    authReady.then(() => {
+      if (cancelled) return;
+      unsub = onAuthStateChanged(auth, onUser);
     });
-    return () => unsub();
+
+    return () => {
+      cancelled = true;
+      if (unsub) unsub();
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
