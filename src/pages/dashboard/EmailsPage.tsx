@@ -10,9 +10,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { getUserProjects, getProjectEmails } from "@/lib/firestore";
 import { supabase } from "@/integrations/supabase/client";
+import { usePlanFeatures } from "@/hooks/usePlanFeatures";
+import { Lock } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const EmailsPage = () => {
   const { user, profile } = useAuth();
+  const planFeatures = usePlanFeatures();
   const [selectedProject, setSelectedProject] = useState<string>("");
   const [emailTarget, setEmailTarget] = useState<"all" | "paid" | "free">("all");
   const [emailSubject, setEmailSubject] = useState("");
@@ -35,6 +39,10 @@ const EmailsPage = () => {
   });
 
   const handleSend = async () => {
+    if (!planFeatures.canBroadcastEmails) {
+      toast.error("Broadcast emails are a Pro feature. Upgrade to send to your waitlist.");
+      return;
+    }
     if (!selectedProject) { toast.error("Select a project first"); return; }
     if (!emailSubject || !emailBody) { toast.error("Subject and body are required"); return; }
     if (recipientCount === 0) { toast.error("No recipients for this filter"); return; }
