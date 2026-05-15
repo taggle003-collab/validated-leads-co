@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 const AnimatedShaderBackground = lazy(() => import('@/components/ui/animated-shader-background'));
 import logo from '@/assets/useroath-logo.png';
 
@@ -63,6 +65,13 @@ const menuItems = [
 const HeroHeader = () => {
   const [menuState, setMenuState] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
+  const { user, profile, loading } = useAuth();
+  const initials = (profile?.name || user?.displayName || user?.email || 'U')
+    .split(' ')
+    .map((s) => s[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   React.useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -108,14 +117,28 @@ const HeroHeader = () => {
               </ul>
 
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="sm" className="text-muted-foreground text-[13px]" asChild>
-                  <Link to="/login">Log in</Link>
-                </Button>
-                <Button size="sm" className="text-[13px] rounded-lg" asChild>
-                  <Link to="/signup">
-                    Start Verifying Users
-                  </Link>
-                </Button>
+                {loading ? null : user ? (
+                  <>
+                    <Button size="sm" variant="ghost" className="text-[13px]" asChild>
+                      <Link to="/dashboard">Dashboard</Link>
+                    </Button>
+                    <Link to="/dashboard/settings" className="flex items-center gap-2 group">
+                      <Avatar className="h-8 w-8 border border-border group-hover:border-primary/60 transition-colors">
+                        <AvatarImage src={profile?.profileImage || ''} alt={profile?.name || 'Profile'} />
+                        <AvatarFallback className="text-[11px] bg-primary/10 text-primary">{initials}</AvatarFallback>
+                      </Avatar>
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="ghost" size="sm" className="text-muted-foreground text-[13px]" asChild>
+                      <Link to="/login">Log in</Link>
+                    </Button>
+                    <Button size="sm" className="text-[13px] rounded-lg" asChild>
+                      <Link to="/signup">Start Verifying Users</Link>
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -140,12 +163,25 @@ const HeroHeader = () => {
                 ))}
               </ul>
               <div className="flex flex-col gap-2">
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/login">Log in</Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link to="/signup">Start Verifying Users</Link>
-                </Button>
+                {loading ? null : user ? (
+                  <>
+                    <Button size="sm" asChild onClick={() => setMenuState(false)}>
+                      <Link to="/dashboard">Go to Dashboard</Link>
+                    </Button>
+                    <Button size="sm" variant="outline" asChild onClick={() => setMenuState(false)}>
+                      <Link to="/dashboard/settings">{profile?.name || user.email}</Link>
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="outline" size="sm" asChild>
+                      <Link to="/login">Log in</Link>
+                    </Button>
+                    <Button size="sm" asChild>
+                      <Link to="/signup">Start Verifying Users</Link>
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </div>
