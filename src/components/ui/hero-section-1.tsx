@@ -46,11 +46,6 @@ export function HeroSection() {
                   View Demo
                 </Link>
               </Button>
-              <Button size="lg" variant="ghost" className="text-muted-foreground hover:text-foreground" asChild>
-                <Link to="/login">
-                  Sign in
-                </Link>
-              </Button>
             </div>
           </div>
         </section>
