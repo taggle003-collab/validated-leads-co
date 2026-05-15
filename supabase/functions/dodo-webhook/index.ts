@@ -9,6 +9,11 @@ const corsHeaders = {
 
 const SHARED_EARLY_ACCESS_PRODUCT_ID = "pdt_0NeEWWJRHdWQLOS89wXDA";
 
+const isTestMode = () => {
+  const env = (Deno.env.get("DODO_PAYMENTS_ENVIRONMENT") || Deno.env.get("DODO_PAYMENTS_MODE") || "test_mode").toLowerCase();
+  return env !== "live" && env !== "live_mode";
+};
+
 const resolveCheckoutProductId = () => {
   const configuredProductId = Deno.env.get("DODO_PAYMENTS_PRODUCT_ID")?.trim();
   return configuredProductId || SHARED_EARLY_ACCESS_PRODUCT_ID;
@@ -35,7 +40,8 @@ const isSuccessfulCreatorPlanPayment = (event: any, payment: any) => {
   const succeeded =
     event?.type === "payment.succeeded" ||
     event?.type === "payment.completed" ||
-    payment?.status === "succeeded";
+    payment?.status === "succeeded" ||
+    (isTestMode() && (event?.type === "payment.processing" || payment?.status === "processing"));
   return (
     succeeded &&
     payment?.metadata?.type === "creator_plan" &&

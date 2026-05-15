@@ -4,6 +4,7 @@ import { CheckCircle2, Sparkles, Crown, Infinity as InfinityIcon } from "lucide-
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { auth } from "@/lib/firebase";
 
 const STEPS = [
   "Confirming payment",
@@ -35,6 +36,11 @@ export default function UpgradeProcessing() {
     if (loading || !user?.uid) return;
     let stopped = false;
     let tries = 0;
+    const activate = (activePlan: "pro" | "lifetime") => {
+      setActivated(true);
+      qc.invalidateQueries({ queryKey: ["user-plan", user.uid] });
+      setTimeout(() => navigate("/dashboard?upgrade=success&plan=" + activePlan, { replace: true }), 1400);
+    };
     const tick = async () => {
       tries++;
       const { data } = await supabase
@@ -43,12 +49,24 @@ export default function UpgradeProcessing() {
         .eq("user_id", user.uid)
         .maybeSingle();
       if (stopped) return;
-      if (data && (data.plan === "pro" || data.plan === "lifetime")) {
-        setActivated(true);
-        qc.invalidateQueries({ queryKey: ["user-plan", user.uid] });
-        setTimeout(() => navigate("/dashboard?upgrade=success&plan=" + data.plan, { replace: true }), 1400);
+      const activePlan = data?.plan === "lifetime" || (plan === "pro" && data?.plan === "pro") ? data.plan : null;
+      if (activePlan === "pro" || activePlan === "lifetime") {
+        activate(activePlan);
         return;
       }
+
+      const idToken = await auth.currentUser?.getIdToken();
+      if (idToken) {
+        const { data: finalized } = await supabase.functions.invoke("finalize-creator-plan", {
+          body: { plan },
+          headers: { "x-firebase-token": idToken },
+        });
+        if (!stopped && finalized?.success && (finalized.plan === "pro" || finalized.plan === "lifetime")) {
+          activate(finalized.plan);
+          return;
+        }
+      }
+
       if (tries > 20) {
         // Give up gracefully — webhook may still be processing
         navigate("/dashboard?upgrade=pending&plan=" + plan, { replace: true });
