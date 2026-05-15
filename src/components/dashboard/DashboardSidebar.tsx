@@ -1,8 +1,8 @@
 import {
   LayoutDashboard, FolderKanban, PlusCircle, Users, Mail, BarChart3,
-  CreditCard, Settings, LogOut, ShieldCheck, FileText, Send, Bookmark, Wallet,
+  CreditCard, Settings, LogOut, ShieldCheck, FileText, Send, Bookmark, Wallet, Home,
 } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, Link } from "react-router-dom";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel,
   SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
@@ -64,18 +64,26 @@ export function DashboardSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarContent className="pt-4">
         {!collapsed && (
-          <div className="px-4 pb-2 flex items-center gap-2">
+          <Link to="/" className="px-4 pb-2 flex items-center gap-2 hover:opacity-80 transition-opacity" aria-label="Back to home">
             <img src="/favicon.png" alt="UserOath logo" className="h-6 w-6" />
             <span className="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
               UserOath
             </span>
-          </div>
+          </Link>
         )}
 
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] uppercase tracking-wider text-muted-foreground/60">Main</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Back to home">
+                  <NavLink to="/" className="transition-colors duration-150 text-muted-foreground hover:text-foreground">
+                    <Home className="h-4 w-4" />
+                    {!collapsed && <span>Back to home</span>}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {creatorNav.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
