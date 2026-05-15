@@ -35,10 +35,8 @@ const Footer = () => {
               <span className="text-foreground font-semibold text-sm">UserOath</span>
             </div>
             <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-[13px] text-muted-foreground">
-              <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
               <a href="#features" className="hover:text-foreground transition-colors">Features</a>
               <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
-              <Link to="/dashboard" className="hover:text-foreground transition-colors">Dashboard</Link>
               <Link to="/blog" className="hover:text-foreground transition-colors">Blog</Link>
               <Link to="/terms" className="hover:text-foreground transition-colors">Terms</Link>
               <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
