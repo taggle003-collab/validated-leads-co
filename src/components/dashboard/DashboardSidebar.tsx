@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { useUserPlan } from "@/hooks/useUserPlan";
+import { Badge } from "@/components/ui/badge";
 
 const creatorNav = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -40,6 +42,15 @@ export function DashboardSidebar() {
   const { user, logout, profile } = useAuth();
   const navigate = useNavigate();
   const isAdmin = profile?.role === "admin";
+  const { data: userPlan } = useUserPlan();
+  const planId = userPlan?.plan ?? "free";
+  const planLabel = planId === "lifetime" ? "Lifetime" : planId === "pro" ? "Pro" : "Free";
+  const planClass =
+    planId === "lifetime"
+      ? "bg-yellow-400/15 text-yellow-400 border-yellow-400/30"
+      : planId === "pro"
+      ? "bg-primary/15 text-primary border-primary/30"
+      : "bg-muted text-muted-foreground border-border";
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -114,7 +125,10 @@ export function DashboardSidebar() {
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{profile?.name || user?.displayName || "User"}</p>
-              <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
+              <div className="flex items-center gap-1.5">
+                <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
+                <Badge variant="outline" className={`text-[9px] px-1.5 py-0 h-4 leading-none ${planClass}`}>{planLabel}</Badge>
+              </div>
             </div>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
