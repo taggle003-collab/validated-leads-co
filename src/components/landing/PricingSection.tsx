@@ -41,7 +41,7 @@ const PLANS: Array<{
   {
     id: "pro",
     name: "Pro",
-    price: "$0.1",
+    price: "$1",
     cadence: "per month",
     blurb: "For serious builders shipping multiple ideas",
     icon: Crown,
@@ -60,7 +60,7 @@ const PLANS: Array<{
   {
     id: "lifetime",
     name: "Lifetime",
-    price: "$0.2",
+    price: "$1",
     cadence: "one-time",
     blurb: "Pay once. Unlimited waitlists. Forever.",
     icon: InfinityIcon,
