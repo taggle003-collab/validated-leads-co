@@ -7,6 +7,7 @@ import { useInView } from "@/hooks/useInView";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { auth } from "@/lib/firebase";
+import { useUserPlan } from "@/hooks/useUserPlan";
 
 type PlanId = "free" | "pro" | "lifetime";
 
@@ -80,6 +81,8 @@ const PricingSection = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loadingPlan, setLoadingPlan] = useState<PlanId | null>(null);
+  const { data: userPlan } = useUserPlan();
+  const currentPlan: PlanId = (userPlan?.plan as PlanId) || "free";
 
   const handleSelectPlan = async (plan: PlanId) => {
     if (plan === "free") {
@@ -136,6 +139,11 @@ const PricingSection = () => {
                     {p.badge}
                   </div>
                 )}
+                {currentPlan === p.id && user && (
+                  <div className="absolute -top-2.5 right-4 bg-foreground text-background text-[10px] font-bold tracking-wider px-3 py-1 rounded-full">
+                    YOUR PLAN
+                  </div>
+                )}
                 <div className="flex items-center gap-2 mb-4">
                   <Icon className={`h-4 w-4 ${p.highlight ? "text-primary" : "text-muted-foreground"}`} />
                   <p className="text-xs uppercase tracking-wider text-muted-foreground">{p.name}</p>
@@ -154,18 +162,39 @@ const PricingSection = () => {
                   ))}
                 </ul>
                 {p.id === "free" ? (
-                  <Button variant="outline" className="w-full rounded-lg" asChild>
-                    <Link to={user ? "/dashboard" : "/signup"}>{p.cta}</Link>
-                  </Button>
+                  currentPlan === "free" && user ? (
+                    <Button variant="outline" className="w-full rounded-lg" disabled>
+                      Current plan
+                    </Button>
+                  ) : (
+                    <Button variant="outline" className="w-full rounded-lg" asChild>
+                      <Link to={user ? "/dashboard" : "/signup"}>{p.cta}</Link>
+                    </Button>
+                  )
                 ) : (
-                  <Button
-                    className={`w-full rounded-lg ${p.highlight ? "" : ""}`}
-                    variant={p.highlight ? "default" : "outline"}
-                    disabled={isLoading}
-                    onClick={() => handleSelectPlan(p.id)}
-                  >
-                    {isLoading ? "Redirecting…" : p.cta}
-                  </Button>
+                  (() => {
+                    const isCurrent = currentPlan === p.id;
+                    // Lifetime users shouldn't be able to "downgrade" to Pro
+                    const isLowerThanCurrent = currentPlan === "lifetime" && p.id === "pro";
+                    const disabled = isLoading || isCurrent || isLowerThanCurrent;
+                    const label = isCurrent
+                      ? "Current plan"
+                      : isLowerThanCurrent
+                      ? "Included in Lifetime"
+                      : isLoading
+                      ? "Setting up…"
+                      : p.cta;
+                    return (
+                      <Button
+                        className="w-full rounded-lg"
+                        variant={p.highlight && !isCurrent ? "default" : "outline"}
+                        disabled={disabled}
+                        onClick={() => !disabled && handleSelectPlan(p.id)}
+                      >
+                        {label}
+                      </Button>
+                    );
+                  })()
                 )}
               </div>
             );
