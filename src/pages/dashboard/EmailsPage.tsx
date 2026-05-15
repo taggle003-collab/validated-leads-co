@@ -78,6 +78,21 @@ const EmailsPage = () => {
         <p className="text-sm text-muted-foreground mt-1">Send broadcasts to your waitlist users</p>
       </div>
 
+      {!planFeatures.canBroadcastEmails && (
+        <Card className="rounded-2xl p-5 border-yellow-400/40 bg-yellow-400/5">
+          <div className="flex items-start gap-3">
+            <Lock className="h-5 w-5 text-yellow-400 mt-0.5 shrink-0" />
+            <div className="space-y-2 flex-1">
+              <p className="text-sm font-medium">Broadcast emails are a Pro feature</p>
+              <p className="text-xs text-muted-foreground">
+                On the Free plan you can preview the broadcast composer. Upgrade to Pro ($19) or Lifetime ($49) to actually send emails to your waitlist.
+              </p>
+              <Button asChild size="sm"><Link to="/#pricing">Upgrade plan</Link></Button>
+            </div>
+          </div>
+        </Card>
+      )}
+
       <Card className="glass rounded-2xl p-4 sm:p-6 border-border space-y-5 min-w-0">
         <div className="flex items-center gap-2 text-primary">
           <Mail className="h-5 w-5" />
