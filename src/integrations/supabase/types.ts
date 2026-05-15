@@ -178,6 +178,42 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_subscriptions: {
+        Row: {
+          created_at: string
+          dodo_payment_id: string | null
+          expires_at: string | null
+          id: string
+          plan: string
+          status: string
+          updated_at: string
+          user_id: string
+          waitlist_limit: number
+        }
+        Insert: {
+          created_at?: string
+          dodo_payment_id?: string | null
+          expires_at?: string | null
+          id?: string
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          waitlist_limit?: number
+        }
+        Update: {
+          created_at?: string
+          dodo_payment_id?: string | null
+          expires_at?: string | null
+          id?: string
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          waitlist_limit?: number
+        }
+        Relationships: []
+      }
       custom_domains: {
         Row: {
           created_at: string
