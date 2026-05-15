@@ -7,11 +7,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { auth } from "@/lib/firebase";
 
 const STEPS = [
-  "Confirming payment",
-  "Activating your plan",
-  "Unlocking new features",
+  "Verifying payment with provider",
+  "Provisioning your account",
+  "Activating plan benefits",
+  "Unlocking premium features",
   "Preparing your dashboard",
 ];
+
+// Minimum time spent on each step so the flow feels like real setup
+const STEP_DURATION_MS = 2200;
+const MIN_TOTAL_MS = STEP_DURATION_MS * STEPS.length; // ~11s minimum
 
 export default function UpgradeProcessing() {
   const [params] = useSearchParams();
@@ -21,26 +26,47 @@ export default function UpgradeProcessing() {
   const plan = (params.get("plan") || "pro") as "pro" | "lifetime";
   const [step, setStep] = useState(0);
   const [activated, setActivated] = useState(false);
+  const [startedAt] = useState(() => Date.now());
+  const [planActive, setPlanActive] = useState<"pro" | "lifetime" | null>(null);
 
   const Icon = useMemo(() => (plan === "lifetime" ? InfinityIcon : Crown), [plan]);
   const planLabel = plan === "lifetime" ? "Lifetime" : "Pro";
 
   // Animate steps
   useEffect(() => {
-    const t = setInterval(() => setStep((s) => (s < STEPS.length - 1 ? s + 1 : s)), 900);
+    const t = setInterval(
+      () => setStep((s) => (s < STEPS.length - 1 ? s + 1 : s)),
+      STEP_DURATION_MS,
+    );
     return () => clearInterval(t);
   }, []);
+
+  // Once the plan is confirmed AND the minimum setup time has elapsed AND
+  // the stepper has reached the final step, mark as activated and redirect.
+  useEffect(() => {
+    if (!planActive || activated) return;
+    const elapsed = Date.now() - startedAt;
+    const wait = Math.max(MIN_TOTAL_MS - elapsed, 0);
+    const stepsLeft = STEPS.length - 1 - step;
+    const stepWait = stepsLeft * STEP_DURATION_MS;
+    const total = Math.max(wait, stepWait);
+    const t = setTimeout(() => {
+      setStep(STEPS.length - 1);
+      setActivated(true);
+      qc.invalidateQueries({ queryKey: ["user-plan", user?.uid] });
+      setTimeout(
+        () => navigate("/dashboard?upgrade=success&plan=" + planActive, { replace: true }),
+        1800,
+      );
+    }, total);
+    return () => clearTimeout(t);
+  }, [planActive, activated, startedAt, step, navigate, qc, user?.uid]);
 
   // Poll subscription until active (max ~30s)
   useEffect(() => {
     if (loading || !user?.uid) return;
     let stopped = false;
     let tries = 0;
-    const activate = (activePlan: "pro" | "lifetime") => {
-      setActivated(true);
-      qc.invalidateQueries({ queryKey: ["user-plan", user.uid] });
-      setTimeout(() => navigate("/dashboard?upgrade=success&plan=" + activePlan, { replace: true }), 1400);
-    };
     const tick = async () => {
       tries++;
       const { data } = await supabase
@@ -51,7 +77,7 @@ export default function UpgradeProcessing() {
       if (stopped) return;
       const activePlan = data?.plan === "lifetime" || (plan === "pro" && data?.plan === "pro") ? data.plan : null;
       if (activePlan === "pro" || activePlan === "lifetime") {
-        activate(activePlan);
+        setPlanActive(activePlan);
         return;
       }
 
@@ -62,21 +88,21 @@ export default function UpgradeProcessing() {
           headers: { "x-firebase-token": idToken },
         });
         if (!stopped && finalized?.success && (finalized.plan === "pro" || finalized.plan === "lifetime")) {
-          activate(finalized.plan);
+          setPlanActive(finalized.plan);
           return;
         }
       }
 
-      if (tries > 20) {
+      if (tries > 30) {
         // Give up gracefully — webhook may still be processing
         navigate("/dashboard?upgrade=pending&plan=" + plan, { replace: true });
         return;
       }
-      setTimeout(tick, 1500);
+      setTimeout(tick, 2000);
     };
     tick();
     return () => { stopped = true; };
-  }, [user?.uid, loading, navigate, qc, plan]);
+  }, [user?.uid, loading, navigate, plan]);
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 overflow-hidden relative">
