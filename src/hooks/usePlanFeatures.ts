@@ -18,7 +18,7 @@ const FEATURES: Record<PlanId, Omit<PlanFeatures, "plan" | "waitlistLimit" | "un
   free: {
     canCustomDomain: false,
     canBroadcastEmails: false,
-    canUploadLogo: false,
+    canUploadLogo: true,
     canExportEmails: false,
     canAdvancedAnalytics: false,
     broadcastLimitPerMonth: 0,
