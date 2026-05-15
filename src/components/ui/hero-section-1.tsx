@@ -74,10 +74,7 @@ const HeroHeader = () => {
     <header>
       <nav
         className={cn(
-          'fixed z-20 w-full transition-all duration-300 border-b',
-          isScrolled
-            ? 'bg-background/80 backdrop-blur-xl border-border'
-            : 'bg-transparent border-transparent'
+          'relative z-20 w-full border-b border-border bg-background'
         )}
       >
         <div className="max-w-6xl mx-auto px-6 md:px-10">
