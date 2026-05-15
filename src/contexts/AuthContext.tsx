@@ -136,6 +136,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const onUser = async (fbUser: FirebaseUser | null) => {
       try {
+        console.log("[Auth] onAuthStateChanged fired:", fbUser ? `user=${fbUser.uid} email=${fbUser.email}` : "null");
         if (fbUser) {
           const authUser = toAuthUser(fbUser);
           setUser(authUser);
@@ -166,8 +167,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // cold loads and force users to re-login on every refresh.
     authReady.then(() => {
       if (cancelled) return;
+      console.log("[Auth] authReady resolved, currentUser =", auth.currentUser?.uid || "null");
       unsub = onAuthStateChanged(auth, onUser);
-    });
+    }).catch((e) => console.error("[Auth] authReady FAILED:", e));
 
     return () => {
       cancelled = true;
