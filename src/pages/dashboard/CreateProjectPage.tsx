@@ -22,7 +22,7 @@ const CreateProjectPage = () => {
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const { data: userPlan } = useUserPlan();
-  const features = usePlanFeatures();
+  const planFeatures = usePlanFeatures();
   const { data: existingProjects } = useQuery({
     queryKey: ["projects", user?.uid],
     enabled: !!user?.uid,
