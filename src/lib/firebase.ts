@@ -2,6 +2,8 @@ import { initializeApp } from "firebase/app";
 import {
   getAuth,
   browserLocalPersistence,
+  browserSessionPersistence,
+  inMemoryPersistence,
   setPersistence,
   indexedDBLocalPersistence,
 } from "firebase/auth";
@@ -19,21 +21,46 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-// Persist the session across tabs and browser restarts. Users stay signed
-// in indefinitely until they explicitly log out (or until the inactivity
-// watcher in AuthContext signs them out).
-//
-// We export `authReady` so consumers (AuthContext) can wait for persistence
-// to be applied BEFORE attaching `onAuthStateChanged`. Without this, the
-// first auth state callback can fire with `null` on a cold load and cause
-// protected routes to bounce the user to /login even though they have a
-// saved session.
-export const authReady: Promise<void> = setPersistence(auth, indexedDBLocalPersistence)
-  .catch(() => setPersistence(auth, browserLocalPersistence))
-  .catch(() => {
-    // Last-resort: keep going even if persistence can't be set (e.g. private
-    // mode with storage disabled). Session will then be in-memory only.
-  })
-  .then(() => undefined);
+type AuthPersistenceMode = "local" | "session";
+
+const AUTH_PERSISTENCE_KEY = "authPersistenceMode_v1";
+
+const readSavedPersistenceMode = (): AuthPersistenceMode => {
+  try {
+    return localStorage.getItem(AUTH_PERSISTENCE_KEY) === "session" ? "session" : "local";
+  } catch {
+    return "local";
+  }
+};
+
+const writeSavedPersistenceMode = (mode: AuthPersistenceMode) => {
+  try {
+    localStorage.setItem(AUTH_PERSISTENCE_KEY, mode);
+  } catch {}
+};
+
+const applyPersistenceMode = async (mode: AuthPersistenceMode) => {
+  if (mode === "session") {
+    await setPersistence(auth, browserSessionPersistence).catch(() => setPersistence(auth, inMemoryPersistence));
+    return;
+  }
+
+  await setPersistence(auth, indexedDBLocalPersistence)
+    .catch(() => setPersistence(auth, browserLocalPersistence))
+    .catch(() => setPersistence(auth, browserSessionPersistence))
+    .catch(() => setPersistence(auth, inMemoryPersistence));
+};
+
+// Apply the user's saved persistence choice before consumers subscribe to auth.
+// Default is "Remember me" enabled, so normal revisits keep users signed in.
+export const authReady: Promise<void> = applyPersistenceMode(readSavedPersistenceMode()).then(() => undefined);
+
+export const getSavedRememberPreference = () => readSavedPersistenceMode() !== "session";
+
+export const setAuthRememberPreference = async (rememberMe: boolean) => {
+  const mode: AuthPersistenceMode = rememberMe ? "local" : "session";
+  writeSavedPersistenceMode(mode);
+  await applyPersistenceMode(mode);
+};
 export const db = getFirestore(app);
 export default app;
