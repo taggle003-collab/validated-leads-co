@@ -195,6 +195,11 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
                 <Sparkles className="h-3 w-3 mr-1" /> {project.category}
               </Badge>
             )}
+            {project.logoUrl && (
+              <div className="flex justify-center mb-5">
+                <img src={project.logoUrl} alt={`${project.name} logo`} className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-contain bg-secondary/50 border border-border p-2" />
+              </div>
+            )}
             <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-[1.1] break-all max-w-full min-w-0">
               {project.name}
             </h1>
