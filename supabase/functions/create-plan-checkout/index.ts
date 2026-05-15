@@ -19,7 +19,7 @@ const FIREBASE_JWKS = createRemoteJWKSet(
 
 const TEST_BASE_URL = "https://test.dodopayments.com";
 const LIVE_BASE_URL = "https://live.dodopayments.com";
-const PAYMENT_METHODS = ["apple_pay", "google_pay", "upi_collect", "upi_intent", "credit", "debit"];
+const PAYMENT_METHODS = ["credit", "debit"];
 
 const resolveBaseUrl = () => {
   const env = (Deno.env.get("DODO_PAYMENTS_ENVIRONMENT") || Deno.env.get("DODO_PAYMENTS_MODE") || "test_mode").toLowerCase();
