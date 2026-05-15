@@ -198,6 +198,18 @@ const CreateProjectPage = () => {
 
             <div>
               <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-muted-foreground" /> Brand Logo
+              </label>
+              <p className="text-xs text-muted-foreground mb-2">Shown at the top of your waitlist page so signups recognise your brand</p>
+              <LogoUpload
+                value={form.logoUrl || null}
+                onChange={(url) => setForm({ ...form, logoUrl: url || "" })}
+                locked={!planFeatures.canUploadLogo}
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-muted-foreground" /> Key Features / Benefits
               </label>
               <p className="text-xs text-muted-foreground mb-2">List what users will get - shown as bullet points on your waitlist page</p>
