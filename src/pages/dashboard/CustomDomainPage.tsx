@@ -163,7 +163,7 @@ const CustomDomainPage = () => {
             onKeyDown={(e) => { if (e.key === "Enter") handleAdd(); }}
             disabled={!planFeatures.canCustomDomain}
           />
-          <Button className="w-full sm:w-auto" onClick={handleAdd} disabled={adding || !newDomain.trim()}>
+          <Button className="w-full sm:w-auto" onClick={handleAdd} disabled={adding || !newDomain.trim() || !planFeatures.canCustomDomain}>
             {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-4 w-4" /> Add</>}
           </Button>
         </div>
