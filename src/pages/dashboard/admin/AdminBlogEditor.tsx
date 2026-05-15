@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { ArrowLeft, Save, Eye } from "lucide-react";
+import { ArrowLeft, Save, Eye, Sparkles, Loader2 } from "lucide-react";
 import RichTextEditor from "@/components/dashboard/RichTextEditor";
 import {
   createPost, getPostById, slugify, updatePost,
@@ -14,6 +14,8 @@ import {
 } from "@/lib/blog";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { auth } from "@/lib/firebase";
 
 const AdminBlogEditor = () => {
   const { id } = useParams<{ id: string }>();
@@ -31,6 +33,8 @@ const AdminBlogEditor = () => {
   const [published, setPublished] = useState(false);
   const [scheduledFor, setScheduledFor] = useState<string>(""); // datetime-local string
   const [original, setOriginal] = useState<BlogPost | null>(null);
+  const [aiTopic, setAiTopic] = useState("");
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     if (isNew) return;
@@ -62,6 +66,34 @@ const AdminBlogEditor = () => {
   useEffect(() => {
     if (isNew && title && !slug) setSlug(slugify(title));
   }, [title, isNew, slug]);
+
+  const generateWithAI = async () => {
+    const topic = aiTopic.trim();
+    if (!topic) { toast.error("Enter a topic first"); return; }
+    const fbUser = auth.currentUser;
+    if (!fbUser) { toast.error("You must be signed in"); return; }
+    setGenerating(true);
+    const t = toast.loading("AI is writing your post… (this can take 20-40s)");
+    try {
+      const idToken = await fbUser.getIdToken();
+      const { data, error } = await supabase.functions.invoke("generate-blog-post", {
+        body: { topic },
+        headers: { "x-firebase-token": idToken },
+      });
+      if (error) throw new Error((data as any)?.error || error.message);
+      if ((data as any)?.error) throw new Error((data as any).error);
+      const d = data as { title: string; slug: string; excerpt: string; body_html: string };
+      setTitle(d.title);
+      setSlug(d.slug);
+      setExcerpt(d.excerpt);
+      setBodyHtml(d.body_html);
+      toast.success("Draft generated. Review and save when ready.", { id: t });
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to generate post", { id: t });
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const save = async (publishOverride?: boolean) => {
     if (!title.trim()) { toast.error("Title is required"); return; }
@@ -136,6 +168,31 @@ const AdminBlogEditor = () => {
 
       <div className="grid lg:grid-cols-[1fr_320px] gap-6">
         <Card className="glass rounded-2xl border-border p-5 space-y-4">
+          <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Sparkles className="h-4 w-4 text-primary" />
+              Generate with AI
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Enter a topic. Each generation produces a fresh, original 1000-1500 word
+              draft in friendly-but-professional tone. Review and edit before publishing.
+            </p>
+            <div className="flex gap-2">
+              <Input
+                value={aiTopic}
+                onChange={(e) => setAiTopic(e.target.value)}
+                placeholder="e.g. How $1 paid waitlists filter real customers"
+                className="bg-secondary border-border"
+                disabled={generating}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); generateWithAI(); } }}
+              />
+              <Button onClick={generateWithAI} disabled={generating || !aiTopic.trim()}>
+                {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                <span className="ml-2">{generating ? "Writing…" : "Generate"}</span>
+              </Button>
+            </div>
+          </div>
+
           <div>
             <Label>Title</Label>
             <Input

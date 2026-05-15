@@ -104,6 +104,8 @@ type Action =
   | { type: "broadcast.recipientCounts" }
   // Admin overview (admin only)
   | { type: "admin.overview" }
+  // Cookie & visitor analytics (admin only)
+  | { type: "cookies.overview"; days?: number }
   // Role lookup for the current caller
   | { type: "roles.me" };
 
@@ -461,6 +463,51 @@ Deno.serve(async (req) => {
           projects: projects || [],
           signups: signups || [],
           payments: payments || [],
+        });
+      }
+
+      case "cookies.overview": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const days = Math.min(Math.max(Number(action.days) || 30, 1), 365);
+        const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+        const [{ data: consent }, { data: views }] = await Promise.all([
+          db.from("cookie_consent_log")
+            .select("decision, visitor_id, path, referrer, user_agent, created_at")
+            .gte("created_at", since)
+            .order("created_at", { ascending: false })
+            .limit(500),
+          db.from("visitor_pageviews")
+            .select("visitor_id, path, referrer, user_agent, created_at")
+            .gte("created_at", since)
+            .order("created_at", { ascending: false })
+            .limit(1000),
+        ]);
+        const consentRows = consent || [];
+        const viewRows = views || [];
+        const accepted = consentRows.filter((r: any) => r.decision === "accepted").length;
+        const rejected = consentRows.filter((r: any) => r.decision === "rejected").length;
+        const uniqueVisitors = new Set(viewRows.map((r: any) => r.visitor_id)).size;
+        // Top paths
+        const pathCounts = new Map<string, number>();
+        viewRows.forEach((r: any) => {
+          pathCounts.set(r.path, (pathCounts.get(r.path) || 0) + 1);
+        });
+        const topPaths = Array.from(pathCounts.entries())
+          .map(([path, count]) => ({ path, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 10);
+        return json(200, {
+          summary: {
+            accepted,
+            rejected,
+            totalConsent: accepted + rejected,
+            uniqueVisitors,
+            totalPageviews: viewRows.length,
+            days,
+          },
+          consent: consentRows.slice(0, 100),
+          pageviews: viewRows.slice(0, 100),
+          topPaths,
         });
       }
 
