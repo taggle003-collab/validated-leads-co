@@ -28,7 +28,7 @@ const PLANS: Array<{
     name: "Free",
     price: "$0",
     cadence: "forever",
-    blurb: "Try it out — capped at 1 waitlist",
+    blurb: "Try it out capped at 1 waitlist",
     icon: Zap,
     features: [
       "1 waitlist project (hard cap)",
