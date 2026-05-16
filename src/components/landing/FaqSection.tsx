@@ -5,7 +5,7 @@ const faqs = [
   {
     question: "What is UserOath and how does it work?",
     answer:
-      "UserOath is a waitlist platform that helps creators validate demand before launch. You create a branded waitlist page, share it with your audience, and collect high-intent leads. Users can join for free or pay $1 for priority early access — giving you real data on who is willing to invest in your product.",
+      "UserOath is a waitlist platform that helps creators validate demand before launch. You create a branded waitlist page, share it with your audience, and collect high-intent leads. Users can join for free or pay $1 for priority early access - giving you real data on who is willing to invest in your product.",
   },
   {
     question: "How does the $1 early access work?",
@@ -15,7 +15,7 @@ const faqs = [
   {
     question: "Can I see the emails of my subscribers?",
     answer:
-      "No — and that is by design. Subscriber emails are kept private to protect their privacy. When you need to reach your audience, you can send broadcasts directly from your dashboard. We deliver them server-side so your subscribers' contact info is never exposed.",
+      "No - and that is by design. Subscriber emails are kept private to protect their privacy. When you need to reach your audience, you can send broadcasts directly from your dashboard. We deliver them server-side so your subscribers' contact info is never exposed.",
   },
   {
     question: "When and how do I get paid?",
