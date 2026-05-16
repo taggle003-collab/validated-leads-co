@@ -9,6 +9,51 @@ const corsHeaders = {
 
 const SHARED_EARLY_ACCESS_PRODUCT_ID = "pdt_0NeEWWJRHdWQLOS89wXDA";
 
+const ADMIN_NOTIFY_EMAIL = "ayayumi986@gmail.com";
+
+const sendAdminPlanNotification = async (params: {
+  plan: string;
+  buyerEmail: string;
+  amount: string;
+  projectName?: string | null;
+  providerId?: string | null;
+}) => {
+  try {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const key = `plan-notif-${params.providerId || `${params.plan}-${params.buyerEmail}-${Date.now()}`}`;
+    // 1) Log to admin_notifications so it shows up in the admin panel.
+    await supabase.from("admin_notifications").insert({
+      type: "plan_purchase",
+      title: `New ${params.plan} purchase`,
+      body: `${params.buyerEmail} paid ${params.amount} for ${params.plan}${params.projectName ? ` (${params.projectName})` : ""}.`,
+      metadata: params,
+    });
+    // 2) Send email to the admin.
+    await supabase.functions.invoke("send-transactional-email", {
+      body: {
+        templateName: "plan-purchased-admin",
+        recipientEmail: ADMIN_NOTIFY_EMAIL,
+        idempotencyKey: key,
+        from: `UserOath <notifications@useroath.com>`,
+        replyTo: "abhay@useroath.com",
+        templateData: {
+          plan: params.plan,
+          buyerEmail: params.buyerEmail,
+          amount: params.amount,
+          projectName: params.projectName || undefined,
+          providerId: params.providerId || undefined,
+          dashboardUrl: "https://useroath.com/dashboard/admin",
+        },
+      },
+    });
+  } catch (e) {
+    console.error("sendAdminPlanNotification failed:", e);
+  }
+};
+
 const isTestMode = () => {
   const env = (Deno.env.get("DODO_PAYMENTS_ENVIRONMENT") || Deno.env.get("DODO_PAYMENTS_MODE") || "test_mode").toLowerCase();
   return env !== "live" && env !== "live_mode";
@@ -77,6 +122,15 @@ const recordCreatorPlanPayment = async (payment: any) => {
     );
   if (error) throw error;
   console.log(`Creator plan upgraded: user=${userId}, plan=${plan}`);
+
+  const buyerEmail = normalizeEmail(payment.customer?.email || payment.metadata?.email) || "(unknown)";
+  const amountValue = plan === "lifetime" ? "$99" : "$15";
+  await sendAdminPlanNotification({
+    plan,
+    buyerEmail,
+    amount: amountValue,
+    providerId,
+  });
 };
 
 const recordPayment = async (payment: any) => {
@@ -129,6 +183,17 @@ const recordPayment = async (payment: any) => {
 
   const { error: paymentError } = await paymentMutation;
   if (paymentError) throw paymentError;
+
+  // Notify admin of early-access purchase
+  const { data: projectRow } = await supabase
+    .from("projects").select("name").eq("id", projectId).maybeSingle();
+  await sendAdminPlanNotification({
+    plan: "early_access",
+    buyerEmail: email,
+    amount: `$${amount}`,
+    projectName: projectRow?.name || null,
+    providerId,
+  });
 };
 
 /** Constant-time string comparison. */
