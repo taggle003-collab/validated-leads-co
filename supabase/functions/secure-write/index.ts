@@ -111,7 +111,12 @@ type Action =
   // Plan lookup for the current caller
   | { type: "plan.me" }
   // Project logo upload (project owner / admin)
-  | { type: "logo.upload"; fileBase64: string; contentType: string; ext: string };
+  | { type: "logo.upload"; fileBase64: string; contentType: string; ext: string }
+  // Admin-only: list all creators with their plan
+  | { type: "users.listAllWithPlans" }
+  // Admin-only: notifications inbox
+  | { type: "notifications.listAdmin"; limit?: number }
+  | { type: "notifications.markRead"; id: string };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -468,6 +473,58 @@ Deno.serve(async (req) => {
           signups: signups || [],
           payments: payments || [],
         });
+      }
+
+      case "users.listAllWithPlans": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const [{ data: roles }, { data: subs }, { data: projects }] = await Promise.all([
+          db.from("user_roles").select("user_id, email, role"),
+          db.from("creator_subscriptions").select("user_id, plan, status, waitlist_limit, updated_at"),
+          db.from("projects").select("user_id"),
+        ]);
+        const subMap = new Map((subs || []).map((s: any) => [s.user_id, s]));
+        const projectCount = new Map<string, number>();
+        (projects || []).forEach((p: any) => {
+          projectCount.set(p.user_id, (projectCount.get(p.user_id) || 0) + 1);
+        });
+        const rows = (roles || [])
+          .filter((r: any) => r.user_id && r.user_id !== "pending")
+          .map((r: any) => {
+            const sub = subMap.get(r.user_id) as any;
+            return {
+              user_id: r.user_id,
+              email: r.email,
+              role: r.role,
+              plan: sub?.plan || "free",
+              status: sub?.status || "active",
+              waitlist_limit: sub?.waitlist_limit ?? 1,
+              projects: projectCount.get(r.user_id) || 0,
+              updated_at: sub?.updated_at || null,
+            };
+          });
+        return json(200, { rows });
+      }
+
+      case "notifications.listAdmin": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const limit = Math.min(Math.max(Number(action.limit) || 50, 1), 200);
+        const { data, error } = await db
+          .from("admin_notifications")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(limit);
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "notifications.markRead": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const { error } = await db
+          .from("admin_notifications")
+          .update({ read_at: new Date().toISOString() })
+          .eq("id", action.id);
+        if (error) return json(400, { error: error.message });
+        return json(200, { ok: true });
       }
 
       case "cookies.overview": {
