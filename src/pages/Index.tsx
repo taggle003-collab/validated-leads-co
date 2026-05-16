@@ -9,6 +9,7 @@ const SolutionSection = lazy(() => import("@/components/landing/SolutionSection"
 const HowItWorksSection = lazy(() => import("@/components/landing/HowItWorksSection"));
 const TestimonialsSection = lazy(() => import("@/components/landing/TestimonialsSection"));
 const PricingSection = lazy(() => import("@/components/landing/PricingSection"));
+const FaqSection = lazy(() => import("@/components/landing/FaqSection"));
 const Footer = lazy(() => import("@/components/landing/Footer"));
 
 const SectionFallback = () => <div className="min-h-[40vh]" />;
