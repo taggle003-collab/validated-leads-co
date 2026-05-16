@@ -17,7 +17,8 @@ Deno.serve(async (req) => {
   try {
     const { email, origin } = await req.json()
     const normalized = String(email || '').trim().toLowerCase()
-    if (!normalized || !normalized.includes('@')) {
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+    if (!normalized || normalized.length > 254 || !emailRe.test(normalized)) {
       return new Response(JSON.stringify({ ok: false, error: 'invalid_email' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
@@ -66,6 +67,9 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         templateName: 'unsubscribe-instructions',
         recipientEmail: normalized,
+        // Deterministic key so repeated requests for the same email within the
+        // dedup TTL are suppressed and cannot be used to flood an inbox.
+        idempotencyKey: `unsub-link-${normalized}`,
         templateData: { unsubscribeUrl, recipient: normalized },
       }),
     })
