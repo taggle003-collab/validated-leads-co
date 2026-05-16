@@ -6,7 +6,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie, Bell, Crown, Infinity as InfinityIcon } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import AdminWithdrawalsTab from "@/components/dashboard/AdminWithdrawalsTab";
 import AdminCookiesTab from "@/components/dashboard/AdminCookiesTab";
 import { secureWrite } from "@/lib/secureWrite";
