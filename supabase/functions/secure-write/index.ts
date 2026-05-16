@@ -107,7 +107,11 @@ type Action =
   // Cookie & visitor analytics (admin only)
   | { type: "cookies.overview"; days?: number }
   // Role lookup for the current caller
-  | { type: "roles.me" };
+  | { type: "roles.me" }
+  // Plan lookup for the current caller
+  | { type: "plan.me" }
+  // Project logo upload (project owner / admin)
+  | { type: "logo.upload"; fileBase64: string; contentType: string; ext: string };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -513,6 +517,48 @@ Deno.serve(async (req) => {
 
       case "roles.me": {
         return json(200, { role, isAdmin });
+      }
+
+      case "plan.me": {
+        const { data, error } = await db
+          .from("creator_subscriptions")
+          .select("plan, waitlist_limit, status")
+          .eq("user_id", uid)
+          .maybeSingle();
+        if (error) return json(400, { error: error.message });
+        return json(200, {
+          plan: data?.plan || "free",
+          waitlist_limit: data?.waitlist_limit ?? 1,
+          status: data?.status || "active",
+        });
+      }
+
+      case "logo.upload": {
+        const allowed = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+        const allowedExt = ["png", "jpg", "jpeg", "webp", "svg"];
+        if (!allowed.includes(action.contentType)) return json(400, { error: "Unsupported type" });
+        const ext = (action.ext || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!allowedExt.includes(ext)) return json(400, { error: "Unsupported extension" });
+        if (typeof action.fileBase64 !== "string" || action.fileBase64.length === 0) {
+          return json(400, { error: "Missing file" });
+        }
+        let bytes: Uint8Array;
+        try {
+          const bin = atob(action.fileBase64);
+          bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } catch {
+          return json(400, { error: "Invalid file encoding" });
+        }
+        if (bytes.byteLength > 2 * 1024 * 1024) return json(400, { error: "File too large (2MB max)" });
+        // Scope path to caller's uid so users can never overwrite another user's logos.
+        const path = `${uid}/logo-${Date.now()}.${ext}`;
+        const { error: upErr } = await db.storage
+          .from("project-logos")
+          .upload(path, bytes, { contentType: action.contentType, upsert: false });
+        if (upErr) return json(400, { error: upErr.message });
+        const { data: pub } = db.storage.from("project-logos").getPublicUrl(path);
+        return json(200, { url: pub.publicUrl, path });
       }
 
       default:

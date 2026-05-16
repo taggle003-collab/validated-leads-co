@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Crown, Infinity as InfinityIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { auth } from "@/lib/firebase";
+import { secureWrite } from "@/lib/secureWrite";
+import { supabase } from "@/integrations/supabase/client";
 
 const STEPS = [
   "Verifying payment with provider",
@@ -69,11 +70,12 @@ export default function UpgradeProcessing() {
     let tries = 0;
     const tick = async () => {
       tries++;
-      const { data } = await supabase
-        .from("creator_subscriptions")
-        .select("plan, status")
-        .eq("user_id", user.uid)
-        .maybeSingle();
+      let data: { plan?: string; status?: string } | null = null;
+      try {
+        data = await secureWrite<{ plan?: string; status?: string }>({ type: "plan.me" });
+      } catch {
+        data = null;
+      }
       if (stopped) return;
       const activePlan = data?.plan === "lifetime" || (plan === "pro" && data?.plan === "pro") ? data.plan : null;
       if (activePlan === "pro" || activePlan === "lifetime") {

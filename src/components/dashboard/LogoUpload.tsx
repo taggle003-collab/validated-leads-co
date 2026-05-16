@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Upload, X, Image as ImageIcon, Lock } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import { secureWrite } from "@/lib/secureWrite";
 
 interface Props {
   value?: string | null;
@@ -13,7 +13,7 @@ interface Props {
   pathPrefix?: string;
 }
 
-export function LogoUpload({ value, onChange, disabled, locked, pathPrefix = "logo" }: Props) {
+export function LogoUpload({ value, onChange, disabled, locked }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -28,12 +28,23 @@ export function LogoUpload({ value, onChange, disabled, locked, pathPrefix = "lo
     }
     setUploading(true);
     try {
-      const ext = file.name.split(".").pop() || "png";
-      const path = `${pathPrefix}-${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from("project-logos").upload(path, file, { upsert: true });
-      if (error) throw error;
-      const { data } = supabase.storage.from("project-logos").getPublicUrl(path);
-      onChange(data.publicUrl);
+      const ext = (file.name.split(".").pop() || "png").toLowerCase();
+      const buf = await file.arrayBuffer();
+      // Encode to base64 without blowing the call stack on larger files.
+      let bin = "";
+      const bytes = new Uint8Array(buf);
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)));
+      }
+      const fileBase64 = btoa(bin);
+      const res = await secureWrite<{ url: string }>({
+        type: "logo.upload",
+        fileBase64,
+        contentType: file.type,
+        ext,
+      });
+      onChange(res.url);
       toast.success("Logo uploaded");
     } catch (e: any) {
       toast.error(e.message || "Upload failed");
