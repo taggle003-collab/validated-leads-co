@@ -204,7 +204,7 @@ const AdminPanel = () => {
       </div>
 
       <Tabs defaultValue="users" className="space-y-4">
-        <TabsList className="bg-secondary">
+        <TabsList className="bg-secondary w-full overflow-x-auto flex justify-start no-scrollbar">
           <TabsTrigger value="users">Creators</TabsTrigger>
           <TabsTrigger value="projects">All Projects</TabsTrigger>
           <TabsTrigger value="notifications" className="gap-1.5">
