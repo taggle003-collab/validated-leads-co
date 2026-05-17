@@ -16,9 +16,9 @@ const HeroSection = () => {
         </div>
 
         <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6 animate-fade-in" style={{ animationDelay: "0.1s" }}>
-          Stop collecting
+          Turn Signups Into
           <br />
-          <span className="gradient-text">fake waitlist users</span>
+          <span className="gradient-text">Verified Users</span>
         </h1>
 
         <p className="mx-auto max-w-2xl text-lg sm:text-xl text-muted-foreground mb-10 animate-fade-in" style={{ animationDelay: "0.2s" }}>
