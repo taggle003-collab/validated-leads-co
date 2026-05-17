@@ -160,18 +160,9 @@ const rowToPayment = (row: any): Payment => ({
   createdAt: row.created_at,
 });
 
-export const addPayment = async (data: Omit<Payment, "id" | "createdAt">) => {
-  const { data: row, error } = await supabase.from("payments").insert({
-    project_id: data.projectId,
-    email: data.email,
-    amount: data.amount,
-    status: data.status,
-    provider: data.provider,
-    provider_id: data.providerId || null,
-  }).select("id").single();
-  if (error) throw error;
-  return row.id;
-};
+// Payment writes are handled server-side via edge functions
+// (create-checkout, dodo-webhook, sync-dodo-payment) using the service role.
+// Direct client inserts are blocked by RLS.
 
 export const getUserPayments = async (userId: string) => {
   const { rows } = await secureWrite<{ rows: any[] }>({ type: "payments.listMine" });
