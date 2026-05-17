@@ -26,11 +26,12 @@ export function HeroSection() {
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs md:text-sm text-primary mb-6">
               Turn Signups Into Verified Users
             </div>
-            <h1 className="text-5xl sm:text-6xl md:text-[5rem] font-light tracking-tight text-foreground leading-[1.05]" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-              Get Paid Through{' '}
-              <br />
-              <span className="italic text-primary glow-text">Your</span>{' '}
-              <span className="text-primary glow-text">Waitlist</span>
+            <h1 className="text-4xl sm:text-6xl md:text-[5rem] font-light tracking-tight text-foreground leading-[1.05]" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+              <span className="block whitespace-nowrap">Get Paid Through</span>
+              <span className="block whitespace-nowrap">
+                <span className="italic text-primary glow-text">Your</span>{' '}
+                <span className="text-primary glow-text">Waitlist</span>
+              </span>
             </h1>
 
             <p className="mt-8 text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed mx-auto">
