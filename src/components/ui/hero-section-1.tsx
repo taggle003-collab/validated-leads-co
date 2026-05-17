@@ -27,8 +27,8 @@ export function HeroSection() {
               Turn Signups Into Verified Users
             </div>
             <h1 className="text-4xl sm:text-6xl md:text-[5rem] font-light tracking-tight text-foreground leading-[1.05]" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
-              <span className="block whitespace-nowrap">Get Paid Through</span>
-              <span className="block whitespace-nowrap">
+              <span className="block whitespace-nowrap text-4xl">Get Paid Through</span>
+              <span className="block whitespace-nowrap text-4xl">
                 <span className="italic text-primary glow-text">Your</span>{' '}
                 <span className="text-primary glow-text">Waitlist</span>
               </span>
