@@ -24,7 +24,7 @@ export function HeroSection() {
           
           <div className="relative z-[2] w-full max-w-4xl mx-auto px-6 md:px-10 text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs md:text-sm text-primary mb-6">
-              Stop Collecting Fake Signups
+              Get Paid Through Your Waitlist
             </div>
             <h1 className="text-5xl sm:text-6xl md:text-[5rem] font-light tracking-tight text-foreground leading-[1.05]" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
               Turn Signups Into{' '}
