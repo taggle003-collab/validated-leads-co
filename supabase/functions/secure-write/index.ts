@@ -116,7 +116,9 @@ type Action =
   | { type: "users.listAllWithPlans" }
   // Admin-only: notifications inbox
   | { type: "notifications.listAdmin"; limit?: number }
-  | { type: "notifications.markRead"; id: string };
+  | { type: "notifications.markRead"; id: string }
+  // Admin-only: unified audience emails (newsletter + waitlist + creators)
+  | { type: "audience.listEmails" };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
