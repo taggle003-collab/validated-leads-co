@@ -5,7 +5,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie, Bell, Crown, Infinity as InfinityIcon } from "lucide-react";
+import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie, Bell, Crown, Infinity as InfinityIcon, Mail, Copy, Download, Send } from "lucide-react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import AdminWithdrawalsTab from "@/components/dashboard/AdminWithdrawalsTab";
 import AdminCookiesTab from "@/components/dashboard/AdminCookiesTab";
 import { secureWrite } from "@/lib/secureWrite";
@@ -41,6 +43,17 @@ interface NotificationRow {
   created_at: string;
 }
 
+interface AudienceRow {
+  email: string;
+  sources: string[];
+  newsletter: boolean;
+  newsletter_status?: string;
+  waitlist_projects: { id: string; name: string; plan: string }[];
+  is_creator: boolean;
+  role?: string;
+  first_seen: string;
+}
+
 const AdminPanel = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -49,6 +62,10 @@ const AdminPanel = () => {
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [notifications, setNotifications] = useState<NotificationRow[]>([]);
   const [notifLoading, setNotifLoading] = useState(true);
+  const [audience, setAudience] = useState<AudienceRow[]>([]);
+  const [audienceLoading, setAudienceLoading] = useState(true);
+  const [audienceSearch, setAudienceSearch] = useState("");
+  const [audienceFilter, setAudienceFilter] = useState<"all" | "newsletter" | "waitlist" | "creator">("all");
 
   useEffect(() => {
     (async () => {
@@ -128,6 +145,7 @@ const AdminPanel = () => {
       }
     })();
     loadNotifications();
+    loadAudience();
   }, []);
 
   const loadNotifications = async () => {
@@ -145,6 +163,53 @@ const AdminPanel = () => {
   const markRead = async (id: string) => {
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n)));
     try { await secureWrite({ type: "notifications.markRead", id }); } catch {}
+  };
+
+  const loadAudience = async () => {
+    setAudienceLoading(true);
+    try {
+      const res = await secureWrite<{ rows: AudienceRow[] }>({ type: "audience.listEmails" });
+      setAudience(res.rows || []);
+    } catch (e) {
+      console.error("audience load error", e);
+    } finally {
+      setAudienceLoading(false);
+    }
+  };
+
+  const filteredAudience = audience.filter((a) => {
+    if (audienceFilter === "newsletter" && !a.newsletter) return false;
+    if (audienceFilter === "waitlist" && a.waitlist_projects.length === 0) return false;
+    if (audienceFilter === "creator" && !a.is_creator) return false;
+    const q = audienceSearch.toLowerCase().trim();
+    if (!q) return true;
+    return a.email.toLowerCase().includes(q) ||
+      a.waitlist_projects.some((p) => p.name.toLowerCase().includes(q));
+  });
+
+  const copyEmails = async () => {
+    const text = filteredAudience.map((a) => a.email).join(", ");
+    try { await navigator.clipboard.writeText(text); toast.success(`Copied ${filteredAudience.length} emails`); }
+    catch { toast.error("Copy failed"); }
+  };
+
+  const exportCsv = () => {
+    const header = "email,sources,newsletter,waitlist_projects,is_creator,first_seen\n";
+    const body = filteredAudience.map((a) => [
+      a.email,
+      a.sources.join("|"),
+      a.newsletter ? "yes" : "no",
+      a.waitlist_projects.map((p) => `${p.name}(${p.plan})`).join("|"),
+      a.is_creator ? "yes" : "no",
+      a.first_seen,
+    ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([header + body], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `audience-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const unreadCount = notifications.filter((n) => !n.read_at).length;
@@ -207,6 +272,9 @@ const AdminPanel = () => {
         <TabsList className="bg-secondary w-full overflow-x-auto flex justify-start no-scrollbar">
           <TabsTrigger value="users">Creators</TabsTrigger>
           <TabsTrigger value="projects">All Projects</TabsTrigger>
+          <TabsTrigger value="audience" className="gap-1.5">
+            <Mail className="h-3.5 w-3.5" />Audience
+          </TabsTrigger>
           <TabsTrigger value="notifications" className="gap-1.5">
             <Bell className="h-3.5 w-3.5" />Notifications
             {unreadCount > 0 && (
@@ -295,6 +363,100 @@ const AdminPanel = () => {
             </div>
           </Card>
         </TabsContent>
+
+        <TabsContent value="audience">
+          <Card className="glass rounded-2xl border-border overflow-hidden">
+            <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center justify-between">
+              <div className="flex flex-wrap gap-2 items-center">
+                <Input
+                  placeholder="Search email or project..."
+                  className="bg-secondary border-border w-64"
+                  value={audienceSearch}
+                  onChange={(e) => setAudienceSearch(e.target.value)}
+                />
+                <div className="flex gap-1">
+                  {(["all", "newsletter", "waitlist", "creator"] as const).map((f) => (
+                    <Button
+                      key={f}
+                      size="sm"
+                      variant={audienceFilter === f ? "default" : "outline"}
+                      onClick={() => setAudienceFilter(f)}
+                      className="capitalize"
+                    >
+                      {f}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex gap-2 items-center">
+                <span className="text-xs text-muted-foreground">{filteredAudience.length} / {audience.length}</span>
+                <Button size="sm" variant="outline" onClick={copyEmails} disabled={!filteredAudience.length}>
+                  <Copy className="h-3.5 w-3.5 mr-1.5" />Copy
+                </Button>
+                <Button size="sm" variant="outline" onClick={exportCsv} disabled={!filteredAudience.length}>
+                  <Download className="h-3.5 w-3.5 mr-1.5" />CSV
+                </Button>
+                <Button size="sm" asChild>
+                  <Link to="/dashboard/admin/broadcast">
+                    <Send className="h-3.5 w-3.5 mr-1.5" />Broadcast
+                  </Link>
+                </Button>
+              </div>
+            </div>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Sources</TableHead>
+                    <TableHead>Waitlists</TableHead>
+                    <TableHead>First seen</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {audienceLoading ? (
+                    <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">Loading...</TableCell></TableRow>
+                  ) : filteredAudience.length === 0 ? (
+                    <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">No matches.</TableCell></TableRow>
+                  ) : filteredAudience.slice(0, 500).map((a) => (
+                    <TableRow key={a.email}>
+                      <TableCell className="text-sm font-medium">{a.email}</TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                          {a.newsletter && <Badge className="bg-primary/15 text-primary border-primary/30 text-[10px]">Newsletter</Badge>}
+                          {a.waitlist_projects.length > 0 && <Badge variant="secondary" className="text-[10px]">Waitlist</Badge>}
+                          {a.is_creator && <Badge className="bg-yellow-400/15 text-yellow-300 border-yellow-400/30 text-[10px]">Creator</Badge>}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {a.waitlist_projects.length === 0 ? (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        ) : (
+                          <div className="flex flex-wrap gap-1">
+                            {a.waitlist_projects.map((p, i) => (
+                              <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-secondary border border-border">
+                                {p.name} <span className={p.plan === "paid" ? "text-primary" : "text-muted-foreground"}>({p.plan})</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {a.first_seen ? formatDistanceToNow(new Date(a.first_seen), { addSuffix: true }) : "—"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              {filteredAudience.length > 500 && (
+                <div className="p-3 text-center text-xs text-muted-foreground border-t border-border">
+                  Showing first 500 of {filteredAudience.length}. Use search to narrow down or export CSV.
+                </div>
+              )}
+            </div>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="notifications">
           <Card className="glass rounded-2xl border-border">
             <div className="p-4 border-b border-border flex items-center justify-between">
