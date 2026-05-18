@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Send, Mail, Sparkles, Rocket, Globe, Eye, Code } from "lucide-react";
-import { useState } from "react";
+import { Send, Mail, Sparkles, Rocket, Globe, Eye, Code, Pencil, Plus, X } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { getUserProjects, getProjectEmails } from "@/lib/firestore";
@@ -15,6 +15,47 @@ import { Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { auth } from "@/lib/firebase";
 import { getWaitlistUrl } from "@/lib/customDomain";
+
+type EmailFields = {
+  preheader: string;
+  projectName: string;
+  heading: string;
+  intro: string;
+  paragraphs: string[];
+  cta_label: string;
+  cta_url: string;
+  signoff: string;
+};
+
+const esc = (s: string) =>
+  String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// Mirrors the server template in generate-broadcast-email so the Simple
+// editor stays WYSIWYG with what the recipient receives.
+function buildEmailHtml(f: EmailFields): string {
+  const paragraphs = (f.paragraphs || []).filter((p) => p && p.trim().length > 0);
+  return `
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden">${esc(f.preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0a0a0a;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+  <tr><td align="center">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#111111;border:1px solid #1f1f1f;border-radius:16px;overflow:hidden;">
+      <tr><td style="padding:28px 32px 8px;border-bottom:1px solid #1f1f1f;">
+        <div style="font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#10b981;">${esc(f.projectName)}</div>
+      </td></tr>
+      <tr><td style="padding:32px;">
+        <h1 style="margin:0 0 16px;font-size:26px;line-height:1.25;color:#ffffff;font-weight:700;letter-spacing:-0.01em;">${esc(f.heading)}</h1>
+        <p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#d4d4d4;">${esc(f.intro)}</p>
+        ${paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#a3a3a3;">${esc(p)}</p>`).join("")}
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px;"><tr><td style="border-radius:10px;background:#10b981;">
+          <a href="${esc(f.cta_url)}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:600;color:#0a0a0a;text-decoration:none;border-radius:10px;">${esc(f.cta_label)} →</a>
+        </td></tr></table>
+        <p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:#737373;">Or open this link directly:<br><a href="${esc(f.cta_url)}" style="color:#10b981;text-decoration:none;word-break:break-all;">${esc(f.cta_url)}</a></p>
+        <p style="margin:28px 0 0;font-size:14px;color:#a3a3a3;">${esc(f.signoff)}</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>`.trim();
+}
 
 const EmailsPage = () => {
   const { user, profile } = useAuth();
@@ -26,7 +67,13 @@ const EmailsPage = () => {
   const [sending, setSending] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [generating, setGenerating] = useState(false);
-  const [bodyView, setBodyView] = useState<"preview" | "html">("preview");
+  const [bodyView, setBodyView] = useState<"simple" | "preview" | "html">("simple");
+  const [fields, setFields] = useState<EmailFields | null>(null);
+
+  // Keep the rendered HTML in sync whenever the Simple fields change.
+  useEffect(() => {
+    if (fields) setEmailBody(buildEmailHtml(fields));
+  }, [fields]);
 
   const { data: projects = [] } = useQuery({
     queryKey: ["projects", user?.uid],
@@ -73,7 +120,21 @@ const EmailsPage = () => {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       setEmailSubject(data.subject || "");
-      setEmailBody(data.body_html || "");
+      if (data.fields) {
+        setFields({
+          preheader: data.fields.preheader || "",
+          projectName: data.fields.projectName || currentProjectName,
+          heading: data.fields.heading || "",
+          intro: data.fields.intro || "",
+          paragraphs: Array.isArray(data.fields.paragraphs) ? data.fields.paragraphs : [],
+          cta_label: data.fields.cta_label || "Open",
+          cta_url: data.fields.cta_url || currentProjectUrl,
+          signoff: data.fields.signoff || "",
+        });
+        setBodyView("simple");
+      } else {
+        setEmailBody(data.body_html || "");
+      }
       toast.success("Draft generated — review before sending");
     } catch (err: any) {
       toast.error(err.message || "Failed to generate email");
@@ -108,6 +169,7 @@ const EmailsPage = () => {
       toast.success(`Broadcast sent to ${sent} recipient${sent !== 1 ? "s" : ""}!`);
       setEmailSubject("");
       setEmailBody("");
+      setFields(null);
     } catch (err: any) {
       toast.error(err.message || "Failed to send broadcast");
     } finally {
