@@ -14,6 +14,7 @@ import { usePlanFeatures } from "@/hooks/usePlanFeatures";
 import { Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { auth } from "@/lib/firebase";
+import { getWaitlistUrl } from "@/lib/customDomain";
 
 const EmailsPage = () => {
   const { user, profile } = useAuth();
@@ -41,7 +42,9 @@ const EmailsPage = () => {
     enabled: !!selectedProject,
   });
 
-  const currentProjectName = projects.find((p) => p.id === selectedProject)?.name || "your project";
+  const currentProject = projects.find((p) => p.id === selectedProject);
+  const currentProjectName = currentProject?.name || "your project";
+  const currentProjectUrl = currentProject ? getWaitlistUrl(currentProject.slug || currentProject.id) : "";
 
   const generateWithAI = async (preset: "early-launch" | "public-launch" | "custom") => {
     if (preset === "custom" && !aiPrompt.trim()) {
@@ -60,6 +63,7 @@ const EmailsPage = () => {
         body: {
           prompt: aiPrompt,
           projectName: currentProjectName,
+          projectUrl: currentProjectUrl,
           audience: preset === "early-launch" ? "paid" : preset === "public-launch" ? "free" : emailTarget,
           preset,
         },

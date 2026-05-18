@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const prompt = (body?.prompt || "").toString().trim();
     const projectName = (body?.projectName || "your project").toString().slice(0, 120);
+    const projectUrl = (body?.projectUrl || "").toString().slice(0, 500);
     const audience = (body?.audience || "all").toString();
     const preset = (body?.preset || "custom").toString(); // "early-launch" | "public-launch" | "custom"
     const tone = (body?.tone || "friendly and concise").toString().slice(0, 80);
@@ -54,6 +55,12 @@ Deno.serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) return json(500, { error: "LOVABLE_API_KEY not configured" });
 
+    const ctaUrl = projectUrl || "https://www.useroath.com";
+    const ctaLabel =
+      preset === "early-launch" ? "Access your early invite" :
+      preset === "public-launch" ? "Try it now" :
+      "Open the project";
+
     const audienceLine =
       audience === "paid"
         ? "These are PAID early-access subscribers who paid $1 to get priority access. Treat them as VIPs — they get the product FIRST, before the public launch."
@@ -63,37 +70,52 @@ Deno.serve(async (req) => {
 
     const presetLine =
       preset === "early-launch"
-        ? "Purpose: announce EARLY LAUNCH to paid users. Make them feel exclusive, include the access link/instructions placeholder [ACCESS_LINK], thank them for their early support."
+        ? "Purpose: announce EARLY LAUNCH to paid users. Make them feel exclusive, thank them for backing the project with $1, and drive them to the access link."
         : preset === "public-launch"
-        ? "Purpose: announce PUBLIC LAUNCH to free waitlist users. Build excitement, include the launch link placeholder [LAUNCH_LINK], invite them to try it now."
+        ? "Purpose: announce PUBLIC LAUNCH to free waitlist users. Build excitement and drive them to try the product."
         : `Purpose: custom broadcast. User instructions: ${prompt}`;
 
+    // Pre-built premium HTML shell. The AI only writes the COPY (heading,
+    // intro paragraph, body paragraphs, CTA label). We assemble the final
+    // HTML server-side so links, branding and styling are always correct.
     const system = `You are an expert email copywriter for waitlist creators.
-Write a single broadcast email for the project "${projectName}".
+Project name: "${projectName}".
 ${audienceLine}
 ${presetLine}
 Tone: ${tone}.
 
+You MUST return ONLY structured JSON via the compose_email tool with these fields:
+- subject: a short, catchy subject line (under 70 chars). No emoji spam, max 1 emoji.
+- preheader: a single-line preview snippet (80–110 chars) that previews the email in the inbox.
+- heading: a punchy headline shown at the top of the email (under 60 chars).
+- intro: a 1–2 sentence opener that hooks the reader (plain text, no HTML).
+- paragraphs: an array of 2–3 short body paragraphs (plain text, no HTML). No greetings like "Hey there" in these — the heading + intro already greets.
+- cta_label: 2–4 words for the call-to-action button (e.g. "Get early access", "Try it now").
+- signoff: a short warm signoff like "— The {ProjectName} team".
+
 Hard rules:
-- Output valid HTML for the email body only (no <html>/<head>/<body> wrapper).
-- Use simple inline-friendly tags: <p>, <h2>, <ul>, <li>, <strong>, <a>.
-- Keep it between 80 and 250 words.
-- No placeholders like {{name}} unless the user asked. Use [ACCESS_LINK] / [LAUNCH_LINK] only where relevant.
-- Do NOT include unsubscribe footer — the system adds one.
-- End with a clear single call-to-action.`;
+- NEVER include URLs, links, [ACCESS_LINK], [LAUNCH_LINK], or any href in any field. The system adds the real link to the CTA button.
+- NEVER include HTML tags in any field. Plain text only.
+- NEVER include unsubscribe text. The system adds it.
+- Keep total body under 180 words.`;
 
     const tool = {
       type: "function",
       function: {
         name: "compose_email",
-        description: "Return the broadcast email.",
+        description: "Return the structured copy for the broadcast email.",
         parameters: {
           type: "object",
           properties: {
-            subject: { type: "string", description: "Catchy subject line under 70 chars." },
-            body_html: { type: "string", description: "Email body HTML, 80-250 words." },
+            subject:    { type: "string" },
+            preheader:  { type: "string" },
+            heading:    { type: "string" },
+            intro:      { type: "string" },
+            paragraphs: { type: "array", items: { type: "string" } },
+            cta_label:  { type: "string" },
+            signoff:    { type: "string" },
           },
-          required: ["subject", "body_html"],
+          required: ["subject", "preheader", "heading", "intro", "paragraphs", "cta_label", "signoff"],
           additionalProperties: false,
         },
       },
@@ -133,10 +155,49 @@ Hard rules:
       return json(500, { error: "AI returned invalid JSON" });
     }
 
-    return json(200, {
-      subject: String(parsed.subject || "").slice(0, 140),
-      body_html: String(parsed.body_html || ""),
-    });
+    // Sanitize: strip any stray HTML / link placeholders the model might have leaked.
+    const clean = (s: unknown) =>
+      String(s ?? "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/\[(ACCESS|LAUNCH)_LINK\]/gi, "")
+        .trim();
+    const esc = (s: string) =>
+      s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    const subject   = clean(parsed.subject).slice(0, 140) || `News from ${projectName}`;
+    const preheader = clean(parsed.preheader).slice(0, 140);
+    const heading   = clean(parsed.heading).slice(0, 120) || `Big news from ${projectName}`;
+    const intro     = clean(parsed.intro).slice(0, 400);
+    const paragraphs: string[] = Array.isArray(parsed.paragraphs)
+      ? parsed.paragraphs.map((p: unknown) => clean(p)).filter(Boolean).slice(0, 4)
+      : [];
+    const ctaLabelOut = clean(parsed.cta_label).slice(0, 40) || ctaLabel;
+    const signoff   = clean(parsed.signoff).slice(0, 120) || `— The ${projectName} team`;
+
+    // Premium, dark-emerald branded HTML email (matches UserOath brand).
+    const bodyHtml = `
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0a0a0a;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+  <tr><td align="center">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#111111;border:1px solid #1f1f1f;border-radius:16px;overflow:hidden;">
+      <tr><td style="padding:28px 32px 8px;border-bottom:1px solid #1f1f1f;">
+        <div style="font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#10b981;">${esc(projectName)}</div>
+      </td></tr>
+      <tr><td style="padding:32px;">
+        <h1 style="margin:0 0 16px;font-size:26px;line-height:1.25;color:#ffffff;font-weight:700;letter-spacing:-0.01em;">${esc(heading)}</h1>
+        <p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#d4d4d4;">${esc(intro)}</p>
+        ${paragraphs.map(p => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#a3a3a3;">${esc(p)}</p>`).join("")}
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px;"><tr><td style="border-radius:10px;background:#10b981;">
+          <a href="${esc(ctaUrl)}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:600;color:#0a0a0a;text-decoration:none;border-radius:10px;">${esc(ctaLabelOut)} →</a>
+        </td></tr></table>
+        <p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:#737373;">Or open this link directly:<br><a href="${esc(ctaUrl)}" style="color:#10b981;text-decoration:none;word-break:break-all;">${esc(ctaUrl)}</a></p>
+        <p style="margin:28px 0 0;font-size:14px;color:#a3a3a3;">${esc(signoff)}</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>`.trim();
+
+    return json(200, { subject, body_html: bodyHtml });
   } catch (e) {
     console.error("generate-broadcast-email error", e);
     return json(500, { error: e instanceof Error ? e.message : "Unknown error" });
