@@ -197,7 +197,20 @@ Hard rules:
   </td></tr>
 </table>`.trim();
 
-    return json(200, { subject, body_html: bodyHtml });
+    return json(200, {
+      subject,
+      body_html: bodyHtml,
+      fields: {
+        preheader,
+        projectName,
+        heading,
+        intro,
+        paragraphs,
+        cta_label: ctaLabelOut,
+        cta_url: ctaUrl,
+        signoff,
+      },
+    });
   } catch (e) {
     console.error("generate-broadcast-email error", e);
     return json(500, { error: e instanceof Error ? e.message : "Unknown error" });
