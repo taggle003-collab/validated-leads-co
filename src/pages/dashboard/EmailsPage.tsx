@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { Send, Mail, Sparkles, Rocket, Globe } from "lucide-react";
 import { useState } from "react";
+import { Eye, Code } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { getUserProjects, getProjectEmails } from "@/lib/firestore";
@@ -26,6 +27,7 @@ const EmailsPage = () => {
   const [sending, setSending] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [bodyView, setBodyView] = useState<"preview" | "html">("preview");
 
   const { data: projects = [] } = useQuery({
     queryKey: ["projects", user?.uid],
@@ -234,8 +236,45 @@ const EmailsPage = () => {
 
         {/* Body */}
         <div>
-          <label className="text-sm font-medium mb-1.5 block">Body (HTML supported)</label>
-          <Textarea placeholder="Write your email content..." rows={6} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} className="bg-secondary border-border" />
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-sm font-medium">Body</label>
+            <div className="inline-flex rounded-md border border-border overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setBodyView("preview")}
+                className={`px-2.5 py-1 text-xs inline-flex items-center gap-1 ${bodyView === "preview" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+              >
+                <Eye className="h-3 w-3" /> Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => setBodyView("html")}
+                className={`px-2.5 py-1 text-xs inline-flex items-center gap-1 ${bodyView === "html" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+              >
+                <Code className="h-3 w-3" /> HTML
+              </button>
+            </div>
+          </div>
+          {bodyView === "preview" ? (
+            emailBody ? (
+              <div className="rounded-md border border-border bg-white overflow-hidden">
+                <iframe
+                  title="Email preview"
+                  srcDoc={emailBody}
+                  className="w-full"
+                  style={{ height: 520, border: 0, background: "#fff" }}
+                  sandbox=""
+                />
+              </div>
+            ) : (
+              <div className="rounded-md border border-dashed border-border bg-secondary/30 p-8 text-center text-sm text-muted-foreground">
+                Generate a draft with AI or paste HTML to see the preview here.
+              </div>
+            )
+          ) : (
+            <Textarea placeholder="Write your email content (HTML supported)..." rows={10} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} className="bg-secondary border-border font-mono text-xs" />
+          )}
+          <p className="text-[11px] text-muted-foreground mt-1.5">Preview shows how recipients will see this email. Switch to HTML to edit.</p>
         </div>
 
         <Button
