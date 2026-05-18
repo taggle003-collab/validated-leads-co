@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Send, Mail } from "lucide-react";
+import { Send, Mail, Sparkles, Rocket, Globe } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePlanFeatures } from "@/hooks/usePlanFeatures";
 import { Lock } from "lucide-react";
 import { Link } from "react-router-dom";
+import { auth } from "@/lib/firebase";
 
 const EmailsPage = () => {
   const { user, profile } = useAuth();
@@ -22,6 +23,8 @@ const EmailsPage = () => {
   const [emailSubject, setEmailSubject] = useState("");
   const [emailBody, setEmailBody] = useState("");
   const [sending, setSending] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [generating, setGenerating] = useState(false);
 
   const { data: projects = [] } = useQuery({
     queryKey: ["projects", user?.uid],
@@ -37,6 +40,42 @@ const EmailsPage = () => {
     },
     enabled: !!selectedProject,
   });
+
+  const currentProjectName = projects.find((p) => p.id === selectedProject)?.name || "your project";
+
+  const generateWithAI = async (preset: "early-launch" | "public-launch" | "custom") => {
+    if (preset === "custom" && !aiPrompt.trim()) {
+      toast.error("Describe what the email should say");
+      return;
+    }
+    if (preset === "early-launch") setEmailTarget("paid");
+    if (preset === "public-launch") setEmailTarget("free");
+
+    setGenerating(true);
+    try {
+      const fbUser = auth.currentUser;
+      if (!fbUser) throw new Error("Sign in required");
+      const idToken = await fbUser.getIdToken();
+      const { data, error } = await supabase.functions.invoke("generate-broadcast-email", {
+        body: {
+          prompt: aiPrompt,
+          projectName: currentProjectName,
+          audience: preset === "early-launch" ? "paid" : preset === "public-launch" ? "free" : emailTarget,
+          preset,
+        },
+        headers: { "x-firebase-token": idToken },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setEmailSubject(data.subject || "");
+      setEmailBody(data.body_html || "");
+      toast.success("Draft generated — review before sending");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to generate email");
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const handleSend = async () => {
     if (!planFeatures.canBroadcastEmails) {
@@ -112,6 +151,60 @@ const EmailsPage = () => {
               ))}
             </SelectContent>
           </Select>
+        </div>
+
+        {/* Launch presets */}
+        <div className="rounded-xl border border-border bg-secondary/30 p-3 sm:p-4 space-y-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-primary" />
+            <p className="text-sm font-medium">Quick launches</p>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Send early access to paid users first, then announce the public launch to free users.
+          </p>
+          <div className="grid sm:grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="justify-start gap-2 border-yellow-400/40 hover:bg-yellow-400/10"
+              disabled={generating || !selectedProject}
+              onClick={() => generateWithAI("early-launch")}
+            >
+              <Rocket className="h-4 w-4 text-yellow-400" />
+              <span className="text-xs">Early launch → Paid users</span>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="justify-start gap-2 border-primary/40 hover:bg-primary/10"
+              disabled={generating || !selectedProject}
+              onClick={() => generateWithAI("public-launch")}
+            >
+              <Globe className="h-4 w-4 text-primary" />
+              <span className="text-xs">Public launch → Free users</span>
+            </Button>
+          </div>
+
+          <div className="pt-2 space-y-2">
+            <label className="text-xs font-medium text-muted-foreground">Or describe a custom email</label>
+            <Textarea
+              placeholder="e.g. Tease a new feature dropping next week and ask for feedback"
+              rows={2}
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+              className="bg-background border-border text-sm"
+            />
+            <Button
+              size="sm"
+              variant="secondary"
+              className="gap-2"
+              disabled={generating || !selectedProject}
+              onClick={() => generateWithAI("custom")}
+            >
+              <Sparkles className="h-4 w-4" />
+              {generating ? "Writing..." : "Write with AI"}
+            </Button>
+          </div>
         </div>
 
         {/* Target audience */}
