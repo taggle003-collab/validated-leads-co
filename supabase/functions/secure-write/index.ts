@@ -116,7 +116,9 @@ type Action =
   | { type: "users.listAllWithPlans" }
   // Admin-only: notifications inbox
   | { type: "notifications.listAdmin"; limit?: number }
-  | { type: "notifications.markRead"; id: string };
+  | { type: "notifications.markRead"; id: string }
+  // Admin-only: unified audience emails (newsletter + waitlist + creators)
+  | { type: "audience.listEmails" };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -525,6 +527,73 @@ Deno.serve(async (req) => {
           .eq("id", action.id);
         if (error) return json(400, { error: error.message });
         return json(200, { ok: true });
+      }
+
+      case "audience.listEmails": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const [
+          { data: newsletter },
+          { data: signups },
+          { data: projects },
+          { data: creators },
+        ] = await Promise.all([
+          db.from("newsletter_subscribers").select("email,status,source,created_at"),
+          db.from("waitlist_signups").select("email,plan,project_id,created_at"),
+          db.from("projects").select("id,name"),
+          db.from("user_roles").select("email,role,created_at"),
+        ]);
+        const projMap = new Map<string, string>((projects || []).map((p: any) => [p.id, p.name]));
+        type Row = {
+          email: string;
+          sources: string[];
+          newsletter: boolean;
+          newsletter_status?: string;
+          waitlist_projects: { id: string; name: string; plan: string }[];
+          is_creator: boolean;
+          role?: string;
+          first_seen: string;
+        };
+        const map = new Map<string, Row>();
+        const touch = (rawEmail: string, created: string): Row | null => {
+          const email = (rawEmail || "").trim().toLowerCase();
+          if (!email) return null;
+          let r = map.get(email);
+          if (!r) {
+            r = { email, sources: [], newsletter: false, waitlist_projects: [], is_creator: false, first_seen: created };
+            map.set(email, r);
+          }
+          if (created && (!r.first_seen || new Date(created) < new Date(r.first_seen))) r.first_seen = created;
+          return r;
+        };
+        for (const n of newsletter || []) {
+          const r = touch(n.email, n.created_at);
+          if (!r) continue;
+          r.newsletter = n.status === "active";
+          r.newsletter_status = n.status;
+          if (!r.sources.includes("newsletter")) r.sources.push("newsletter");
+        }
+        for (const s of signups || []) {
+          const r = touch(s.email, s.created_at);
+          if (!r) continue;
+          r.waitlist_projects.push({
+            id: s.project_id,
+            name: projMap.get(s.project_id) || "Unknown",
+            plan: s.plan || "free",
+          });
+          if (!r.sources.includes("waitlist")) r.sources.push("waitlist");
+        }
+        for (const c of creators || []) {
+          if (!c.email) continue;
+          const r = touch(c.email, c.created_at);
+          if (!r) continue;
+          r.is_creator = true;
+          r.role = c.role;
+          if (!r.sources.includes("creator")) r.sources.push("creator");
+        }
+        const rows = Array.from(map.values()).sort(
+          (a, b) => new Date(b.first_seen).getTime() - new Date(a.first_seen).getTime(),
+        );
+        return json(200, { rows, total: rows.length });
       }
 
       case "cookies.overview": {
