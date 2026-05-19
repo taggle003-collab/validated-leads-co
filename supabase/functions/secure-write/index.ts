@@ -89,6 +89,8 @@ type Action =
   | { type: "blog.update"; postId: string; payload: Record<string, unknown> }
   | { type: "blog.delete"; postId: string }
   | { type: "blog.uploadCover"; fileBase64: string; contentType: string; ext: string }
+  | { type: "blog.listAll" }
+  | { type: "blog.getById"; postId: string }
   // Signups (project owner / admin)
   | { type: "signups.listByProject"; projectId: string }
   | { type: "signups.listMine" }
