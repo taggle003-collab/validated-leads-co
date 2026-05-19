@@ -300,6 +300,27 @@ Deno.serve(async (req) => {
         return json(200, { id: data.id });
       }
 
+      case "blog.listAll": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const { data, error } = await db
+          .from("blog_posts")
+          .select("*")
+          .order("updated_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "blog.getById": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const { data, error } = await db
+          .from("blog_posts")
+          .select("*")
+          .eq("id", action.postId)
+          .maybeSingle();
+        if (error) return json(400, { error: error.message });
+        return json(200, { row: data });
+      }
+
       case "blog.update": {
         if (!isAdmin) return json(403, { error: "Admin only" });
         const { error } = await db.from("blog_posts").update(action.payload as any).eq("id", action.postId);
