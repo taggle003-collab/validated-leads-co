@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie, Bell, Crown, Infinity as InfinityIcon, Mail, Copy, Download, Send } from "lucide-react";
+import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie, Bell, Crown, Infinity as InfinityIcon, Mail, Copy, Download, Send, MessageSquare, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import AdminWithdrawalsTab from "@/components/dashboard/AdminWithdrawalsTab";
@@ -13,6 +13,10 @@ import AdminCookiesTab from "@/components/dashboard/AdminCookiesTab";
 import { secureWrite } from "@/lib/secureWrite";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 
 interface UserRow {
   user_id: string;
@@ -54,6 +58,18 @@ interface AudienceRow {
   first_seen: string;
 }
 
+interface FeedbackAdminRow {
+  id: string;
+  user_id: string | null;
+  user_email: string | null;
+  category: string;
+  message: string;
+  status: string;
+  admin_response: string | null;
+  responded_at: string | null;
+  created_at: string;
+}
+
 const AdminPanel = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -66,6 +82,11 @@ const AdminPanel = () => {
   const [audienceLoading, setAudienceLoading] = useState(true);
   const [audienceSearch, setAudienceSearch] = useState("");
   const [audienceFilter, setAudienceFilter] = useState<"all" | "newsletter" | "waitlist" | "creator">("all");
+  const [feedback, setFeedback] = useState<FeedbackAdminRow[]>([]);
+  const [feedbackLoading, setFeedbackLoading] = useState(true);
+  const [feedbackFilter, setFeedbackFilter] = useState<"all" | "open" | "in_progress" | "resolved" | "closed">("all");
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
