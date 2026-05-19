@@ -22,6 +22,7 @@ const ProjectDetailPage = lazy(() => import("./pages/dashboard/ProjectDetailPage
 const CustomDomainPage = lazy(() => import("./pages/dashboard/CustomDomainPage"));
 const WaitlistUsersPage = lazy(() => import("./pages/dashboard/WaitlistUsersPage"));
 const EmailsPage = lazy(() => import("./pages/dashboard/EmailsPage"));
+const FeedbackPage = lazy(() => import("./pages/dashboard/FeedbackPage"));
 const AnalyticsPage = lazy(() => import("./pages/dashboard/AnalyticsPage"));
 const PaymentsPage = lazy(() => import("./pages/dashboard/PaymentsPage"));
 const WithdrawalsPage = lazy(() => import("./pages/dashboard/WithdrawalsPage"));
@@ -160,6 +161,7 @@ const App = () => (
               <Route path="projects/:id/domains" element={<CustomDomainPage />} />
               <Route path="users" element={<WaitlistUsersPage />} />
               <Route path="emails" element={<EmailsPage />} />
+              <Route path="feedback" element={<FeedbackPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="payments" element={<PaymentsPage />} />
               <Route path="withdrawals" element={<WithdrawalsPage />} />
