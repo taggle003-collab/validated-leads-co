@@ -167,6 +167,7 @@ const AdminPanel = () => {
     })();
     loadNotifications();
     loadAudience();
+    loadFeedback();
   }, []);
 
   const loadNotifications = async () => {
