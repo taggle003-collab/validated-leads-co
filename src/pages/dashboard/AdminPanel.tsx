@@ -234,6 +234,42 @@ const AdminPanel = () => {
     URL.revokeObjectURL(url);
   };
 
+  const loadFeedback = async () => {
+    setFeedbackLoading(true);
+    try {
+      const res = await secureWrite<{ rows: FeedbackAdminRow[] }>({ type: "feedback.listAll" });
+      setFeedback(res.rows || []);
+    } catch (e) {
+      console.error("feedback load error", e);
+    } finally {
+      setFeedbackLoading(false);
+    }
+  };
+
+  const filteredFeedback = feedback.filter((f) =>
+    feedbackFilter === "all" ? true : f.status === feedbackFilter
+  );
+  const openFeedbackCount = feedback.filter((f) => f.status === "open").length;
+
+  const respondFeedback = async (id: string, opts: { reply?: string; status?: string }) => {
+    setSavingId(id);
+    try {
+      await secureWrite({
+        type: "feedback.respond",
+        id,
+        admin_response: opts.reply,
+        status: opts.status,
+      });
+      toast.success("Saved");
+      setReplyDrafts((prev) => ({ ...prev, [id]: "" }));
+      await loadFeedback();
+    } catch (e: any) {
+      toast.error(e.message || "Failed");
+    } finally {
+      setSavingId(null);
+    }
+  };
+
   const unreadCount = notifications.filter((n) => !n.read_at).length;
 
   const platformStats = [
