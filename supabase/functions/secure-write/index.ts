@@ -89,6 +89,8 @@ type Action =
   | { type: "blog.update"; postId: string; payload: Record<string, unknown> }
   | { type: "blog.delete"; postId: string }
   | { type: "blog.uploadCover"; fileBase64: string; contentType: string; ext: string }
+  | { type: "blog.listAll" }
+  | { type: "blog.getById"; postId: string }
   // Signups (project owner / admin)
   | { type: "signups.listByProject"; projectId: string }
   | { type: "signups.listMine" }
@@ -296,6 +298,27 @@ Deno.serve(async (req) => {
           .single();
         if (error) return json(400, { error: error.message });
         return json(200, { id: data.id });
+      }
+
+      case "blog.listAll": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const { data, error } = await db
+          .from("blog_posts")
+          .select("*")
+          .order("updated_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "blog.getById": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const { data, error } = await db
+          .from("blog_posts")
+          .select("*")
+          .eq("id", action.postId)
+          .maybeSingle();
+        if (error) return json(400, { error: error.message });
+        return json(200, { row: data });
       }
 
       case "blog.update": {

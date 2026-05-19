@@ -65,12 +65,8 @@ export const listPublishedPosts = async (): Promise<BlogPost[]> => {
 };
 
 export const listAllPosts = async (): Promise<BlogPost[]> => {
-  const { data, error } = await supabase
-    .from("blog_posts")
-    .select("*")
-    .order("updated_at", { ascending: false });
-  if (error) throw error;
-  return (data || []).map(rowToPost);
+  const res = await secureWrite<{ rows: any[] }>({ type: "blog.listAll" });
+  return (res.rows || []).map(rowToPost);
 };
 
 export const getPostBySlug = async (slug: string): Promise<BlogPost | null> => {
@@ -84,13 +80,8 @@ export const getPostBySlug = async (slug: string): Promise<BlogPost | null> => {
 };
 
 export const getPostById = async (id: string): Promise<BlogPost | null> => {
-  const { data, error } = await supabase
-    .from("blog_posts")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
-  if (error) throw error;
-  return data ? rowToPost(data) : null;
+  const res = await secureWrite<{ row: any | null }>({ type: "blog.getById", postId: id });
+  return res.row ? rowToPost(res.row) : null;
 };
 
 export interface BlogPostInput {
