@@ -564,6 +564,86 @@ const AdminPanel = () => {
         <TabsContent value="withdrawals">
           <AdminWithdrawalsTab />
         </TabsContent>
+        <TabsContent value="feedback">
+          <Card className="glass rounded-2xl border-border">
+            <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center justify-between">
+              <div className="flex gap-1 flex-wrap">
+                {(["all", "open", "in_progress", "resolved", "closed"] as const).map((f) => (
+                  <Button
+                    key={f}
+                    size="sm"
+                    variant={feedbackFilter === f ? "default" : "outline"}
+                    onClick={() => setFeedbackFilter(f)}
+                    className="capitalize"
+                  >
+                    {f.replace("_", " ")}
+                  </Button>
+                ))}
+              </div>
+              <Button size="sm" variant="outline" onClick={loadFeedback} disabled={feedbackLoading}>
+                Refresh
+              </Button>
+            </div>
+            <div className="divide-y divide-border">
+              {feedbackLoading ? (
+                <div className="p-8 text-center text-sm text-muted-foreground">Loading…</div>
+              ) : filteredFeedback.length === 0 ? (
+                <div className="p-8 text-center text-sm text-muted-foreground">No feedback in this view.</div>
+              ) : filteredFeedback.map((f) => (
+                <div key={f.id} className="p-4 space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="outline" className="text-[10px] capitalize">{f.category}</Badge>
+                    <Badge variant="outline" className="text-[10px] capitalize">{f.status.replace("_", " ")}</Badge>
+                    <span className="text-xs text-muted-foreground">{f.user_email || f.user_id?.slice(0, 12) || "anon"}</span>
+                    <span className="text-[11px] text-muted-foreground ml-auto">
+                      {formatDistanceToNow(new Date(f.created_at), { addSuffix: true })}
+                    </span>
+                  </div>
+                  <p className="text-sm whitespace-pre-wrap">{f.message}</p>
+                  {f.admin_response && (
+                    <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+                      <div className="text-[11px] text-primary mb-1">Team reply</div>
+                      <p className="text-sm whitespace-pre-wrap">{f.admin_response}</p>
+                    </div>
+                  )}
+                  <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                    <Textarea
+                      placeholder={f.admin_response ? "Update reply…" : "Write a reply to the user…"}
+                      value={replyDrafts[f.id] ?? ""}
+                      onChange={(e) => setReplyDrafts((p) => ({ ...p, [f.id]: e.target.value }))}
+                      rows={2}
+                      className="bg-secondary border-border resize-none flex-1"
+                    />
+                    <div className="flex flex-col gap-2">
+                      <Select
+                        value={f.status}
+                        onValueChange={(v) => respondFeedback(f.id, { status: v })}
+                      >
+                        <SelectTrigger className="w-40 bg-secondary border-border h-9 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="open">Open</SelectItem>
+                          <SelectItem value="in_progress">In progress</SelectItem>
+                          <SelectItem value="resolved">Resolved</SelectItem>
+                          <SelectItem value="closed">Closed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        size="sm"
+                        disabled={savingId === f.id || !(replyDrafts[f.id] || "").trim()}
+                        onClick={() => respondFeedback(f.id, { reply: replyDrafts[f.id], status: f.status === "open" ? "in_progress" : f.status })}
+                      >
+                        {savingId === f.id ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Send className="h-4 w-4 mr-1.5" />}
+                        Reply
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </TabsContent>
         <TabsContent value="cookies">
           <AdminCookiesTab />
         </TabsContent>
