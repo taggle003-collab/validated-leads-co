@@ -333,6 +333,12 @@ const AdminPanel = () => {
           <TabsTrigger value="audience" className="gap-1.5">
             <Mail className="h-3.5 w-3.5" />Audience
           </TabsTrigger>
+          <TabsTrigger value="feedback" className="gap-1.5">
+            <MessageSquare className="h-3.5 w-3.5" />Feedback
+            {openFeedbackCount > 0 && (
+              <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-primary text-primary-foreground text-[10px] font-semibold px-1">{openFeedbackCount}</span>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="notifications" className="gap-1.5">
             <Bell className="h-3.5 w-3.5" />Notifications
             {unreadCount > 0 && (
