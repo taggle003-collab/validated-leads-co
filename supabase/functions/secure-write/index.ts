@@ -312,6 +312,35 @@ Deno.serve(async (req) => {
         return json(200, { ok: true });
       }
 
+      case "blog.uploadCover": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const a = action as Extract<Action, { type: "blog.uploadCover" }>;
+        const allowed = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+        const allowedExt = ["png", "jpg", "jpeg", "webp", "gif"];
+        if (!allowed.includes(a.contentType)) return json(400, { error: "Unsupported type" });
+        const ext = (a.ext || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!allowedExt.includes(ext)) return json(400, { error: "Unsupported extension" });
+        if (typeof a.fileBase64 !== "string" || a.fileBase64.length === 0) {
+          return json(400, { error: "Missing file" });
+        }
+        let bytes: Uint8Array;
+        try {
+          const bin = atob(a.fileBase64);
+          bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } catch {
+          return json(400, { error: "Invalid file encoding" });
+        }
+        if (bytes.byteLength > 5 * 1024 * 1024) return json(400, { error: "File too large (5MB max)" });
+        const path = `covers/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error: upErr } = await db.storage
+          .from("blog-images")
+          .upload(path, bytes, { contentType: a.contentType, upsert: false });
+        if (upErr) return json(400, { error: upErr.message });
+        const { data: pub } = db.storage.from("blog-images").getPublicUrl(path);
+        return json(200, { url: pub.publicUrl, path });
+      }
+
       case "domain.listByProject": {
         const { data: proj } = await db
           .from("projects").select("user_id").eq("id", action.projectId).maybeSingle();
