@@ -695,6 +695,8 @@ Deno.serve(async (req) => {
       default:
         return json(400, { error: "Unknown action type" });
     }
+
+      // (cases below are reachable via early `return`s — placeholder to keep TS happy)
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Unknown error";
     console.error("secure-write error:", msg);
