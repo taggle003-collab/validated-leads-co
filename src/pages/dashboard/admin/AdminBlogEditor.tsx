@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { ArrowLeft, Save, Eye, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Eye, Sparkles, Loader2, Upload, X } from "lucide-react";
 import RichTextEditor from "@/components/dashboard/RichTextEditor";
 import {
   createPost, getPostById, slugify, updatePost,
@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { auth } from "@/lib/firebase";
+import { secureWrite } from "@/lib/secureWrite";
 
 const AdminBlogEditor = () => {
   const { id } = useParams<{ id: string }>();
@@ -35,6 +36,7 @@ const AdminBlogEditor = () => {
   const [original, setOriginal] = useState<BlogPost | null>(null);
   const [aiTopic, setAiTopic] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
 
   useEffect(() => {
     if (isNew) return;
@@ -92,6 +94,39 @@ const AdminBlogEditor = () => {
       toast.error(e?.message || "Failed to generate post", { id: t });
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleCoverUpload = async (file: File) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image too large (max 5MB)");
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please pick an image file");
+      return;
+    }
+    setUploadingCover(true);
+    try {
+      const buf = await file.arrayBuffer();
+      let binary = "";
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      const base64 = btoa(binary);
+      const ext = (file.name.split(".").pop() || "png").toLowerCase();
+      const res = await secureWrite<{ url: string }>({
+        type: "blog.uploadCover",
+        fileBase64: base64,
+        contentType: file.type,
+        ext,
+      });
+      setCoverImageUrl(res.url);
+      toast.success("Cover uploaded");
+    } catch (e: any) {
+      toast.error(e?.message || "Upload failed");
+    } finally {
+      setUploadingCover(false);
     }
   };
 
@@ -235,13 +270,54 @@ const AdminBlogEditor = () => {
               />
             </div>
             <div>
-              <Label>Cover image URL</Label>
-              <Input
-                value={coverImageUrl}
-                onChange={(e) => setCoverImageUrl(e.target.value)}
-                placeholder="https://…"
-                className="bg-secondary border-border mt-1.5"
-              />
+              <Label>Cover image</Label>
+              <p className="text-[11px] text-muted-foreground mt-1 mb-2">
+                Upload a JPG, PNG, WebP or GIF (max 5MB). Used for the article header and og:image — boosts SEO &amp; social previews on useroath.com.
+              </p>
+              {coverImageUrl ? (
+                <div className="space-y-2">
+                  <div className="relative rounded-lg overflow-hidden border border-border">
+                    <img src={coverImageUrl} alt="Cover preview" className="w-full h-32 object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setCoverImageUrl("")}
+                      className="absolute top-1.5 right-1.5 h-7 w-7 rounded-full bg-background/80 backdrop-blur border border-border flex items-center justify-center hover:bg-background"
+                      aria-label="Remove cover"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <label className="flex items-center justify-center gap-2 text-xs cursor-pointer rounded-lg border border-dashed border-border bg-secondary/40 py-2 hover:bg-secondary transition-colors">
+                    {uploadingCover ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                    <span>{uploadingCover ? "Uploading…" : "Replace image"}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      className="hidden"
+                      disabled={uploadingCover}
+                      onChange={(e) => { const f = e.target.files?.[0]; if (f) handleCoverUpload(f); e.target.value = ""; }}
+                    />
+                  </label>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center gap-2 cursor-pointer rounded-xl border border-dashed border-border bg-secondary/40 py-8 hover:bg-secondary transition-colors">
+                  {uploadingCover ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                  ) : (
+                    <Upload className="h-5 w-5 text-muted-foreground" />
+                  )}
+                  <span className="text-xs text-muted-foreground">
+                    {uploadingCover ? "Uploading…" : "Click to upload cover image"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    disabled={uploadingCover}
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleCoverUpload(f); e.target.value = ""; }}
+                  />
+                </label>
+              )}
             </div>
             <div>
               <Label>Schedule publish (optional)</Label>

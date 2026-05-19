@@ -46,6 +46,27 @@ const BlogPost = () => {
       document.head.appendChild(canonical);
     }
     canonical.setAttribute("href", `https://useroath.com/blog/${post.slug}`);
+
+    const setMeta = (selector: string, attr: string, name: string, content: string) => {
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute(attr, name);
+        document.head.appendChild(el);
+      }
+      el.setAttribute("content", content);
+    };
+    const url = `https://useroath.com/blog/${post.slug}`;
+    const image = post.coverImageUrl || "https://useroath.com/og-image.png";
+    setMeta('meta[property="og:title"]', "property", "og:title", post.title);
+    setMeta('meta[property="og:description"]', "property", "og:description", post.excerpt || post.title);
+    setMeta('meta[property="og:type"]', "property", "og:type", "article");
+    setMeta('meta[property="og:url"]', "property", "og:url", url);
+    setMeta('meta[property="og:image"]', "property", "og:image", image);
+    setMeta('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
+    setMeta('meta[name="twitter:title"]', "name", "twitter:title", post.title);
+    setMeta('meta[name="twitter:description"]', "name", "twitter:description", post.excerpt || post.title);
+    setMeta('meta[name="twitter:image"]', "name", "twitter:image", image);
   }, [post]);
 
   if (loading) {
