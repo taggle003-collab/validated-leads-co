@@ -38,7 +38,20 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
         getProject(projectId).catch(() => null),
         getProjectBySlug(projectId).catch(() => null),
       ]);
-      const resolvedProject = byId || bySlug;
+      let resolvedProject = byId || bySlug;
+
+      // Demo waitlist override — always present as UserOath, regardless of
+      // whatever document happens to live in the demo Firestore record.
+      if (projectId === "demo" && resolvedProject) {
+        resolvedProject = {
+          ...resolvedProject,
+          name: "UserOath",
+          tagline: "Validate real demand before you build",
+          description:
+            "UserOath lets you charge $1 for early access so you can separate real customers from tire-kickers. This is a live demo waitlist so you can experience exactly how UserOath looks and feels for your real users.",
+          category: resolvedProject.category || "SaaS",
+        } as Project;
+      }
       if (cancelled) return;
       setProject(resolvedProject);
       setPageLoading(false);
