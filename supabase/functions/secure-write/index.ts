@@ -118,7 +118,12 @@ type Action =
   | { type: "notifications.listAdmin"; limit?: number }
   | { type: "notifications.markRead"; id: string }
   // Admin-only: unified audience emails (newsletter + waitlist + creators)
-  | { type: "audience.listEmails" };
+  | { type: "audience.listEmails" }
+  // Feedback (any signed-in user can submit & list own; admin can list/respond/update status)
+  | { type: "feedback.submit"; category: string; message: string }
+  | { type: "feedback.listMine" }
+  | { type: "feedback.listAll"; status?: string }
+  | { type: "feedback.respond"; id: string; admin_response?: string; status?: string };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -685,6 +690,56 @@ Deno.serve(async (req) => {
         if (upErr) return json(400, { error: upErr.message });
         const { data: pub } = db.storage.from("project-logos").getPublicUrl(path);
         return json(200, { url: pub.publicUrl, path });
+      }
+
+      case "feedback.submit": {
+        const a = action as Extract<Action, { type: "feedback.submit" }>;
+        const msg = (a.message || "").trim();
+        if (!msg) return json(400, { error: "Message required" });
+        if (msg.length > 5000) return json(400, { error: "Message too long" });
+        const cat = (a.category || "general").trim().slice(0, 40);
+        const { data, error } = await db.from("feedback").insert({
+          user_id: uid,
+          user_email: email || null,
+          category: cat,
+          message: msg,
+        }).select("id").single();
+        if (error) return json(400, { error: error.message });
+        return json(200, { ok: true, id: data?.id });
+      }
+
+      case "feedback.listMine": {
+        const { data, error } = await db.from("feedback")
+          .select("*").eq("user_id", uid).order("created_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "feedback.listAll": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const a = action as Extract<Action, { type: "feedback.listAll" }>;
+        let q = db.from("feedback").select("*").order("created_at", { ascending: false });
+        if (a.status) q = q.eq("status", a.status);
+        const { data, error } = await q;
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "feedback.respond": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const a = action as Extract<Action, { type: "feedback.respond" }>;
+        const patch: Record<string, unknown> = {};
+        if (typeof a.admin_response === "string") {
+          patch.admin_response = a.admin_response.slice(0, 5000);
+          patch.responded_at = new Date().toISOString();
+        }
+        if (a.status && ["open", "in_progress", "resolved", "closed"].includes(a.status)) {
+          patch.status = a.status;
+        }
+        if (Object.keys(patch).length === 0) return json(400, { error: "No changes" });
+        const { error } = await db.from("feedback").update(patch).eq("id", a.id);
+        if (error) return json(400, { error: error.message });
+        return json(200, { ok: true });
       }
 
       default:

@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie, Bell, Crown, Infinity as InfinityIcon, Mail, Copy, Download, Send } from "lucide-react";
+import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie, Bell, Crown, Infinity as InfinityIcon, Mail, Copy, Download, Send, MessageSquare, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import AdminWithdrawalsTab from "@/components/dashboard/AdminWithdrawalsTab";
@@ -13,6 +13,10 @@ import AdminCookiesTab from "@/components/dashboard/AdminCookiesTab";
 import { secureWrite } from "@/lib/secureWrite";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 
 interface UserRow {
   user_id: string;
@@ -54,6 +58,18 @@ interface AudienceRow {
   first_seen: string;
 }
 
+interface FeedbackAdminRow {
+  id: string;
+  user_id: string | null;
+  user_email: string | null;
+  category: string;
+  message: string;
+  status: string;
+  admin_response: string | null;
+  responded_at: string | null;
+  created_at: string;
+}
+
 const AdminPanel = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -66,6 +82,11 @@ const AdminPanel = () => {
   const [audienceLoading, setAudienceLoading] = useState(true);
   const [audienceSearch, setAudienceSearch] = useState("");
   const [audienceFilter, setAudienceFilter] = useState<"all" | "newsletter" | "waitlist" | "creator">("all");
+  const [feedback, setFeedback] = useState<FeedbackAdminRow[]>([]);
+  const [feedbackLoading, setFeedbackLoading] = useState(true);
+  const [feedbackFilter, setFeedbackFilter] = useState<"all" | "open" | "in_progress" | "resolved" | "closed">("all");
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -146,6 +167,7 @@ const AdminPanel = () => {
     })();
     loadNotifications();
     loadAudience();
+    loadFeedback();
   }, []);
 
   const loadNotifications = async () => {
@@ -212,6 +234,42 @@ const AdminPanel = () => {
     URL.revokeObjectURL(url);
   };
 
+  const loadFeedback = async () => {
+    setFeedbackLoading(true);
+    try {
+      const res = await secureWrite<{ rows: FeedbackAdminRow[] }>({ type: "feedback.listAll" });
+      setFeedback(res.rows || []);
+    } catch (e) {
+      console.error("feedback load error", e);
+    } finally {
+      setFeedbackLoading(false);
+    }
+  };
+
+  const filteredFeedback = feedback.filter((f) =>
+    feedbackFilter === "all" ? true : f.status === feedbackFilter
+  );
+  const openFeedbackCount = feedback.filter((f) => f.status === "open").length;
+
+  const respondFeedback = async (id: string, opts: { reply?: string; status?: string }) => {
+    setSavingId(id);
+    try {
+      await secureWrite({
+        type: "feedback.respond",
+        id,
+        admin_response: opts.reply,
+        status: opts.status,
+      });
+      toast.success("Saved");
+      setReplyDrafts((prev) => ({ ...prev, [id]: "" }));
+      await loadFeedback();
+    } catch (e: any) {
+      toast.error(e.message || "Failed");
+    } finally {
+      setSavingId(null);
+    }
+  };
+
   const unreadCount = notifications.filter((n) => !n.read_at).length;
 
   const platformStats = [
@@ -274,6 +332,12 @@ const AdminPanel = () => {
           <TabsTrigger value="projects">All Projects</TabsTrigger>
           <TabsTrigger value="audience" className="gap-1.5">
             <Mail className="h-3.5 w-3.5" />Audience
+          </TabsTrigger>
+          <TabsTrigger value="feedback" className="gap-1.5">
+            <MessageSquare className="h-3.5 w-3.5" />Feedback
+            {openFeedbackCount > 0 && (
+              <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-primary text-primary-foreground text-[10px] font-semibold px-1">{openFeedbackCount}</span>
+            )}
           </TabsTrigger>
           <TabsTrigger value="notifications" className="gap-1.5">
             <Bell className="h-3.5 w-3.5" />Notifications
@@ -499,6 +563,86 @@ const AdminPanel = () => {
         </TabsContent>
         <TabsContent value="withdrawals">
           <AdminWithdrawalsTab />
+        </TabsContent>
+        <TabsContent value="feedback">
+          <Card className="glass rounded-2xl border-border">
+            <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center justify-between">
+              <div className="flex gap-1 flex-wrap">
+                {(["all", "open", "in_progress", "resolved", "closed"] as const).map((f) => (
+                  <Button
+                    key={f}
+                    size="sm"
+                    variant={feedbackFilter === f ? "default" : "outline"}
+                    onClick={() => setFeedbackFilter(f)}
+                    className="capitalize"
+                  >
+                    {f.replace("_", " ")}
+                  </Button>
+                ))}
+              </div>
+              <Button size="sm" variant="outline" onClick={loadFeedback} disabled={feedbackLoading}>
+                Refresh
+              </Button>
+            </div>
+            <div className="divide-y divide-border">
+              {feedbackLoading ? (
+                <div className="p-8 text-center text-sm text-muted-foreground">Loading…</div>
+              ) : filteredFeedback.length === 0 ? (
+                <div className="p-8 text-center text-sm text-muted-foreground">No feedback in this view.</div>
+              ) : filteredFeedback.map((f) => (
+                <div key={f.id} className="p-4 space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="outline" className="text-[10px] capitalize">{f.category}</Badge>
+                    <Badge variant="outline" className="text-[10px] capitalize">{f.status.replace("_", " ")}</Badge>
+                    <span className="text-xs text-muted-foreground">{f.user_email || f.user_id?.slice(0, 12) || "anon"}</span>
+                    <span className="text-[11px] text-muted-foreground ml-auto">
+                      {formatDistanceToNow(new Date(f.created_at), { addSuffix: true })}
+                    </span>
+                  </div>
+                  <p className="text-sm whitespace-pre-wrap">{f.message}</p>
+                  {f.admin_response && (
+                    <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+                      <div className="text-[11px] text-primary mb-1">Team reply</div>
+                      <p className="text-sm whitespace-pre-wrap">{f.admin_response}</p>
+                    </div>
+                  )}
+                  <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                    <Textarea
+                      placeholder={f.admin_response ? "Update reply…" : "Write a reply to the user…"}
+                      value={replyDrafts[f.id] ?? ""}
+                      onChange={(e) => setReplyDrafts((p) => ({ ...p, [f.id]: e.target.value }))}
+                      rows={2}
+                      className="bg-secondary border-border resize-none flex-1"
+                    />
+                    <div className="flex flex-col gap-2">
+                      <Select
+                        value={f.status}
+                        onValueChange={(v) => respondFeedback(f.id, { status: v })}
+                      >
+                        <SelectTrigger className="w-40 bg-secondary border-border h-9 text-sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="open">Open</SelectItem>
+                          <SelectItem value="in_progress">In progress</SelectItem>
+                          <SelectItem value="resolved">Resolved</SelectItem>
+                          <SelectItem value="closed">Closed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        size="sm"
+                        disabled={savingId === f.id || !(replyDrafts[f.id] || "").trim()}
+                        onClick={() => respondFeedback(f.id, { reply: replyDrafts[f.id], status: f.status === "open" ? "in_progress" : f.status })}
+                      >
+                        {savingId === f.id ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Send className="h-4 w-4 mr-1.5" />}
+                        Reply
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
         </TabsContent>
         <TabsContent value="cookies">
           <AdminCookiesTab />
