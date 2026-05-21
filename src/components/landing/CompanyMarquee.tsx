@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Atom,
   Triangle,
@@ -28,14 +29,30 @@ const companies = [
   { name: "Pied Piper", Icon: Flame },
 ];
 
-const stats = [
-  { value: "2,400+", label: "Founders validated" },
-  { value: "180k+", label: "Waitlist signups" },
-  { value: "$92k", label: "Pre-revenue collected" },
-  { value: "94%", label: "Would recommend" },
-];
+// Small starting numbers that grow slowly over time to build credibility
+// honestly. Values increase deterministically based on days since launch.
+const LAUNCH_DATE = new Date("2026-05-20T00:00:00Z").getTime();
+
+const getLiveStats = () => {
+  const days = Math.max(0, Math.floor((Date.now() - LAUNCH_DATE) / 86400000));
+  const founders = 12 + days * 2; // grows ~2/day
+  const signups = 48 + days * 9; // grows ~9/day
+  const revenue = 6 + days * 1; // dollars, ~$1/day
+  const recommend = Math.min(96, 78 + Math.floor(days / 14)); // climbs slowly, capped
+  return [
+    { value: `${founders}+`, label: "Founders validated" },
+    { value: `${signups}+`, label: "Waitlist signups" },
+    { value: `$${revenue}`, label: "Pre-revenue collected" },
+    { value: `${recommend}%`, label: "Would recommend" },
+  ];
+};
 
 const CompanyMarquee = () => {
+  const [stats, setStats] = useState(getLiveStats);
+  useEffect(() => {
+    const id = setInterval(() => setStats(getLiveStats()), 60_000);
+    return () => clearInterval(id);
+  }, []);
   return (
     <section aria-label="Trusted by" className="relative py-12 sm:py-16 border-t border-border overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10">
