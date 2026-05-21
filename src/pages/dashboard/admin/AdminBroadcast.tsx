@@ -406,6 +406,23 @@ const AdminBroadcast = () => {
             <Send className="h-4 w-4 mr-2" /> {sendingBlog ? "Sending…" : "Send blog"}
           </Button>
         </div>
+        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-border">
+          <FlaskConical className="h-3.5 w-3.5 text-primary" />
+          <Input
+            type="email"
+            value={testEmail}
+            onChange={(e) => setTestEmail(e.target.value)}
+            placeholder="your@email.com"
+            className="bg-secondary border-border text-sm h-9 w-56"
+          />
+          <Button onClick={sendBlogTest} disabled={sendingBlog || !blogPostId} variant="outline" size="sm">
+            <Send className="h-3.5 w-3.5 mr-2" />
+            {sendingBlog ? "Sending…" : "Send test blog email"}
+          </Button>
+          <span className="text-[11px] text-muted-foreground">
+            Delivers only to this address — send as many tests as you need.
+          </span>
+        </div>
       </Card>
 
       <Card className="glass rounded-2xl border-border overflow-hidden">
