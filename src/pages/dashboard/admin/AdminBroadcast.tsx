@@ -265,6 +265,7 @@ const AdminBroadcast = () => {
                 <SelectContent>
                   <SelectItem value="waitlist_creators">Waitlist creators</SelectItem>
                   <SelectItem value="all_subscribers">All waitlist subscribers</SelectItem>
+                  <SelectItem value="newsletter">Newsletter subscribers</SelectItem>
                   <SelectItem value="all_users">Everyone</SelectItem>
                 </SelectContent>
               </Select>
@@ -278,6 +279,32 @@ const AdminBroadcast = () => {
             <Button onClick={send} disabled={sending || !recipientPreview} className="w-full">
               <Send className="h-4 w-4 mr-2" /> {sending ? "Sending…" : "Send broadcast"}
             </Button>
+
+            <div className="pt-3 border-t border-border space-y-2">
+              <Label className="flex items-center gap-1.5 text-xs">
+                <FlaskConical className="h-3.5 w-3.5 text-primary" /> Send test to yourself
+              </Label>
+              <Input
+                type="email"
+                value={testEmail}
+                onChange={(e) => setTestEmail(e.target.value)}
+                placeholder="your@email.com"
+                className="bg-secondary border-border text-sm"
+              />
+              <Button
+                onClick={sendTest}
+                disabled={sendingTest}
+                variant="outline"
+                size="sm"
+                className="w-full"
+              >
+                <Send className="h-3.5 w-3.5 mr-2" />
+                {sendingTest ? "Sending test…" : "Send test email"}
+              </Button>
+              <p className="text-[10px] text-muted-foreground leading-relaxed">
+                Delivers only to this address with a [TEST] subject prefix — bypasses audience.
+              </p>
+            </div>
           </Card>
 
           {queue.length > 0 && (
