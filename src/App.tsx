@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { useEffect, useState, Suspense, lazy } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -41,7 +41,6 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
 const Pricing = lazy(() => import("./pages/Pricing"));
-import { useParams } from "react-router-dom";
 import { getProjectIdForHostname, getSlugFromSubdomain, canUseSubdomainForHost } from "@/lib/customDomain";
 import { getProjectBySlug } from "@/lib/firestore";
 
@@ -139,6 +138,37 @@ const RouteAnalytics = () => {
   return null;
 };
 
+const noindexPrefixes = [
+  "/dashboard",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/unsubscribe",
+  "/email-unsubscribe",
+  "/upgrade",
+];
+
+const RouteRobotsMeta = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const shouldNoindex = noindexPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+    const existing = document.querySelector('meta[name="robots"]');
+
+    if (!shouldNoindex) {
+      existing?.remove();
+      return;
+    }
+
+    const meta = existing || document.createElement("meta");
+    meta.setAttribute("name", "robots");
+    meta.setAttribute("content", "noindex,nofollow");
+    if (!existing) document.head.appendChild(meta);
+  }, [pathname]);
+
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -147,6 +177,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <RouteAnalytics />
+          <RouteRobotsMeta />
           <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<HostnameRouter />} />

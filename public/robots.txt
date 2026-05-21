@@ -2,26 +2,12 @@
 
 User-agent: *
 Allow: /
-Disallow: /dashboard
-Disallow: /dashboard/
-Disallow: /login
-Disallow: /signup
-Disallow: /forgot-password
-Disallow: /waitlist/
 
 User-agent: Googlebot
 Allow: /
-Disallow: /dashboard
-Disallow: /login
-Disallow: /signup
-Disallow: /forgot-password
-Disallow: /waitlist/
 
 User-agent: Bingbot
 Allow: /
-Disallow: /dashboard
-Disallow: /login
-Disallow: /signup
 
 User-agent: Twitterbot
 Allow: /
