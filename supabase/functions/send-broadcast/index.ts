@@ -66,47 +66,47 @@ const wrapHtml = (subject: string, bodyHtml: string, unsubUrl: string) => `<!doc
 <html lang="en"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light only">
-  <meta name="supported-color-schemes" content="light only">
+  <meta name="color-scheme" content="dark only">
+  <meta name="supported-color-schemes" content="dark only">
   <title>${subject}</title>
 </head>
-<body style="margin:0;padding:0;background:#f4f4f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#111111;-webkit-font-smoothing:antialiased;">
+<body style="margin:0;padding:0;background:#000000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#e0e0e0;-webkit-font-smoothing:antialiased;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${subject}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f2;padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000000;padding:32px 16px;">
     <tr><td align="center">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0a0a0a;border-radius:16px;overflow:hidden;border:1px solid #1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,1);">
         <tr><td style="padding:32px 40px 8px 40px;">
-          <a href="${SITE_URL}" style="text-decoration:none;color:#111111;font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:600;letter-spacing:-0.01em;">UserOath</a>
+          <a href="${SITE_URL}" style="text-decoration:none;color:#f0f0f1;font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:600;letter-spacing:-0.01em;">UserOath</a>
         </td></tr>
         <tr><td style="padding:16px 40px 8px 40px;">
-          <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:28px;line-height:1.25;margin:0 0 24px;color:#0a0a0a;letter-spacing:-0.015em;">${subject}</h1>
+          <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:28px;line-height:1.25;margin:0 0 24px;color:#f0f0f1;letter-spacing:-0.015em;">${subject}</h1>
         </td></tr>
-        <tr><td style="padding:0 40px 32px 40px;font-size:16px;line-height:1.7;color:#2a2a2a;">
+        <tr><td style="padding:0 40px 32px 40px;font-size:16px;line-height:1.7;color:#e0e0e0;">
           <div class="uo-content">${bodyHtml}</div>
         </td></tr>
         <tr><td style="padding:0 40px 32px 40px;">
-          <div style="border-top:1px solid #eeeeee;padding-top:24px;font-size:12px;color:#888888;line-height:1.7;">
+          <div style="border-top:1px solid #333333;padding-top:24px;font-size:12px;color:#888888;line-height:1.7;">
             You're receiving this because you signed up at <a href="${SITE_URL}" style="color:#10b981;text-decoration:none;">useroath.com</a>.<br>
             <a href="${unsubUrl}" style="color:#888888;text-decoration:underline;">Unsubscribe</a> · <a href="${SITE_URL}" style="color:#888888;text-decoration:underline;">Visit site</a>
           </div>
         </td></tr>
       </table>
-      <div style="max-width:600px;margin:16px auto 0;text-align:center;font-size:11px;color:#aaaaaa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+      <div style="max-width:600px;margin:16px auto 0;text-align:center;font-size:11px;color:#666666;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
         © UserOath · Validated waitlists for indie builders
       </div>
     </td></tr>
   </table>
   <style>
     .uo-content a { color:#10b981; text-decoration:underline; }
-    .uo-content h2 { font-family:Georgia,'Times New Roman',serif; font-size:22px; margin:32px 0 12px; color:#0a0a0a; line-height:1.3; }
-    .uo-content h3 { font-family:Georgia,'Times New Roman',serif; font-size:18px; margin:24px 0 10px; color:#0a0a0a; }
+    .uo-content h2 { font-family:Georgia,'Times New Roman',serif; font-size:22px; margin:32px 0 12px; color:#f0f0f1; line-height:1.3; }
+    .uo-content h3 { font-family:Georgia,'Times New Roman',serif; font-size:18px; margin:24px 0 10px; color:#f0f0f1; }
     .uo-content p { margin:0 0 18px; }
     .uo-content img { max-width:100%; height:auto; border-radius:10px; margin:8px 0 20px; }
-    .uo-content blockquote { margin:20px 0; padding:8px 20px; border-left:3px solid #10b981; background:#f9faf9; color:#444; font-style:italic; border-radius:0 8px 8px 0; }
+    .uo-content blockquote { margin:20px 0; padding:8px 20px; border-left:3px solid #10b981; background:#111111; color:#cccccc; font-style:italic; border-radius:0 8px 8px 0; }
     .uo-content ul, .uo-content ol { margin:0 0 18px; padding-left:22px; }
     .uo-content li { margin:0 0 8px; }
-    .uo-content code { background:#f3f4f3; padding:2px 6px; border-radius:4px; font-size:13px; }
-    .uo-content hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+    .uo-content code { background:#1a1a1a; color:#10b981; padding:2px 6px; border-radius:4px; font-size:13px; }
+    .uo-content hr { border:none; border-top:1px solid #333333; margin:28px 0; }
   </style>
 </body></html>`;
 

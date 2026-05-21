@@ -67,7 +67,7 @@ export const EmailChangeEmail = ({
 export default EmailChangeEmail
 
 const main = {
-  backgroundColor: '#ffffff',
+  backgroundColor: '#000000',
   fontFamily:
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
 }
@@ -76,22 +76,22 @@ const h1 = {
   fontFamily: "Georgia, 'Times New Roman', serif",
   fontSize: '28px',
   fontWeight: 400 as const,
-  color: '#0a0a0a',
+  color: '#f0f0f1',
   letterSpacing: '-0.01em',
   margin: '0 0 20px',
 }
 const text = {
   fontSize: '15px',
-  color: '#404040',
+  color: '#e0e0e0',
   lineHeight: '1.6',
   margin: '0 0 24px',
 }
-const link = { color: 'hsl(160, 84%, 32%)', textDecoration: 'underline' }
+const link = { color: '#10b981', textDecoration: 'underline' }
 const button = {
-  backgroundColor: 'hsl(160, 84%, 39%)',
-  color: '#ffffff',
+  backgroundColor: '#10b981',
+  color: '#000000',
   fontSize: '15px',
-  fontWeight: 500 as const,
+  fontWeight: 600 as const,
   borderRadius: '12px',
   padding: '13px 24px',
   textDecoration: 'none',
@@ -99,8 +99,8 @@ const button = {
 }
 const footer = {
   fontSize: '12px',
-  color: '#8a8a8a',
+  color: '#888888',
   margin: '32px 0 0',
-  borderTop: '1px solid #ececec',
+  borderTop: '1px solid #333333',
   paddingTop: '20px',
 }
