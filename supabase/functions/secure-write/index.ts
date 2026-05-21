@@ -322,6 +322,54 @@ Deno.serve(async (req) => {
         return json(200, { row: data });
       }
 
+      case "blog.analytics": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        // Aggregate /blog/<slug> pageviews from the visitor_pageviews log.
+        const { data: posts, error: pErr } = await db
+          .from("blog_posts")
+          .select("id,slug,title,status,published_at");
+        if (pErr) return json(400, { error: pErr.message });
+        const { data: pv, error: vErr } = await db
+          .from("visitor_pageviews")
+          .select("path,visitor_id,created_at")
+          .like("path", "/blog/%")
+          .limit(50000);
+        if (vErr) return json(400, { error: vErr.message });
+        const now = Date.now();
+        const DAY = 86400_000;
+        const byPath: Record<string, { views: number; uniques: Set<string>; last7: number; last30: number }> = {};
+        for (const row of pv || []) {
+          const raw: string = (row as any).path || "";
+          // Strip query string and trailing slash, expect /blog/<slug>
+          const path = raw.split("?")[0].replace(/\/+$/, "");
+          const m = path.match(/^\/blog\/([^/]+)$/);
+          if (!m) continue;
+          const slug = m[1];
+          const t = new Date((row as any).created_at).getTime();
+          const key = slug;
+          const b = (byPath[key] ||= { views: 0, uniques: new Set(), last7: 0, last30: 0 });
+          b.views++;
+          if ((row as any).visitor_id) b.uniques.add((row as any).visitor_id);
+          if (now - t <= 7 * DAY) b.last7++;
+          if (now - t <= 30 * DAY) b.last30++;
+        }
+        const rows = (posts || []).map((p: any) => {
+          const s = byPath[p.slug];
+          return {
+            id: p.id,
+            slug: p.slug,
+            title: p.title,
+            status: p.status,
+            published_at: p.published_at,
+            views: s?.views || 0,
+            unique_visitors: s?.uniques.size || 0,
+            views_7d: s?.last7 || 0,
+            views_30d: s?.last30 || 0,
+          };
+        });
+        return json(200, { rows });
+      }
+
       case "blog.update": {
         if (!isAdmin) return json(403, { error: "Admin only" });
         const { error } = await db.from("blog_posts").update(action.payload as any).eq("id", action.postId);
