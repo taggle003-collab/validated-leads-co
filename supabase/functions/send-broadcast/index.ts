@@ -49,13 +49,14 @@ async function isAdmin(db: any, uid: string, email?: string): Promise<boolean> {
   return false;
 }
 
-type Audience = "all_users" | "waitlist_creators" | "all_subscribers";
+type Audience = "all_users" | "waitlist_creators" | "all_subscribers" | "newsletter";
 
 interface RequestBody {
   subject: string;
   bodyHtml: string;
   audience: Audience;
   senderId?: string | null;
+  testRecipient?: string | null;
 }
 
 const FROM_ADDRESS = "UserOath <abhay@useroath.com>";
