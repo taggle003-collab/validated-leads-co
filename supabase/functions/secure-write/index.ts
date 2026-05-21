@@ -507,16 +507,19 @@ Deno.serve(async (req) => {
 
       case "broadcast.recipientCounts": {
         if (!isAdmin) return json(403, { error: "Admin only" });
-        const [{ data: payments }, { data: signups }] = await Promise.all([
+        const [{ data: payments }, { data: signups }, { data: newsletter }] = await Promise.all([
           db.from("payments").select("email").eq("status", "completed"),
           db.from("waitlist_signups").select("email"),
+          db.from("newsletter_subscribers").select("email").eq("status", "active"),
         ]);
         const creatorEmails = new Set((payments || []).map((p: any) => p.email).filter(Boolean));
         const subscriberEmails = new Set((signups || []).map((s: any) => s.email).filter(Boolean));
-        const all = new Set([...creatorEmails, ...subscriberEmails]);
+        const newsletterEmails = new Set((newsletter || []).map((n: any) => n.email).filter(Boolean));
+        const all = new Set([...creatorEmails, ...subscriberEmails, ...newsletterEmails]);
         return json(200, {
           creators: creatorEmails.size,
           subscribers: subscriberEmails.size,
+          newsletter: newsletterEmails.size,
           all: all.size,
         });
       }
