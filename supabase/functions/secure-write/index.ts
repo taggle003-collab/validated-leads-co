@@ -91,6 +91,7 @@ type Action =
   | { type: "blog.uploadCover"; fileBase64: string; contentType: string; ext: string }
   | { type: "blog.listAll" }
   | { type: "blog.getById"; postId: string }
+  | { type: "blog.analytics" }
   // Signups (project owner / admin)
   | { type: "signups.listByProject"; projectId: string }
   | { type: "signups.listMine" }
