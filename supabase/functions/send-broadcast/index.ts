@@ -117,13 +117,23 @@ Deno.serve(async (req) => {
     const body = (await req.json()) as RequestBody;
     if (!body?.subject?.trim()) throw new Error("subject is required");
     if (!body?.bodyHtml?.trim()) throw new Error("bodyHtml is required");
-    const allowed: Audience[] = ["all_users", "waitlist_creators", "all_subscribers"];
-    if (!allowed.includes(body.audience)) throw new Error("invalid audience");
+    const allowed: Audience[] = ["all_users", "waitlist_creators", "all_subscribers", "newsletter"];
+    const isTest = !!body.testRecipient;
+    if (!isTest && !allowed.includes(body.audience)) throw new Error("invalid audience");
 
     const subject = body.subject.trim().slice(0, 200);
     const html = wrapHtml(subject, body.bodyHtml);
 
     const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
+
+    // Test send: bypass audience resolution and unsubscribe filters. Sends
+    // a single email to the provided test recipient (admin self-check).
+    let recipients: string[] = [];
+    if (isTest) {
+      const t = String(body.testRecipient).trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t)) throw new Error("invalid test recipient");
+      recipients = [t];
+    } else {
 
     // Resolve recipients based on audience.
     const [paymentsRes, signupsRes, newsletterRes] = await Promise.all([
@@ -145,10 +155,9 @@ Deno.serve(async (req) => {
       (newsletterRes.data || []).map((s: any) => s.email?.toLowerCase()).filter(Boolean) as string[],
     );
 
-    let recipients: string[] = [];
     if (body.audience === "waitlist_creators") recipients = [...creatorEmails];
     else if (body.audience === "all_subscribers") recipients = [...subscriberEmails];
-    else if ((body.audience as string) === "newsletter") recipients = [...newsletterEmails];
+    else if (body.audience === "newsletter") recipients = [...newsletterEmails];
     else recipients = [...new Set([...creatorEmails, ...subscriberEmails, ...newsletterEmails])];
 
     // Filter out unsubscribed newsletter addresses globally
@@ -158,14 +167,15 @@ Deno.serve(async (req) => {
       .eq("status", "unsubscribed");
     const unsubSet = new Set((unsubRows || []).map((r: any) => r.email?.toLowerCase()).filter(Boolean));
     recipients = recipients.filter((e) => !unsubSet.has(e));
+    } // end non-test branch
 
     // Log the broadcast as pending first so we always have a record.
     const { data: logRow, error: logErr } = await supabase
       .from("broadcast_emails")
       .insert({
-        subject,
+        subject: isTest ? `[TEST] ${subject}` : subject,
         body_html: body.bodyHtml,
-        audience: body.audience,
+        audience: isTest ? "test" : body.audience,
         recipient_count: recipients.length,
         status: "pending",
         sender_id: body.senderId || null,
