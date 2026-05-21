@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Send, Mail, AlertTriangle, Plus, Trash2, FileText } from "lucide-react";
+import { Send, Mail, AlertTriangle, Plus, Trash2, FileText, FlaskConical } from "lucide-react";
 import RichTextEditor from "@/components/dashboard/RichTextEditor";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ import { listAllPosts, type BlogPost } from "@/lib/blog";
 
 interface AnalyticsRow { event_type: string; audience_segment: string | null; count: number; }
 
-type Audience = "all_users" | "waitlist_creators" | "all_subscribers";
+type Audience = "all_users" | "waitlist_creators" | "all_subscribers" | "newsletter";
 
 interface BroadcastRow {
   id: string;
@@ -37,6 +37,7 @@ const audienceLabel: Record<Audience, string> = {
   all_users: "All users (creators + subscribers)",
   waitlist_creators: "Waitlist creators only",
   all_subscribers: "All waitlist subscribers",
+  newsletter: "Newsletter subscribers",
 };
 
 const AdminBroadcast = () => {
@@ -55,15 +56,18 @@ const AdminBroadcast = () => {
   const [blogPostId, setBlogPostId] = useState<string>("");
   const [blogAudience, setBlogAudience] = useState<Audience>("all_users");
   const [sendingBlog, setSendingBlog] = useState(false);
+  const [testEmail, setTestEmail] = useState("");
+  const [sendingTest, setSendingTest] = useState(false);
 
   const loadCounts = async () => {
     try {
       const { secureWrite } = await import("@/lib/secureWrite");
-      const counts = await secureWrite<{ creators: number; subscribers: number; all: number }>({
+      const counts = await secureWrite<{ creators: number; subscribers: number; newsletter: number; all: number }>({
         type: "broadcast.recipientCounts",
       });
       if (audience === "waitlist_creators") setRecipientPreview(counts.creators);
       else if (audience === "all_subscribers") setRecipientPreview(counts.subscribers);
+      else if (audience === "newsletter") setRecipientPreview(counts.newsletter ?? 0);
       else setRecipientPreview(counts.all);
     } catch {
       setRecipientPreview(null);
@@ -102,6 +106,12 @@ const AdminBroadcast = () => {
   useEffect(() => {
     listAllPosts().then((p) => setPosts(p.filter((x) => x.status === "published"))).catch(() => {});
   }, []);
+
+  // Default the test email to the signed-in admin's email when available.
+  useEffect(() => {
+    if (!testEmail && user?.email) setTestEmail(user.email);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.email]);
 
   const invokeBroadcast = async (payload: { subject: string; bodyHtml: string; audience: Audience }) => {
     const idToken = await auth.currentUser?.getIdToken();
