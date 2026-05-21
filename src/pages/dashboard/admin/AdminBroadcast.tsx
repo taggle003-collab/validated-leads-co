@@ -374,14 +374,16 @@ const AdminBroadcast = () => {
         </div>
       </div>
 
-      <Card className="glass rounded-2xl border-border p-5 space-y-4">
-        <div className="flex items-center gap-2 text-primary">
-          <FileText className="h-5 w-5" />
-          <h3 className="font-semibold">Send a blog post as email</h3>
+      <Card className="glass rounded-2xl border-border p-5 space-y-5">
+        <div>
+          <div className="flex items-center gap-2 text-primary">
+            <FileText className="h-5 w-5" />
+            <h3 className="font-semibold">Send a blog post as email</h3>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            Pick a published post → send a test to yourself first → then send to your audience.
+          </p>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Pick any published blog post and email it to your audience in one click.
-        </p>
         <div className="grid sm:grid-cols-[1fr_220px_auto] gap-3">
           <Select value={blogPostId} onValueChange={setBlogPostId}>
             <SelectTrigger className="bg-secondary border-border"><SelectValue placeholder="Select a published post" /></SelectTrigger>
@@ -406,22 +408,26 @@ const AdminBroadcast = () => {
             <Send className="h-4 w-4 mr-2" /> {sendingBlog ? "Sending…" : "Send blog"}
           </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-border">
-          <FlaskConical className="h-3.5 w-3.5 text-primary" />
-          <Input
-            type="email"
-            value={testEmail}
-            onChange={(e) => setTestEmail(e.target.value)}
-            placeholder="your@email.com"
-            className="bg-secondary border-border text-sm h-9 w-56"
-          />
-          <Button onClick={sendBlogTest} disabled={sendingBlog || !blogPostId} variant="outline" size="sm">
-            <Send className="h-3.5 w-3.5 mr-2" />
-            {sendingBlog ? "Sending…" : "Send test blog email"}
-          </Button>
-          <span className="text-[11px] text-muted-foreground">
-            Delivers only to this address — send as many tests as you need.
-          </span>
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
+          <Label className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+            <FlaskConical className="h-4 w-4" /> Test this blog email first
+          </Label>
+          <p className="text-[11px] text-muted-foreground -mt-1">
+            Sends only to the address below with a [TEST] subject. Use it as many times as you need to get it perfect before sending to your real list.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Input
+              type="email"
+              value={testEmail}
+              onChange={(e) => setTestEmail(e.target.value)}
+              placeholder="your@email.com"
+              className="bg-background border-border text-sm h-9 flex-1 min-w-[200px]"
+            />
+            <Button onClick={sendBlogTest} disabled={sendingBlog || !blogPostId} size="sm">
+              <FlaskConical className="h-3.5 w-3.5 mr-2" />
+              {sendingBlog ? "Sending…" : "Send test to me"}
+            </Button>
+          </div>
         </div>
       </Card>
 
@@ -437,15 +443,24 @@ const AdminBroadcast = () => {
                 <TableHead>Audience</TableHead>
                 <TableHead className="text-right">Recipients</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="text-right">Opens</TableHead>
+                <TableHead className="text-right">Clicks</TableHead>
                 <TableHead>Sent</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {history.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
+                <TableRow><TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-8">
                   No broadcasts yet.
                 </TableCell></TableRow>
-              ) : history.map((b) => (
+              ) : history.map((b) => {
+                const ev = analytics[b.id] || {};
+                const sent = ev.sent || b.recipient_count || 0;
+                const opens = ev.opened || 0;
+                const clicks = ev.clicked || 0;
+                const openRate = sent > 0 ? Math.round((opens / sent) * 100) : 0;
+                const clickRate = sent > 0 ? Math.round((clicks / sent) * 100) : 0;
+                return (
                 <TableRow key={b.id}>
                   <TableCell className="font-medium text-sm max-w-xs truncate">{b.subject}</TableCell>
                   <TableCell className="text-xs text-muted-foreground">{audienceLabel[b.audience as Audience] || b.audience}</TableCell>
@@ -456,19 +471,21 @@ const AdminBroadcast = () => {
                       : b.status === "failed" ? "bg-destructive/10 text-destructive text-[11px]"
                       : "bg-muted text-muted-foreground text-[11px]"
                     }>{b.status}</Badge>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {Object.entries(analytics[b.id] || {}).map(([k, v]) => (
-                        <span key={k} className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
-                          {k}: {v}
-                        </span>
-                      ))}
-                    </div>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums text-sm">
+                    <div className="font-semibold">{opens}</div>
+                    <div className="text-[10px] text-muted-foreground">{openRate}%</div>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums text-sm">
+                    <div className="font-semibold">{clicks}</div>
+                    <div className="text-[10px] text-muted-foreground">{clickRate}%</div>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
                     {b.sent_at ? new Date(b.sent_at).toLocaleString() : "—"}
                   </TableCell>
                 </TableRow>
-              ))}
+                );
+              })}
             </TableBody>
           </Table>
         </div>
