@@ -212,6 +212,45 @@ const AdminBroadcast = () => {
     }
   };
 
+  const buildBlogHtml = (post: any) => {
+    const blogUrl = `https://useroath.com/blog/${post.slug}`;
+    return `
+      ${post.coverImageUrl ? `<img src="${post.coverImageUrl}" alt="" style="width:100%;border-radius:8px;margin-bottom:20px;" />` : ""}
+      ${post.excerpt ? `<p style="font-size:15px;color:#555;font-style:italic;margin:0 0 20px;">${post.excerpt}</p>` : ""}
+      ${post.bodyHtml}
+      <p style="margin-top:28px;"><a href="${blogUrl}" style="color:#10b981;font-weight:600;">Read on useroath.com →</a></p>
+    `;
+  };
+
+  const sendBlogTest = async () => {
+    const post = posts.find((p) => p.id === blogPostId);
+    if (!post) { toast.error("Pick a published blog post"); return; }
+    const t = (testEmail || user?.email || "").trim();
+    if (!t) { toast.error("Enter a test email address above"); return; }
+    setSendingBlog(true);
+    try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) throw new Error("Not signed in");
+      const { data, error } = await supabase.functions.invoke("send-broadcast", {
+        body: {
+          subject: post.title,
+          bodyHtml: buildBlogHtml(post),
+          audience: blogAudience,
+          senderId: user?.uid || null,
+          testRecipient: t,
+        },
+        headers: { "x-firebase-token": idToken },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      toast.success(`Test blog email sent to ${t}`);
+    } catch (e: any) {
+      toast.error(e?.message || "Test send failed");
+    } finally {
+      setSendingBlog(false);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
