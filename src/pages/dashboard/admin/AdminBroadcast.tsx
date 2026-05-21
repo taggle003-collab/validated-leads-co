@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Send, Mail, AlertTriangle, Plus, Trash2, FileText } from "lucide-react";
+import { Send, Mail, AlertTriangle, Plus, Trash2, FileText, FlaskConical } from "lucide-react";
 import RichTextEditor from "@/components/dashboard/RichTextEditor";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ import { listAllPosts, type BlogPost } from "@/lib/blog";
 
 interface AnalyticsRow { event_type: string; audience_segment: string | null; count: number; }
 
-type Audience = "all_users" | "waitlist_creators" | "all_subscribers";
+type Audience = "all_users" | "waitlist_creators" | "all_subscribers" | "newsletter";
 
 interface BroadcastRow {
   id: string;
@@ -37,6 +37,7 @@ const audienceLabel: Record<Audience, string> = {
   all_users: "All users (creators + subscribers)",
   waitlist_creators: "Waitlist creators only",
   all_subscribers: "All waitlist subscribers",
+  newsletter: "Newsletter subscribers",
 };
 
 const AdminBroadcast = () => {
@@ -55,15 +56,18 @@ const AdminBroadcast = () => {
   const [blogPostId, setBlogPostId] = useState<string>("");
   const [blogAudience, setBlogAudience] = useState<Audience>("all_users");
   const [sendingBlog, setSendingBlog] = useState(false);
+  const [testEmail, setTestEmail] = useState("");
+  const [sendingTest, setSendingTest] = useState(false);
 
   const loadCounts = async () => {
     try {
       const { secureWrite } = await import("@/lib/secureWrite");
-      const counts = await secureWrite<{ creators: number; subscribers: number; all: number }>({
+      const counts = await secureWrite<{ creators: number; subscribers: number; newsletter: number; all: number }>({
         type: "broadcast.recipientCounts",
       });
       if (audience === "waitlist_creators") setRecipientPreview(counts.creators);
       else if (audience === "all_subscribers") setRecipientPreview(counts.subscribers);
+      else if (audience === "newsletter") setRecipientPreview(counts.newsletter ?? 0);
       else setRecipientPreview(counts.all);
     } catch {
       setRecipientPreview(null);
@@ -103,6 +107,12 @@ const AdminBroadcast = () => {
     listAllPosts().then((p) => setPosts(p.filter((x) => x.status === "published"))).catch(() => {});
   }, []);
 
+  // Default the test email to the signed-in admin's email when available.
+  useEffect(() => {
+    if (!testEmail && user?.email) setTestEmail(user.email);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.email]);
+
   const invokeBroadcast = async (payload: { subject: string; bodyHtml: string; audience: Audience }) => {
     const idToken = await auth.currentUser?.getIdToken();
     if (!idToken) throw new Error("Not signed in");
@@ -130,6 +140,29 @@ const AdminBroadcast = () => {
       toast.error(e?.message || "Failed to send broadcast");
     } finally {
       setSending(false);
+    }
+  };
+
+  const sendTest = async () => {
+    const t = (testEmail || "").trim();
+    if (!t) { toast.error("Enter a test email address"); return; }
+    if (!subject.trim()) { toast.error("Subject is required"); return; }
+    if (!bodyHtml.trim() || bodyHtml === "<p></p>") { toast.error("Body cannot be empty"); return; }
+    setSendingTest(true);
+    try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) throw new Error("Not signed in");
+      const { data, error } = await supabase.functions.invoke("send-broadcast", {
+        body: { subject, bodyHtml, audience, senderId: user?.uid || null, testRecipient: t },
+        headers: { "x-firebase-token": idToken },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      toast.success(`Test sent to ${t}`);
+    } catch (e: any) {
+      toast.error(e?.message || "Test send failed");
+    } finally {
+      setSendingTest(false);
     }
   };
 
@@ -232,6 +265,7 @@ const AdminBroadcast = () => {
                 <SelectContent>
                   <SelectItem value="waitlist_creators">Waitlist creators</SelectItem>
                   <SelectItem value="all_subscribers">All waitlist subscribers</SelectItem>
+                  <SelectItem value="newsletter">Newsletter subscribers</SelectItem>
                   <SelectItem value="all_users">Everyone</SelectItem>
                 </SelectContent>
               </Select>
@@ -245,6 +279,32 @@ const AdminBroadcast = () => {
             <Button onClick={send} disabled={sending || !recipientPreview} className="w-full">
               <Send className="h-4 w-4 mr-2" /> {sending ? "Sending…" : "Send broadcast"}
             </Button>
+
+            <div className="pt-3 border-t border-border space-y-2">
+              <Label className="flex items-center gap-1.5 text-xs">
+                <FlaskConical className="h-3.5 w-3.5 text-primary" /> Send test to yourself
+              </Label>
+              <Input
+                type="email"
+                value={testEmail}
+                onChange={(e) => setTestEmail(e.target.value)}
+                placeholder="your@email.com"
+                className="bg-secondary border-border text-sm"
+              />
+              <Button
+                onClick={sendTest}
+                disabled={sendingTest}
+                variant="outline"
+                size="sm"
+                className="w-full"
+              >
+                <Send className="h-3.5 w-3.5 mr-2" />
+                {sendingTest ? "Sending test…" : "Send test email"}
+              </Button>
+              <p className="text-[10px] text-muted-foreground leading-relaxed">
+                Delivers only to this address with a [TEST] subject prefix — bypasses audience.
+              </p>
+            </div>
           </Card>
 
           {queue.length > 0 && (
@@ -300,6 +360,7 @@ const AdminBroadcast = () => {
               <SelectItem value="all_users">Everyone</SelectItem>
               <SelectItem value="waitlist_creators">Waitlist creators</SelectItem>
               <SelectItem value="all_subscribers">All subscribers</SelectItem>
+              <SelectItem value="newsletter">Newsletter subscribers</SelectItem>
             </SelectContent>
           </Select>
           <Button onClick={sendBlogAsEmail} disabled={sendingBlog || !blogPostId}>
