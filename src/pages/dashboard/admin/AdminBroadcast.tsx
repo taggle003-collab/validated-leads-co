@@ -143,6 +143,29 @@ const AdminBroadcast = () => {
     }
   };
 
+  const sendTest = async () => {
+    const t = (testEmail || "").trim();
+    if (!t) { toast.error("Enter a test email address"); return; }
+    if (!subject.trim()) { toast.error("Subject is required"); return; }
+    if (!bodyHtml.trim() || bodyHtml === "<p></p>") { toast.error("Body cannot be empty"); return; }
+    setSendingTest(true);
+    try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) throw new Error("Not signed in");
+      const { data, error } = await supabase.functions.invoke("send-broadcast", {
+        body: { subject, bodyHtml, audience, senderId: user?.uid || null, testRecipient: t },
+        headers: { "x-firebase-token": idToken },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      toast.success(`Test sent to ${t}`);
+    } catch (e: any) {
+      toast.error(e?.message || "Test send failed");
+    } finally {
+      setSendingTest(false);
+    }
+  };
+
   const addToQueue = () => {
     if (!subject.trim() || !bodyHtml.trim() || bodyHtml === "<p></p>") {
       toast.error("Subject and body required to queue"); return;
