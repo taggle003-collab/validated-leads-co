@@ -37,7 +37,7 @@ export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => 
 export default ReauthenticationEmail
 
 const main = {
-  backgroundColor: '#ffffff',
+  backgroundColor: '#000000',
   fontFamily:
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
 }
@@ -46,13 +46,13 @@ const h1 = {
   fontFamily: "Georgia, 'Times New Roman', serif",
   fontSize: '28px',
   fontWeight: 400 as const,
-  color: '#0a0a0a',
+  color: '#f0f0f1',
   letterSpacing: '-0.01em',
   margin: '0 0 20px',
 }
 const text = {
   fontSize: '15px',
-  color: '#404040',
+  color: '#e0e0e0',
   lineHeight: '1.6',
   margin: '0 0 24px',
 }
@@ -60,14 +60,14 @@ const codeStyle = {
   fontFamily: "'SF Mono', Menlo, Courier, monospace",
   fontSize: '28px',
   fontWeight: 600 as const,
-  color: 'hsl(160, 84%, 32%)',
+  color: '#10b981',
   letterSpacing: '0.2em',
   margin: '0 0 32px',
 }
 const footer = {
   fontSize: '12px',
-  color: '#8a8a8a',
+  color: '#888888',
   margin: '32px 0 0',
-  borderTop: '1px solid #ececec',
+  borderTop: '1px solid #333333',
   paddingTop: '20px',
 }
