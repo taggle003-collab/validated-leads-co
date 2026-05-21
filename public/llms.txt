@@ -7,14 +7,11 @@ UserOath is a hosted waitlist + lead validation platform. Creators spin up a bra
 ## Core
 
 - [Home](https://useroath.com/): Product overview, hero, social proof, pricing.
-- [Sign up](https://useroath.com/signup): Create a creator account.
-- [Log in](https://useroath.com/login): Existing creator login.
-- [Forgot password](https://useroath.com/forgot-password): Password reset flow.
 
 ## Product
 
 - [How it works](https://useroath.com/#how-it-works): Three-step flow — create project, share link, collect validated leads.
-- [Pricing](https://useroath.com/#pricing): Free to start. Revenue split: creators keep 90% of $1 early-access payments.
+- [Pricing](https://useroath.com/pricing): Free to start. Revenue split: creators keep 90% of $1 early-access payments.
 - [Testimonials](https://useroath.com/#testimonials): What creators say about validating with UserOath.
 
 ## Blog
@@ -24,7 +21,3 @@ UserOath is a hosted waitlist + lead validation platform. Creators spin up a bra
 ## Legal & contact
 
 - Contact: abhay@useroath.com
-
-## Optional
-
-- [Dashboard](https://useroath.com/dashboard): Creator-only area for managing projects, waitlists, broadcasts, and withdrawals (requires login).
