@@ -360,6 +360,7 @@ const AdminBroadcast = () => {
               <SelectItem value="all_users">Everyone</SelectItem>
               <SelectItem value="waitlist_creators">Waitlist creators</SelectItem>
               <SelectItem value="all_subscribers">All subscribers</SelectItem>
+              <SelectItem value="newsletter">Newsletter subscribers</SelectItem>
             </SelectContent>
           </Select>
           <Button onClick={sendBlogAsEmail} disabled={sendingBlog || !blogPostId}>
