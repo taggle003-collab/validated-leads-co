@@ -65,12 +65,11 @@ serve(async (req) => {
     // but we surface the CREATOR'S identity in the From display name so the
     // recipient sees who it's really from. Replies route back to the creator
     // via Reply-To.
-    const cleanName = (fromName || "UserOath").replace(/[<>"]/g, "").slice(0, 60);
+    const cleanName = (fromName || "Waitlist").replace(/[<>"]/g, "").slice(0, 60);
     const cleanEmail = (fromEmail || "").replace(/[<>"\s]/g, "").slice(0, 120);
-    const displayName = cleanEmail
-      ? `${cleanName} (via UserOath)`
-      : cleanName;
-    const fromAddress = `${displayName} <abhay@useroath.com>`;
+    // Show the waitlist name as the sender so recipients immediately know
+    // which waitlist this is from. Owner identity is in Reply-To + body header.
+    const fromAddress = `${cleanName} <abhay@useroath.com>`;
     const effectiveReplyTo = replyTo || cleanEmail || undefined;
 
     // If the caller passed a plain/unwrapped body, wrap it in a branded
