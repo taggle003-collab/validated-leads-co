@@ -86,6 +86,23 @@ interface BroadcastAuditRow {
   created_at: string;
 }
 
+interface BroadcastConsentRow {
+  id: string;
+  project_id: string | null;
+  project_name: string | null;
+  sender_user_id: string | null;
+  sender_name: string | null;
+  sender_email: string | null;
+  from_address: string | null;
+  reply_to_email: string | null;
+  subject: string | null;
+  target: string | null;
+  recipient_count: number | null;
+  decision: "accepted" | "rejected";
+  reason: string | null;
+  created_at: string;
+}
+
 const AdminPanel = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -107,6 +124,8 @@ const AdminPanel = () => {
   const [broadcastsLoading, setBroadcastsLoading] = useState(true);
   const [broadcastSearch, setBroadcastSearch] = useState("");
   const [expandedBroadcast, setExpandedBroadcast] = useState<string | null>(null);
+  const [consents, setConsents] = useState<BroadcastConsentRow[]>([]);
+  const [consentsLoading, setConsentsLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
@@ -189,6 +208,7 @@ const AdminPanel = () => {
     loadAudience();
     loadFeedback();
     loadBroadcasts();
+    loadConsents();
   }, []);
 
   const loadNotifications = async () => {
