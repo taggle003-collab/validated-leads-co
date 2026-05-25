@@ -110,7 +110,7 @@ const CustomDomainPage = () => {
     );
   }
 
-  const appHostname = window.location.host;
+  
 
   const isApexDomain = (domain: string) => {
     // Treat any domain with exactly two labels (e.g. "buildfrompain.xyz") as apex.
@@ -216,43 +216,48 @@ const CustomDomainPage = () => {
 
               {!d.verified && (
                 <div className="rounded-xl border border-border bg-secondary/40 p-3 sm:p-4 space-y-3 min-w-0">
-                  <p className="text-xs font-medium text-foreground">
-                    Add these two DNS records at your domain provider (Cloudflare, Namecheap, GoDaddy, etc.):
-                  </p>
+                  <div className="rounded-lg bg-primary/10 border border-primary/20 p-2.5">
+                    <p className="text-xs font-semibold text-foreground">
+                      Point your domain to Vercel
+                    </p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      Add these DNS records at your domain provider (Cloudflare, Namecheap, GoDaddy, etc.):
+                    </p>
+                  </div>
 
                   {/* Pointing record — A for apex, CNAME for subdomain */}
                   {isApexDomain(d.domain) ? (
                     <div className="space-y-1.5">
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        1. A record — points your root domain to this app
+                        1. A record — points your root domain to Vercel
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
                         <Field label="Type" value="A" span={2} onCopy={copy} />
                         <Field label="Name" value="@" span={5} onCopy={copy} mono />
-                        <Field label="Value" value="185.158.133.1" span={5} onCopy={copy} mono />
+                        <Field label="Value" value="76.76.21.21" span={5} onCopy={copy} mono />
                       </div>
                       <p className="text-[11px] text-muted-foreground">
                         Tip: also add an <span className="font-mono">A</span> record with name{" "}
-                        <span className="font-mono">www</span> → <span className="font-mono">185.158.133.1</span>{" "}
+                        <span className="font-mono">www</span> → <span className="font-mono">76.76.21.21</span>{" "}
                         if you want <span className="font-mono">www.{d.domain}</span> to work too.
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-1.5">
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        1. CNAME — points your subdomain to this app
+                        1. CNAME — points your subdomain to Vercel
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
                         <Field label="Type" value="CNAME" span={2} onCopy={copy} />
                         <Field label="Name" value={d.domain} span={5} onCopy={copy} mono />
-                        <Field label="Value" value={appHostname} span={5} onCopy={copy} mono />
+                        <Field label="Value" value="cname.vercel-dns.com" span={5} onCopy={copy} mono />
                       </div>
                     </div>
                   )}
 
                   {/* TXT */}
                   <div className="space-y-1.5">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">2. TXT - proves you own the domain</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">2. TXT — proves you own the domain</p>
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
                       <Field label="Type" value="TXT" span={2} onCopy={copy} />
                       <Field label="Name" value={`_validated.${d.domain}`} span={5} onCopy={copy} mono />
