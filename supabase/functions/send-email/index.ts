@@ -87,10 +87,9 @@ serve(async (req) => {
     // the WAITLIST NAME in the From display name so recipients immediately
     // know which waitlist this is. Owner is shown in the body header and
     // routed in Reply-To.
-    const clean = (s: string, n = 80) => String(s || "").replace(/[<>"]/g, "").slice(0, n);
-    const waitlistName = clean(projectName || fromName, 60) || "Waitlist";
-    const ownerDisplay = clean(ownerName, 60);
-    const ownerMail = clean(ownerEmail, 120).replace(/\s/g, "");
+    const waitlistName = resolvedProjectName || "Waitlist";
+    const ownerDisplay = resolvedOwnerName;
+    const ownerMail = resolvedOwnerEmail;
     const fromMail = clean(fromEmail, 120).replace(/\s/g, "");
     const fromAddress = `${waitlistName} <abhay@useroath.com>`;
     const effectiveReplyTo = replyTo || ownerMail || fromMail || undefined;
