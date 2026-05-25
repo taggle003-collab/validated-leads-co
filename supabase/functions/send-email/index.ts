@@ -67,7 +67,7 @@ serve(async (req) => {
     // know which waitlist this is. Owner is shown in the body header and
     // routed in Reply-To.
     const clean = (s: string, n = 80) => String(s || "").replace(/[<>"]/g, "").slice(0, n);
-    const waitlistName = clean(projectName || fromName, 60) || "Waitlist update";
+    const waitlistName = clean(projectName || fromName, 60) || "Waitlist";
     const ownerDisplay = clean(ownerName, 60);
     const ownerMail = clean(ownerEmail, 120).replace(/\s/g, "");
     const fromMail = clean(fromEmail, 120).replace(/\s/g, "");
@@ -76,8 +76,17 @@ serve(async (req) => {
 
     // If the caller passed a plain/unwrapped body, wrap it in a branded
     // dark-theme shell so every broadcast looks polished.
+    const buildBranding = (headerLabel: string, ownerLine: string) => `
+      <div style="font-family:Georgia,serif;font-size:11px;color:#10b981;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;">Waitlist update</div>
+      <div style="margin-top:10px;font-family:Georgia,serif;font-size:22px;line-height:1.2;color:#f0f0f1;font-weight:600;">${headerLabel}</div>
+      ${ownerLine ? `<div style="margin-top:8px;font-size:13px;color:#a8a8a8;">from <span style="color:#e0e0e0;">${ownerLine}</span></div>` : ""}
+      <div style="margin-top:14px;height:1px;background:#1f1f1f;"></div>
+    `;
+
     const wrapIfNeeded = (rawHtml: string, subj: string, headerLabel: string, ownerLine: string, planBadge: string) => {
-      if (/<table|<!doctype|<html/i.test(rawHtml)) return rawHtml;
+      if (/<table|<!doctype|<html/i.test(rawHtml)) {
+        return injectBranding(rawHtml, headerLabel, ownerLine);
+      }
       const safe = String(rawHtml || "")
         .split(/\n{2,}/)
         .map((p) => `<p style="margin:0 0 18px;font-size:16px;line-height:1.7;color:#e0e0e0;">${p.replace(/\n/g, "<br>")}</p>`)
@@ -86,16 +95,16 @@ serve(async (req) => {
 <body style="margin:0;padding:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#e0e0e0;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000;padding:32px 16px;"><tr><td align="center">
     <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:16px;overflow:hidden;">
-      <tr><td style="padding:28px 36px 8px;">
-        <div style="font-family:Georgia,serif;font-size:13px;color:#10b981;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;">${headerLabel}</div>
-        ${ownerLine ? `<div style="margin-top:6px;font-size:12px;color:#9a9a9a;">From ${ownerLine}</div>` : ""}
-      </td></tr>
-      <tr><td style="padding:8px 36px 24px;">
+      <tr><td style="padding:28px 36px 18px;">${buildBranding(headerLabel, ownerLine)}</td></tr>
+      <tr><td style="padding:18px 36px 24px;">
         <h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:26px;line-height:1.25;color:#f0f0f1;font-weight:600;">${subj}</h1>
         ${safe}
         ${planBadge ? `<div style="margin-top:28px;display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #1f3a2e;background:#0d2419;font-size:11px;color:#10b981;letter-spacing:0.06em;text-transform:uppercase;">${planBadge}</div>` : ""}
       </td></tr>
-      <tr><td style="padding:0 36px 28px;border-top:1px solid #222;padding-top:18px;font-size:12px;color:#777;">Sent via UserOath — verified waitlist updates from ${headerLabel}.</td></tr>
+      <tr><td style="padding:18px 36px 28px;border-top:1px solid #222;font-size:12px;color:#777;line-height:1.6;">
+        You're receiving this because you joined the <strong style="color:#bdbdbd;">${headerLabel}</strong> waitlist${ownerLine ? ` run by <strong style="color:#bdbdbd;">${ownerLine}</strong>` : ""}.<br>
+        Sent via UserOath — verified waitlist updates.
+      </td></tr>
     </table>
   </td></tr></table>
 </body></html>`;
@@ -104,6 +113,14 @@ serve(async (req) => {
     const ownerLine = ownerDisplay && ownerMail
       ? `${ownerDisplay} &lt;${ownerMail}&gt;`
       : ownerDisplay || ownerMail || (fromMail || "");
+    // If the caller sent a pre-wrapped HTML (from the rich generator),
+    // inject the waitlist + owner branding banner right after <body> so
+    // recipients always see which waitlist this is and who runs it.
+    const injectBranding = (html: string, headerLabel: string, ownerLine: string) => {
+      if (!/<body/i.test(html)) return html;
+      const banner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000;padding:20px 16px 0;"><tr><td align="center"><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:16px;padding:22px 28px;">${buildBranding(headerLabel, ownerLine)}</table></td></tr></table>`;
+      return html.replace(/<body([^>]*)>/i, `<body$1>${banner}`);
+    };
     const rawBody = emailHtml;
     for (const { email, plan } of recipients) {
       const planBadge = plan === "paid" ? "Paid early-access member" : "Free waitlist member";
