@@ -21,11 +21,15 @@ serve(async (req) => {
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
 
     const { projectId, subject, body, target, to, html, fromName, fromEmail, replyTo, projectName, ownerName, ownerEmail } = await req.json();
+    const clean = (s: string, n = 80) => String(s || "").replace(/[<>\"]/g, "").slice(0, n);
 
     // Support both direct `to/html` and project-based broadcast
     let recipients: { email: string; plan: string }[] = [];
     let emailHtml = html || "";
     let emailSubject = subject || "";
+    let resolvedProjectName = clean(projectName || fromName, 60);
+    let resolvedOwnerName = clean(ownerName, 60);
+    let resolvedOwnerEmail = clean(ownerEmail || fromEmail || replyTo, 120).replace(/\s/g, "");
 
     if (to) {
       const arr = Array.isArray(to) ? to : [to];
@@ -36,6 +40,23 @@ serve(async (req) => {
       const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
       const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data: projectRow, error: projectError } = await supabase
+        .from("projects")
+        .select("name, user_id")
+        .eq("id", projectId)
+        .maybeSingle();
+      if (projectError) throw projectError;
+      if (projectRow?.name) resolvedProjectName = clean(projectRow.name, 60);
+
+      if (projectRow?.user_id) {
+        const { data: ownerRow } = await supabase
+          .from("user_roles")
+          .select("email")
+          .eq("user_id", projectRow.user_id)
+          .maybeSingle();
+        if (ownerRow?.email) resolvedOwnerEmail = clean(ownerRow.email, 120).replace(/\s/g, "");
+      }
 
       let query = supabase.from("waitlist_signups").select("email, plan").eq("project_id", projectId);
       if (target === "paid") query = query.eq("plan", "paid");
@@ -66,10 +87,9 @@ serve(async (req) => {
     // the WAITLIST NAME in the From display name so recipients immediately
     // know which waitlist this is. Owner is shown in the body header and
     // routed in Reply-To.
-    const clean = (s: string, n = 80) => String(s || "").replace(/[<>"]/g, "").slice(0, n);
-    const waitlistName = clean(projectName || fromName, 60) || "Waitlist";
-    const ownerDisplay = clean(ownerName, 60);
-    const ownerMail = clean(ownerEmail, 120).replace(/\s/g, "");
+    const waitlistName = resolvedProjectName || "Waitlist";
+    const ownerDisplay = resolvedOwnerName;
+    const ownerMail = resolvedOwnerEmail;
     const fromMail = clean(fromEmail, 120).replace(/\s/g, "");
     const fromAddress = `${waitlistName} <abhay@useroath.com>`;
     const effectiveReplyTo = replyTo || ownerMail || fromMail || undefined;
@@ -81,6 +101,15 @@ serve(async (req) => {
       ${ownerLine ? `<div style="margin-top:8px;font-size:13px;color:#a8a8a8;">from <span style="color:#e0e0e0;">${ownerLine}</span></div>` : ""}
       <div style="margin-top:14px;height:1px;background:#1f1f1f;"></div>
     `;
+
+    const escapeHtml = (s: string) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const applyWaitlistReferences = (html: string, headerLabel: string) => {
+      const label = escapeHtml(headerLabel);
+      return String(html || "")
+        .replace(/(>\s*)WAITLIST(\s*<)/g, `$1${label}$2`)
+        .replace(/(>\s*)Waitlist(\s*<)/g, `$1${label}$2`)
+        .replace(/(joined the\s*<strong[^>]*>)Waitlist(<\/strong>\s*waitlist)/gi, `$1${label}$2`);
+    };
 
     const wrapIfNeeded = (rawHtml: string, subj: string, headerLabel: string, ownerLine: string, planBadge: string) => {
       if (/<table|<!doctype|<html/i.test(rawHtml)) {
@@ -116,11 +145,11 @@ serve(async (req) => {
     // inject the waitlist + owner branding banner right after <body> so
     // recipients always see which waitlist this is and who runs it.
     const injectBranding = (html: string, headerLabel: string, ownerLine: string) => {
-      if (!/<body/i.test(html)) return html;
       const banner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000;padding:20px 16px 0;"><tr><td align="center"><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:16px;padding:22px 28px;">${buildBranding(headerLabel, ownerLine)}</table></td></tr></table>`;
+      if (!/<body/i.test(html)) return `${banner}${html}`;
       return html.replace(/<body([^>]*)>/i, `<body$1>${banner}`);
     };
-    const rawBody = emailHtml;
+    const rawBody = applyWaitlistReferences(emailHtml, waitlistName);
     for (const { email, plan } of recipients) {
       const planBadge = plan === "paid" ? "Paid early-access member" : "Free waitlist member";
       const perRecipientHtml = wrapIfNeeded(rawBody, emailSubject, waitlistName, ownerLine, planBadge);
