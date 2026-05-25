@@ -160,7 +160,9 @@ const EmailsPage = () => {
           subject: emailSubject,
           body: emailBody,
           target: emailTarget,
-          fromName: profile?.name || user?.displayName || "UserOath Creator",
+          // Emails are about a specific waitlist — show the waitlist name
+          // in the From, and route replies to the waitlist owner.
+          fromName: currentProjectName,
           fromEmail: user?.email || undefined,
           replyTo: user?.email || undefined,
         },
