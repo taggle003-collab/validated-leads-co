@@ -167,6 +167,9 @@ const EmailsPage = () => {
           fromName: currentProjectName,
           fromEmail: user?.email || undefined,
           replyTo: user?.email || undefined,
+          projectName: currentProjectName,
+          ownerName: profile?.name || user?.displayName || undefined,
+          ownerEmail: user?.email || undefined,
         },
       });
       if (error) throw error;

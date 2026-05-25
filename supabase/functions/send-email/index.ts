@@ -20,15 +20,16 @@ serve(async (req) => {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
 
-    const { projectId, subject, body, target, to, html, fromName, fromEmail, replyTo } = await req.json();
+    const { projectId, subject, body, target, to, html, fromName, fromEmail, replyTo, projectName, ownerName, ownerEmail } = await req.json();
 
     // Support both direct `to/html` and project-based broadcast
-    let emails: string[] = [];
+    let recipients: { email: string; plan: string }[] = [];
     let emailHtml = html || "";
     let emailSubject = subject || "";
 
     if (to) {
-      emails = Array.isArray(to) ? to : [to];
+      const arr = Array.isArray(to) ? to : [to];
+      recipients = arr.map((e: string) => ({ email: e, plan: "free" }));
       emailHtml = html || body || "";
     } else if (projectId) {
       // Fetch emails from the database
@@ -36,13 +37,13 @@ serve(async (req) => {
       const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const supabase = createClient(supabaseUrl, supabaseKey);
 
-      let query = supabase.from("waitlist_signups").select("email").eq("project_id", projectId);
+      let query = supabase.from("waitlist_signups").select("email, plan").eq("project_id", projectId);
       if (target === "paid") query = query.eq("plan", "paid");
       else if (target === "free") query = query.eq("plan", "free");
 
       const { data, error } = await query;
       if (error) throw error;
-      emails = (data || []).map((r: any) => r.email);
+      recipients = (data || []).map((r: any) => ({ email: r.email, plan: r.plan === "paid" ? "paid" : "free" }));
       emailHtml = body || "";
     }
 
@@ -53,7 +54,7 @@ serve(async (req) => {
       });
     }
 
-    if (emails.length === 0) {
+    if (recipients.length === 0) {
       return new Response(JSON.stringify({ error: "No recipients found", results: [] }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -61,20 +62,21 @@ serve(async (req) => {
     }
 
     const results = [];
-    // We can only physically send from our verified domain (abhay@useroath.com),
-    // but we surface the CREATOR'S identity in the From display name so the
-    // recipient sees who it's really from. Replies route back to the creator
-    // via Reply-To.
-    const cleanName = (fromName || "Waitlist").replace(/[<>"]/g, "").slice(0, 60);
-    const cleanEmail = (fromEmail || "").replace(/[<>"\s]/g, "").slice(0, 120);
-    // Show the waitlist name as the sender so recipients immediately know
-    // which waitlist this is from. Owner identity is in Reply-To + body header.
-    const fromAddress = `${cleanName} <abhay@useroath.com>`;
-    const effectiveReplyTo = replyTo || cleanEmail || undefined;
+    // We can only physically send from our verified domain, but we surface
+    // the WAITLIST NAME in the From display name so recipients immediately
+    // know which waitlist this is. Owner is shown in the body header and
+    // routed in Reply-To.
+    const clean = (s: string, n = 80) => String(s || "").replace(/[<>"]/g, "").slice(0, n);
+    const waitlistName = clean(projectName || fromName, 60) || "Waitlist update";
+    const ownerDisplay = clean(ownerName, 60);
+    const ownerMail = clean(ownerEmail, 120).replace(/\s/g, "");
+    const fromMail = clean(fromEmail, 120).replace(/\s/g, "");
+    const fromAddress = `${waitlistName} <abhay@useroath.com>`;
+    const effectiveReplyTo = replyTo || ownerMail || fromMail || undefined;
 
     // If the caller passed a plain/unwrapped body, wrap it in a branded
     // dark-theme shell so every broadcast looks polished.
-    const wrapIfNeeded = (rawHtml: string, subj: string, creatorLine: string) => {
+    const wrapIfNeeded = (rawHtml: string, subj: string, headerLabel: string, ownerLine: string, planBadge: string) => {
       if (/<table|<!doctype|<html/i.test(rawHtml)) return rawHtml;
       const safe = String(rawHtml || "")
         .split(/\n{2,}/)
@@ -84,17 +86,28 @@ serve(async (req) => {
 <body style="margin:0;padding:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#e0e0e0;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000;padding:32px 16px;"><tr><td align="center">
     <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:16px;overflow:hidden;">
-      <tr><td style="padding:28px 36px 8px;font-family:Georgia,serif;font-size:13px;color:#10b981;letter-spacing:0.08em;text-transform:uppercase;">${creatorLine}</td></tr>
-      <tr><td style="padding:8px 36px 24px;"><h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:26px;line-height:1.25;color:#f0f0f1;font-weight:600;">${subj}</h1>${safe}</td></tr>
-      <tr><td style="padding:0 36px 28px;border-top:1px solid #222;padding-top:18px;font-size:12px;color:#777;">Sent via UserOath — verified waitlist updates.</td></tr>
+      <tr><td style="padding:28px 36px 8px;">
+        <div style="font-family:Georgia,serif;font-size:13px;color:#10b981;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;">${headerLabel}</div>
+        ${ownerLine ? `<div style="margin-top:6px;font-size:12px;color:#9a9a9a;">From ${ownerLine}</div>` : ""}
+      </td></tr>
+      <tr><td style="padding:8px 36px 24px;">
+        <h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:26px;line-height:1.25;color:#f0f0f1;font-weight:600;">${subj}</h1>
+        ${safe}
+        ${planBadge ? `<div style="margin-top:28px;display:inline-block;padding:6px 12px;border-radius:999px;border:1px solid #1f3a2e;background:#0d2419;font-size:11px;color:#10b981;letter-spacing:0.06em;text-transform:uppercase;">${planBadge}</div>` : ""}
+      </td></tr>
+      <tr><td style="padding:0 36px 28px;border-top:1px solid #222;padding-top:18px;font-size:12px;color:#777;">Sent via UserOath — verified waitlist updates from ${headerLabel}.</td></tr>
     </table>
   </td></tr></table>
 </body></html>`;
     };
 
-    const creatorLine = cleanEmail ? `${cleanName} · ${cleanEmail}` : cleanName;
-    emailHtml = wrapIfNeeded(emailHtml, emailSubject, creatorLine);
-    for (const email of emails) {
+    const ownerLine = ownerDisplay && ownerMail
+      ? `${ownerDisplay} &lt;${ownerMail}&gt;`
+      : ownerDisplay || ownerMail || (fromMail || "");
+    const rawBody = emailHtml;
+    for (const { email, plan } of recipients) {
+      const planBadge = plan === "paid" ? "Paid early-access member" : "Free waitlist member";
+      const perRecipientHtml = wrapIfNeeded(rawBody, emailSubject, waitlistName, ownerLine, planBadge);
       const response = await fetch(`${RESEND_GATEWAY_URL}/emails`, {
         method: "POST",
         headers: {
@@ -106,7 +119,7 @@ serve(async (req) => {
           from: fromAddress,
           to: [email],
           subject: emailSubject,
-          html: emailHtml,
+          html: perRecipientHtml,
           ...(effectiveReplyTo ? { reply_to: effectiveReplyTo } : {}),
         }),
       });
@@ -120,7 +133,7 @@ serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ results, total: emails.length }), {
+    return new Response(JSON.stringify({ results, total: recipients.length }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
