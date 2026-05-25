@@ -161,6 +161,7 @@ const EmailsPage = () => {
           body: emailBody,
           target: emailTarget,
           fromName: profile?.name || user?.displayName || "UserOath Creator",
+          fromEmail: user?.email || undefined,
           replyTo: user?.email || undefined,
         },
       });
