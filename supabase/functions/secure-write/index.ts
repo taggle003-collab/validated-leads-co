@@ -106,6 +106,8 @@ type Action =
   | { type: "broadcast.history"; limit?: number }
   | { type: "broadcast.events"; broadcastIds: string[] }
   | { type: "broadcast.recipientCounts" }
+  // Admin-only: per-creator waitlist broadcast audit log
+  | { type: "waitlistBroadcasts.listAll"; limit?: number }
   // Admin overview (admin only)
   | { type: "admin.overview" }
   // Cookie & visitor analytics (admin only)
