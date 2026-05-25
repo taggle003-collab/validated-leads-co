@@ -84,7 +84,9 @@ serve(async (req) => {
     `;
 
     const wrapIfNeeded = (rawHtml: string, subj: string, headerLabel: string, ownerLine: string, planBadge: string) => {
-      if (/<table|<!doctype|<html/i.test(rawHtml)) return rawHtml;
+      if (/<table|<!doctype|<html/i.test(rawHtml)) {
+        return injectBranding(rawHtml, headerLabel, ownerLine);
+      }
       const safe = String(rawHtml || "")
         .split(/\n{2,}/)
         .map((p) => `<p style="margin:0 0 18px;font-size:16px;line-height:1.7;color:#e0e0e0;">${p.replace(/\n/g, "<br>")}</p>`)
@@ -114,9 +116,9 @@ serve(async (req) => {
     // If the caller sent a pre-wrapped HTML (from the rich generator),
     // inject the waitlist + owner branding banner right after <body> so
     // recipients always see which waitlist this is and who runs it.
-    const injectBranding = (html: string) => {
+    const injectBranding = (html: string, headerLabel: string, ownerLine: string) => {
       if (!/<body/i.test(html)) return html;
-      const banner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000;padding:20px 16px 0;"><tr><td align="center"><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:16px;padding:22px 28px;">${buildBranding(waitlistName, ownerLine)}</table></td></tr></table>`;
+      const banner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000;padding:20px 16px 0;"><tr><td align="center"><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:16px;padding:22px 28px;">${buildBranding(headerLabel, ownerLine)}</table></td></tr></table>`;
       return html.replace(/<body([^>]*)>/i, `<body$1>${banner}`);
     };
     const rawBody = emailHtml;
