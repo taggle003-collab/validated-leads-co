@@ -591,6 +591,39 @@ Deno.serve(async (req) => {
         return json(200, { rows: data || [] });
       }
 
+      case "broadcastConsents.record": {
+        const p = (action.payload || {}) as Record<string, any>;
+        const decision = p.decision === "rejected" ? "rejected" : "accepted";
+        const { data, error } = await db.from("broadcast_consents").insert({
+          project_id: p.project_id || null,
+          project_name: p.project_name ? String(p.project_name).slice(0, 200) : null,
+          sender_user_id: uid,
+          sender_name: p.sender_name ? String(p.sender_name).slice(0, 200) : null,
+          sender_email: p.sender_email ? String(p.sender_email).slice(0, 200) : null,
+          from_address: p.from_address ? String(p.from_address).slice(0, 200) : null,
+          reply_to_email: p.reply_to_email ? String(p.reply_to_email).slice(0, 200) : null,
+          subject: p.subject ? String(p.subject).slice(0, 300) : null,
+          target: p.target ? String(p.target).slice(0, 20) : null,
+          recipient_count: typeof p.recipient_count === "number" ? p.recipient_count : null,
+          decision,
+          reason: p.reason ? String(p.reason).slice(0, 500) : null,
+        }).select("id").maybeSingle();
+        if (error) return json(400, { error: error.message });
+        return json(200, { id: data?.id, decision });
+      }
+
+      case "broadcastConsents.listAll": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const limit = Math.min(Math.max(Number(action.limit) || 200, 1), 1000);
+        const { data, error } = await db
+          .from("broadcast_consents")
+          .select("id, project_id, project_name, sender_user_id, sender_name, sender_email, from_address, reply_to_email, subject, target, recipient_count, decision, reason, created_at")
+          .order("created_at", { ascending: false })
+          .limit(limit);
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
       case "admin.overview": {
         if (!isAdmin) return json(403, { error: "Admin only" });
         const [{ data: projects }, { data: signups }, { data: payments }] = await Promise.all([
