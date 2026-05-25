@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -730,9 +730,8 @@ const AdminPanel = () => {
                   ) : filteredBroadcasts.length === 0 ? (
                     <TableRow><TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">No broadcasts logged yet.</TableCell></TableRow>
                   ) : filteredBroadcasts.map((b) => (
-                    <>
+                    <Fragment key={b.id}>
                       <TableRow
-                        key={b.id}
                         className="cursor-pointer"
                         onClick={() => setExpandedBroadcast(expandedBroadcast === b.id ? null : b.id)}
                       >
@@ -754,7 +753,7 @@ const AdminPanel = () => {
                         </TableCell>
                       </TableRow>
                       {expandedBroadcast === b.id && (
-                        <TableRow key={b.id + "-expanded"}>
+                        <TableRow>
                           <TableCell colSpan={6} className="bg-secondary/30">
                             <div className="space-y-2 p-2">
                               <div className="text-xs text-muted-foreground">
@@ -777,7 +776,7 @@ const AdminPanel = () => {
                           </TableCell>
                         </TableRow>
                       )}
-                    </>
+                    </Fragment>
                   ))}
                 </TableBody>
               </Table>
