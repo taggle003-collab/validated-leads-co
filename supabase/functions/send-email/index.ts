@@ -41,6 +41,23 @@ serve(async (req) => {
       const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const supabase = createClient(supabaseUrl, supabaseKey);
 
+      const { data: projectRow, error: projectError } = await supabase
+        .from("projects")
+        .select("name, user_id")
+        .eq("id", projectId)
+        .maybeSingle();
+      if (projectError) throw projectError;
+      if (projectRow?.name) resolvedProjectName = clean(projectRow.name, 60);
+
+      if (projectRow?.user_id) {
+        const { data: ownerRow } = await supabase
+          .from("user_roles")
+          .select("email")
+          .eq("user_id", projectRow.user_id)
+          .maybeSingle();
+        if (ownerRow?.email) resolvedOwnerEmail = clean(ownerRow.email, 120).replace(/\s/g, "");
+      }
+
       let query = supabase.from("waitlist_signups").select("email, plan").eq("project_id", projectId);
       if (target === "paid") query = query.eq("plan", "paid");
       else if (target === "free") query = query.eq("plan", "free");
