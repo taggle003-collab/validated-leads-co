@@ -575,6 +575,18 @@ Deno.serve(async (req) => {
         });
       }
 
+      case "waitlistBroadcasts.listAll": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const limit = Math.min(Math.max(Number(action.limit) || 100, 1), 500);
+        const { data, error } = await db
+          .from("waitlist_broadcasts")
+          .select("id, project_id, project_name, sender_user_id, sender_name, sender_email, reply_to_email, subject, body_html, target, recipient_count, success_count, created_at")
+          .order("created_at", { ascending: false })
+          .limit(limit);
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
       case "admin.overview": {
         if (!isAdmin) return json(403, { error: "Admin only" });
         const [{ data: projects }, { data: signups }, { data: payments }] = await Promise.all([
