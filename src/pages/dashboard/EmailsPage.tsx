@@ -474,14 +474,6 @@ const EmailsPage = () => {
           )}
         </div>
 
-        <Button
-          className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold"
-          onClick={handleSend}
-          disabled={sending || !selectedProject}
-        >
-          <Send className="h-4 w-4" /> {sending ? "Sending..." : "Send Broadcast"}
-        </Button>
-
         <div className="rounded-md border border-border bg-secondary/30 p-3 space-y-2">
           <label className="text-sm font-medium block">Reply-to email <span className="text-xs text-muted-foreground font-normal">(confirm before sending)</span></label>
           <Input
@@ -495,6 +487,14 @@ const EmailsPage = () => {
             When a subscriber clicks "Reply", their email goes here. This is also logged with your name and the waitlist in the platform admin audit log as proof of the send.
           </p>
         </div>
+
+        <Button
+          className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold"
+          onClick={handleSend}
+          disabled={sending || !selectedProject}
+        >
+          <Send className="h-4 w-4" /> {sending ? "Sending..." : "Send Broadcast"}
+        </Button>
 
         <p className="text-[11px] text-muted-foreground">Emails are sent via backend. Individual addresses are never exposed in the frontend.</p>
       </Card>
