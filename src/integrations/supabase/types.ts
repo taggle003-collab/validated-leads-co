@@ -95,6 +95,57 @@ export type Database = {
         }
         Relationships: []
       }
+      broadcast_consents: {
+        Row: {
+          created_at: string
+          decision: string
+          from_address: string | null
+          id: string
+          project_id: string | null
+          project_name: string | null
+          reason: string | null
+          recipient_count: number | null
+          reply_to_email: string | null
+          sender_email: string | null
+          sender_name: string | null
+          sender_user_id: string | null
+          subject: string | null
+          target: string | null
+        }
+        Insert: {
+          created_at?: string
+          decision: string
+          from_address?: string | null
+          id?: string
+          project_id?: string | null
+          project_name?: string | null
+          reason?: string | null
+          recipient_count?: number | null
+          reply_to_email?: string | null
+          sender_email?: string | null
+          sender_name?: string | null
+          sender_user_id?: string | null
+          subject?: string | null
+          target?: string | null
+        }
+        Update: {
+          created_at?: string
+          decision?: string
+          from_address?: string | null
+          id?: string
+          project_id?: string | null
+          project_name?: string | null
+          reason?: string | null
+          recipient_count?: number | null
+          reply_to_email?: string | null
+          sender_email?: string | null
+          sender_name?: string | null
+          sender_user_id?: string | null
+          subject?: string | null
+          target?: string | null
+        }
+        Relationships: []
+      }
       broadcast_emails: {
         Row: {
           audience: string
