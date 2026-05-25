@@ -299,6 +299,18 @@ const AdminPanel = () => {
     }
   };
 
+  const loadConsents = async () => {
+    setConsentsLoading(true);
+    try {
+      const res = await secureWrite<{ rows: BroadcastConsentRow[] }>({ type: "broadcastConsents.listAll", limit: 300 });
+      setConsents(res.rows || []);
+    } catch (e) {
+      console.error("consents load error", e);
+    } finally {
+      setConsentsLoading(false);
+    }
+  };
+
   const filteredBroadcasts = broadcasts.filter((b) => {
     const q = broadcastSearch.toLowerCase().trim();
     if (!q) return true;
