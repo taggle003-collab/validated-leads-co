@@ -21,11 +21,15 @@ serve(async (req) => {
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
 
     const { projectId, subject, body, target, to, html, fromName, fromEmail, replyTo, projectName, ownerName, ownerEmail } = await req.json();
+    const clean = (s: string, n = 80) => String(s || "").replace(/[<>\"]/g, "").slice(0, n);
 
     // Support both direct `to/html` and project-based broadcast
     let recipients: { email: string; plan: string }[] = [];
     let emailHtml = html || "";
     let emailSubject = subject || "";
+    let resolvedProjectName = clean(projectName || fromName, 60);
+    let resolvedOwnerName = clean(ownerName, 60);
+    let resolvedOwnerEmail = clean(ownerEmail || fromEmail || replyTo, 120).replace(/\s/g, "");
 
     if (to) {
       const arr = Array.isArray(to) ? to : [to];
