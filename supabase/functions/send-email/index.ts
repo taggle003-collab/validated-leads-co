@@ -102,6 +102,15 @@ serve(async (req) => {
       <div style="margin-top:14px;height:1px;background:#1f1f1f;"></div>
     `;
 
+    const escapeHtml = (s: string) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const applyWaitlistReferences = (html: string, headerLabel: string) => {
+      const label = escapeHtml(headerLabel);
+      return String(html || "")
+        .replace(/(>\s*)WAITLIST(\s*<)/g, `$1${label}$2`)
+        .replace(/(>\s*)Waitlist(\s*<)/g, `$1${label}$2`)
+        .replace(/(joined the\s*<strong[^>]*>)Waitlist(<\/strong>\s*waitlist)/gi, `$1${label}$2`);
+    };
+
     const wrapIfNeeded = (rawHtml: string, subj: string, headerLabel: string, ownerLine: string, planBadge: string) => {
       if (/<table|<!doctype|<html/i.test(rawHtml)) {
         return injectBranding(rawHtml, headerLabel, ownerLine);
@@ -136,11 +145,11 @@ serve(async (req) => {
     // inject the waitlist + owner branding banner right after <body> so
     // recipients always see which waitlist this is and who runs it.
     const injectBranding = (html: string, headerLabel: string, ownerLine: string) => {
-      if (!/<body/i.test(html)) return html;
       const banner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000;padding:20px 16px 0;"><tr><td align="center"><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:16px;padding:22px 28px;">${buildBranding(headerLabel, ownerLine)}</table></td></tr></table>`;
+      if (!/<body/i.test(html)) return `${banner}${html}`;
       return html.replace(/<body([^>]*)>/i, `<body$1>${banner}`);
     };
-    const rawBody = emailHtml;
+    const rawBody = applyWaitlistReferences(emailHtml, waitlistName);
     for (const { email, plan } of recipients) {
       const planBadge = plan === "paid" ? "Paid early-access member" : "Free waitlist member";
       const perRecipientHtml = wrapIfNeeded(rawBody, emailSubject, waitlistName, ownerLine, planBadge);
