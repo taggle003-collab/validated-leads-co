@@ -108,6 +108,10 @@ type Action =
   | { type: "broadcast.recipientCounts" }
   // Admin-only: per-creator waitlist broadcast audit log
   | { type: "waitlistBroadcasts.listAll"; limit?: number }
+  // Broadcast consent log: any signed-in owner records their accept/reject
+  // decision; admins read the full list.
+  | { type: "broadcastConsents.record"; payload: Record<string, unknown> }
+  | { type: "broadcastConsents.listAll"; limit?: number }
   // Admin overview (admin only)
   | { type: "admin.overview" }
   // Cookie & visitor analytics (admin only)
