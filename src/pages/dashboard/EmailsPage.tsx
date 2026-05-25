@@ -69,6 +69,14 @@ const EmailsPage = () => {
   const [generating, setGenerating] = useState(false);
   const [bodyView, setBodyView] = useState<"simple" | "preview" | "html">("simple");
   const [fields, setFields] = useState<EmailFields | null>(null);
+  const [replyToEmail, setReplyToEmail] = useState<string>("");
+
+  // Default the reply-to to the signed-in owner's email so subscribers can
+  // actually reply to the person running the waitlist. The owner can edit
+  // it to a different inbox before sending.
+  useEffect(() => {
+    if (!replyToEmail && user?.email) setReplyToEmail(user.email);
+  }, [user?.email]);
 
   // Keep the rendered HTML in sync whenever the Simple fields change.
   useEffect(() => {
@@ -156,6 +164,12 @@ const EmailsPage = () => {
 
     setSending(true);
     try {
+      const trimmedReplyTo = replyToEmail.trim();
+      if (!trimmedReplyTo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedReplyTo)) {
+        toast.error("Enter a valid reply-to email — recipients will reply to this address");
+        setSending(false);
+        return;
+      }
       const { data, error } = await supabase.functions.invoke("send-email", {
         body: {
           projectId: selectedProject,
@@ -165,11 +179,12 @@ const EmailsPage = () => {
           // Emails are about a specific waitlist — show the waitlist name
           // in the From, and route replies to the waitlist owner.
           fromName: currentProjectName,
-          fromEmail: user?.email || undefined,
-          replyTo: user?.email || undefined,
+          fromEmail: trimmedReplyTo,
+          replyTo: trimmedReplyTo,
           projectName: currentProjectName,
           ownerName: profile?.name || user?.displayName || undefined,
-          ownerEmail: user?.email || undefined,
+          ownerEmail: trimmedReplyTo,
+          senderUserId: user?.uid,
         },
       });
       if (error) throw error;
