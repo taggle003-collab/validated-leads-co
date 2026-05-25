@@ -694,6 +694,96 @@ const AdminPanel = () => {
         <TabsContent value="cookies">
           <AdminCookiesTab />
         </TabsContent>
+        <TabsContent value="broadcasts">
+          <Card className="glass rounded-2xl border-border overflow-hidden">
+            <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center justify-between">
+              <div className="flex flex-wrap gap-2 items-center">
+                <Input
+                  placeholder="Search owner, waitlist, subject…"
+                  className="bg-secondary border-border w-72"
+                  value={broadcastSearch}
+                  onChange={(e) => setBroadcastSearch(e.target.value)}
+                />
+                <span className="text-xs text-muted-foreground">
+                  {filteredBroadcasts.length} / {broadcasts.length}
+                </span>
+              </div>
+              <Button size="sm" variant="outline" onClick={loadBroadcasts} disabled={broadcastsLoading}>
+                Refresh
+              </Button>
+            </div>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Sent</TableHead>
+                    <TableHead>Waitlist</TableHead>
+                    <TableHead>Owner</TableHead>
+                    <TableHead>Subject</TableHead>
+                    <TableHead>Audience</TableHead>
+                    <TableHead className="text-right">Sent / Total</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {broadcastsLoading ? (
+                    <TableRow><TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">Loading…</TableCell></TableRow>
+                  ) : filteredBroadcasts.length === 0 ? (
+                    <TableRow><TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">No broadcasts logged yet.</TableCell></TableRow>
+                  ) : filteredBroadcasts.map((b) => (
+                    <>
+                      <TableRow
+                        key={b.id}
+                        className="cursor-pointer"
+                        onClick={() => setExpandedBroadcast(expandedBroadcast === b.id ? null : b.id)}
+                      >
+                        <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                          {formatDistanceToNow(new Date(b.created_at), { addSuffix: true })}
+                        </TableCell>
+                        <TableCell className="text-sm font-medium">{b.project_name || <span className="text-muted-foreground italic">—</span>}</TableCell>
+                        <TableCell className="text-xs">
+                          <div>{b.sender_name || <span className="text-muted-foreground italic">unknown</span>}</div>
+                          <div className="text-muted-foreground">{b.sender_email || b.reply_to_email || "—"}</div>
+                        </TableCell>
+                        <TableCell className="text-sm max-w-[260px] truncate">{b.subject}</TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="text-[10px] capitalize">{b.target || "all"}</Badge>
+                        </TableCell>
+                        <TableCell className="text-right text-xs">
+                          <span className="text-primary font-semibold">{b.success_count}</span>
+                          <span className="text-muted-foreground"> / {b.recipient_count}</span>
+                        </TableCell>
+                      </TableRow>
+                      {expandedBroadcast === b.id && (
+                        <TableRow key={b.id + "-expanded"}>
+                          <TableCell colSpan={6} className="bg-secondary/30">
+                            <div className="space-y-2 p-2">
+                              <div className="text-xs text-muted-foreground">
+                                Reply-to: <span className="text-foreground">{b.reply_to_email || "—"}</span>
+                                {" · "}Owner UID: <span className="font-mono">{b.sender_user_id?.slice(0, 16) || "—"}</span>
+                                {" · "}Project ID: <span className="font-mono">{b.project_id?.slice(0, 16) || "—"}</span>
+                              </div>
+                              {b.body_html && (
+                                <div className="rounded-md border border-border bg-white overflow-hidden">
+                                  <iframe
+                                    title="Broadcast preview"
+                                    srcDoc={b.body_html}
+                                    sandbox=""
+                                    className="w-full"
+                                    style={{ height: 360, border: 0, background: "#fff" }}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
+        </TabsContent>
       </Tabs>
     </div>
   );
