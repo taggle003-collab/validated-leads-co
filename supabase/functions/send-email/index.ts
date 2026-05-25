@@ -20,7 +20,7 @@ serve(async (req) => {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
 
-    const { projectId, subject, body, target, to, html, fromName, replyTo } = await req.json();
+    const { projectId, subject, body, target, to, html, fromName, fromEmail, replyTo } = await req.json();
 
     // Support both direct `to/html` and project-based broadcast
     let emails: string[] = [];
@@ -61,10 +61,40 @@ serve(async (req) => {
     }
 
     const results = [];
-    // Always send from the verified domain. Use creator's email as reply-to
-    // so replies route back to them.
-    const displayName = (fromName || "UserOath").replace(/[<>"]/g, "").slice(0, 60);
+    // We can only physically send from our verified domain (abhay@useroath.com),
+    // but we surface the CREATOR'S identity in the From display name so the
+    // recipient sees who it's really from. Replies route back to the creator
+    // via Reply-To.
+    const cleanName = (fromName || "UserOath").replace(/[<>"]/g, "").slice(0, 60);
+    const cleanEmail = (fromEmail || "").replace(/[<>"\s]/g, "").slice(0, 120);
+    const displayName = cleanEmail
+      ? `${cleanName} (via UserOath)`
+      : cleanName;
     const fromAddress = `${displayName} <abhay@useroath.com>`;
+    const effectiveReplyTo = replyTo || cleanEmail || undefined;
+
+    // If the caller passed a plain/unwrapped body, wrap it in a branded
+    // dark-theme shell so every broadcast looks polished.
+    const wrapIfNeeded = (rawHtml: string, subj: string, creatorLine: string) => {
+      if (/<table|<!doctype|<html/i.test(rawHtml)) return rawHtml;
+      const safe = String(rawHtml || "")
+        .split(/\n{2,}/)
+        .map((p) => `<p style="margin:0 0 18px;font-size:16px;line-height:1.7;color:#e0e0e0;">${p.replace(/\n/g, "<br>")}</p>`)
+        .join("");
+      return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark only"><title>${subj}</title></head>
+<body style="margin:0;padding:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#e0e0e0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000;padding:32px 16px;"><tr><td align="center">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:16px;overflow:hidden;">
+      <tr><td style="padding:28px 36px 8px;font-family:Georgia,serif;font-size:13px;color:#10b981;letter-spacing:0.08em;text-transform:uppercase;">${creatorLine}</td></tr>
+      <tr><td style="padding:8px 36px 24px;"><h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:26px;line-height:1.25;color:#f0f0f1;font-weight:600;">${subj}</h1>${safe}</td></tr>
+      <tr><td style="padding:0 36px 28px;border-top:1px solid #222;padding-top:18px;font-size:12px;color:#777;">Sent via UserOath — verified waitlist updates.</td></tr>
+    </table>
+  </td></tr></table>
+</body></html>`;
+    };
+
+    const creatorLine = cleanEmail ? `${cleanName} · ${cleanEmail}` : cleanName;
+    emailHtml = wrapIfNeeded(emailHtml, emailSubject, creatorLine);
     for (const email of emails) {
       const response = await fetch(`${RESEND_GATEWAY_URL}/emails`, {
         method: "POST",
@@ -78,7 +108,7 @@ serve(async (req) => {
           to: [email],
           subject: emailSubject,
           html: emailHtml,
-          ...(replyTo ? { reply_to: replyTo } : {}),
+          ...(effectiveReplyTo ? { reply_to: effectiveReplyTo } : {}),
         }),
       });
 
