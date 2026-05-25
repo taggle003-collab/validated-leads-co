@@ -69,6 +69,14 @@ const EmailsPage = () => {
   const [generating, setGenerating] = useState(false);
   const [bodyView, setBodyView] = useState<"simple" | "preview" | "html">("simple");
   const [fields, setFields] = useState<EmailFields | null>(null);
+  const [replyToEmail, setReplyToEmail] = useState<string>("");
+
+  // Default the reply-to to the signed-in owner's email so subscribers can
+  // actually reply to the person running the waitlist. The owner can edit
+  // it to a different inbox before sending.
+  useEffect(() => {
+    if (!replyToEmail && user?.email) setReplyToEmail(user.email);
+  }, [user?.email]);
 
   // Keep the rendered HTML in sync whenever the Simple fields change.
   useEffect(() => {
@@ -156,6 +164,12 @@ const EmailsPage = () => {
 
     setSending(true);
     try {
+      const trimmedReplyTo = replyToEmail.trim();
+      if (!trimmedReplyTo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedReplyTo)) {
+        toast.error("Enter a valid reply-to email — recipients will reply to this address");
+        setSending(false);
+        return;
+      }
       const { data, error } = await supabase.functions.invoke("send-email", {
         body: {
           projectId: selectedProject,
@@ -165,11 +179,12 @@ const EmailsPage = () => {
           // Emails are about a specific waitlist — show the waitlist name
           // in the From, and route replies to the waitlist owner.
           fromName: currentProjectName,
-          fromEmail: user?.email || undefined,
-          replyTo: user?.email || undefined,
+          fromEmail: trimmedReplyTo,
+          replyTo: trimmedReplyTo,
           projectName: currentProjectName,
           ownerName: profile?.name || user?.displayName || undefined,
-          ownerEmail: user?.email || undefined,
+          ownerEmail: trimmedReplyTo,
+          senderUserId: user?.uid,
         },
       });
       if (error) throw error;
@@ -457,6 +472,20 @@ const EmailsPage = () => {
           {bodyView === "html" && (
             <p className="text-[11px] text-yellow-400/80 mt-1.5">Advanced: editing HTML disconnects the Simple editor for this draft.</p>
           )}
+        </div>
+
+        <div className="rounded-md border border-border bg-secondary/30 p-3 space-y-2">
+          <label className="text-sm font-medium block">Reply-to email <span className="text-xs text-muted-foreground font-normal">(confirm before sending)</span></label>
+          <Input
+            type="email"
+            placeholder="you@example.com"
+            value={replyToEmail}
+            onChange={(e) => setReplyToEmail(e.target.value)}
+            className="bg-background border-border"
+          />
+          <p className="text-[11px] text-muted-foreground">
+            When a subscriber clicks "Reply", their email goes here. This is also logged with your name and the waitlist in the platform admin audit log as proof of the send.
+          </p>
         </div>
 
         <Button

@@ -617,6 +617,54 @@ export type Database = {
         }
         Relationships: []
       }
+      waitlist_broadcasts: {
+        Row: {
+          body_html: string | null
+          created_at: string
+          id: string
+          project_id: string | null
+          project_name: string | null
+          recipient_count: number
+          reply_to_email: string | null
+          sender_email: string | null
+          sender_name: string | null
+          sender_user_id: string | null
+          subject: string
+          success_count: number
+          target: string | null
+        }
+        Insert: {
+          body_html?: string | null
+          created_at?: string
+          id?: string
+          project_id?: string | null
+          project_name?: string | null
+          recipient_count?: number
+          reply_to_email?: string | null
+          sender_email?: string | null
+          sender_name?: string | null
+          sender_user_id?: string | null
+          subject: string
+          success_count?: number
+          target?: string | null
+        }
+        Update: {
+          body_html?: string | null
+          created_at?: string
+          id?: string
+          project_id?: string | null
+          project_name?: string | null
+          recipient_count?: number
+          reply_to_email?: string | null
+          sender_email?: string | null
+          sender_name?: string | null
+          sender_user_id?: string | null
+          subject?: string
+          success_count?: number
+          target?: string | null
+        }
+        Relationships: []
+      }
       waitlist_signups: {
         Row: {
           created_at: string

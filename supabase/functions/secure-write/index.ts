@@ -106,6 +106,8 @@ type Action =
   | { type: "broadcast.history"; limit?: number }
   | { type: "broadcast.events"; broadcastIds: string[] }
   | { type: "broadcast.recipientCounts" }
+  // Admin-only: per-creator waitlist broadcast audit log
+  | { type: "waitlistBroadcasts.listAll"; limit?: number }
   // Admin overview (admin only)
   | { type: "admin.overview" }
   // Cookie & visitor analytics (admin only)
@@ -571,6 +573,18 @@ Deno.serve(async (req) => {
           newsletter: newsletterEmails.size,
           all: all.size,
         });
+      }
+
+      case "waitlistBroadcasts.listAll": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const limit = Math.min(Math.max(Number(action.limit) || 100, 1), 500);
+        const { data, error } = await db
+          .from("waitlist_broadcasts")
+          .select("id, project_id, project_name, sender_user_id, sender_name, sender_email, reply_to_email, subject, body_html, target, recipient_count, success_count, created_at")
+          .order("created_at", { ascending: false })
+          .limit(limit);
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
       }
 
       case "admin.overview": {

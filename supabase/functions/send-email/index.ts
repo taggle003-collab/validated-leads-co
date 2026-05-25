@@ -20,7 +20,7 @@ serve(async (req) => {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
 
-    const { projectId, subject, body, target, to, html, fromName, fromEmail, replyTo, projectName, ownerName, ownerEmail } = await req.json();
+    const { projectId, subject, body, target, to, html, fromName, fromEmail, replyTo, projectName, ownerName, ownerEmail, senderUserId } = await req.json();
     const clean = (s: string, n = 80) => String(s || "").replace(/[<>\"]/g, "").slice(0, n);
 
     // Support both direct `to/html` and project-based broadcast
@@ -30,6 +30,7 @@ serve(async (req) => {
     let resolvedProjectName = clean(projectName || fromName, 60);
     let resolvedOwnerName = clean(ownerName, 60);
     let resolvedOwnerEmail = clean(ownerEmail || fromEmail || replyTo, 120).replace(/\s/g, "");
+    let projectOwnerUserId: string | null = null;
 
     if (to) {
       const arr = Array.isArray(to) ? to : [to];
@@ -48,6 +49,7 @@ serve(async (req) => {
         .maybeSingle();
       if (projectError) throw projectError;
       if (projectRow?.name) resolvedProjectName = clean(projectRow.name, 60);
+      if (projectRow?.user_id) projectOwnerUserId = projectRow.user_id;
 
       if (projectRow?.user_id) {
         const { data: ownerRow } = await supabase
@@ -176,6 +178,30 @@ serve(async (req) => {
       } else {
         results.push({ email, success: true, id: data.id });
       }
+    }
+
+    // Persist an admin-visible audit log of this broadcast so platform
+    // admins can prove which owner sent what to which waitlist.
+    try {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const db = createClient(supabaseUrl, supabaseKey);
+      const successCount = results.filter((r) => r.success).length;
+      await db.from("waitlist_broadcasts").insert({
+        project_id: projectId || null,
+        project_name: resolvedProjectName || null,
+        sender_user_id: senderUserId || projectOwnerUserId || null,
+        sender_name: resolvedOwnerName || null,
+        sender_email: resolvedOwnerEmail || null,
+        reply_to_email: effectiveReplyTo || null,
+        subject: emailSubject,
+        body_html: emailHtml,
+        target: target || (to ? "direct" : "all"),
+        recipient_count: recipients.length,
+        success_count: successCount,
+      });
+    } catch (logErr) {
+      console.error("Failed to write waitlist_broadcasts audit log", logErr);
     }
 
     return new Response(JSON.stringify({ results, total: recipients.length }), {
