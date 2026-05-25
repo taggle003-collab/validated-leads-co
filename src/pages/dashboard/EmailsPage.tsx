@@ -123,7 +123,9 @@ const EmailsPage = () => {
       if (data.fields) {
         setFields({
           preheader: data.fields.preheader || "",
-          projectName: data.fields.projectName || currentProjectName,
+          // Always use the actual waitlist name in the email header so
+          // recipients see the waitlist (not "UserOath" or an AI guess).
+          projectName: currentProjectName,
           heading: data.fields.heading || "",
           intro: data.fields.intro || "",
           paragraphs: Array.isArray(data.fields.paragraphs) ? data.fields.paragraphs : [],
