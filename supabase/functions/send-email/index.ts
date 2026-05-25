@@ -77,8 +77,7 @@ serve(async (req) => {
     // If the caller passed a plain/unwrapped body, wrap it in a branded
     // dark-theme shell so every broadcast looks polished.
     const buildBranding = (headerLabel: string, ownerLine: string) => `
-      <div style="font-family:Georgia,serif;font-size:11px;color:#10b981;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;">Waitlist update</div>
-      <div style="margin-top:10px;font-family:Georgia,serif;font-size:22px;line-height:1.2;color:#f0f0f1;font-weight:600;">${headerLabel}</div>
+      <div style="font-family:Georgia,serif;font-size:12px;color:#10b981;letter-spacing:0.14em;text-transform:uppercase;font-weight:700;">${headerLabel}</div>
       ${ownerLine ? `<div style="margin-top:8px;font-size:13px;color:#a8a8a8;">from <span style="color:#e0e0e0;">${ownerLine}</span></div>` : ""}
       <div style="margin-top:14px;height:1px;background:#1f1f1f;"></div>
     `;

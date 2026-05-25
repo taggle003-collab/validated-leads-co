@@ -131,7 +131,7 @@ const EmailsPage = () => {
           paragraphs: Array.isArray(data.fields.paragraphs) ? data.fields.paragraphs : [],
           cta_label: data.fields.cta_label || "Open",
           cta_url: data.fields.cta_url || currentProjectUrl,
-          signoff: data.fields.signoff || "",
+          signoff: data.fields.signoff || (profile?.name || user?.displayName ? `Best regards,\n${profile?.name || user?.displayName}` : `— The ${currentProjectName} team`),
         });
         setBodyView("simple");
       } else {
@@ -411,7 +411,7 @@ const EmailsPage = () => {
                     paragraphs: [""],
                     cta_label: "Open the project",
                     cta_url: currentProjectUrl,
-                    signoff: `— The ${currentProjectName} team`,
+                    signoff: (profile?.name || user?.displayName) ? `Best regards,\n${profile?.name || user?.displayName}` : `— The ${currentProjectName} team`,
                   })}
                 >
                   Start from scratch
