@@ -110,7 +110,7 @@ const CustomDomainPage = () => {
     );
   }
 
-  const appHostname = window.location.host;
+  
 
   const isApexDomain = (domain: string) => {
     // Treat any domain with exactly two labels (e.g. "buildfrompain.xyz") as apex.
