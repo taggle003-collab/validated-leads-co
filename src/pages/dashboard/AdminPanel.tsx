@@ -86,6 +86,23 @@ interface BroadcastAuditRow {
   created_at: string;
 }
 
+interface BroadcastConsentRow {
+  id: string;
+  project_id: string | null;
+  project_name: string | null;
+  sender_user_id: string | null;
+  sender_name: string | null;
+  sender_email: string | null;
+  from_address: string | null;
+  reply_to_email: string | null;
+  subject: string | null;
+  target: string | null;
+  recipient_count: number | null;
+  decision: "accepted" | "rejected";
+  reason: string | null;
+  created_at: string;
+}
+
 const AdminPanel = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -107,6 +124,8 @@ const AdminPanel = () => {
   const [broadcastsLoading, setBroadcastsLoading] = useState(true);
   const [broadcastSearch, setBroadcastSearch] = useState("");
   const [expandedBroadcast, setExpandedBroadcast] = useState<string | null>(null);
+  const [consents, setConsents] = useState<BroadcastConsentRow[]>([]);
+  const [consentsLoading, setConsentsLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
@@ -189,6 +208,7 @@ const AdminPanel = () => {
     loadAudience();
     loadFeedback();
     loadBroadcasts();
+    loadConsents();
   }, []);
 
   const loadNotifications = async () => {
@@ -276,6 +296,18 @@ const AdminPanel = () => {
       console.error("broadcasts load error", e);
     } finally {
       setBroadcastsLoading(false);
+    }
+  };
+
+  const loadConsents = async () => {
+    setConsentsLoading(true);
+    try {
+      const res = await secureWrite<{ rows: BroadcastConsentRow[] }>({ type: "broadcastConsents.listAll", limit: 300 });
+      setConsents(res.rows || []);
+    } catch (e) {
+      console.error("consents load error", e);
+    } finally {
+      setConsentsLoading(false);
     }
   };
 
@@ -695,6 +727,59 @@ const AdminPanel = () => {
           <AdminCookiesTab />
         </TabsContent>
         <TabsContent value="broadcasts">
+          <Card className="glass rounded-2xl border-border overflow-hidden mb-4">
+            <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold">Owner consent log</h3>
+                <p className="text-xs text-muted-foreground">Every owner's accept/cancel decision before sending a broadcast, with the From and Reply-To they chose.</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={loadConsents} disabled={consentsLoading}>Refresh</Button>
+            </div>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>When</TableHead>
+                    <TableHead>Decision</TableHead>
+                    <TableHead>Waitlist</TableHead>
+                    <TableHead>Owner</TableHead>
+                    <TableHead>From</TableHead>
+                    <TableHead>Reply-to</TableHead>
+                    <TableHead>Subject</TableHead>
+                    <TableHead className="text-right">Recipients</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {consentsLoading ? (
+                    <TableRow><TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-8">Loading…</TableCell></TableRow>
+                  ) : consents.length === 0 ? (
+                    <TableRow><TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-8">No consent decisions logged yet.</TableCell></TableRow>
+                  ) : consents.map((c) => (
+                    <TableRow key={c.id}>
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                        {formatDistanceToNow(new Date(c.created_at), { addSuffix: true })}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={c.decision === "accepted" ? "default" : "destructive"} className="text-[10px] capitalize">
+                          {c.decision}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-sm font-medium">{c.project_name || <span className="text-muted-foreground italic">—</span>}</TableCell>
+                      <TableCell className="text-xs">
+                        <div>{c.sender_name || <span className="text-muted-foreground italic">unknown</span>}</div>
+                        <div className="text-muted-foreground">{c.sender_email || "—"}</div>
+                      </TableCell>
+                      <TableCell className="text-xs break-all">{c.from_address || "—"}</TableCell>
+                      <TableCell className="text-xs break-all">{c.reply_to_email || "—"}</TableCell>
+                      <TableCell className="text-sm max-w-[220px] truncate">{c.subject || "—"}</TableCell>
+                      <TableCell className="text-right text-xs">{c.recipient_count ?? "—"} <span className="text-muted-foreground">({c.target || "all"})</span></TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
+
           <Card className="glass rounded-2xl border-border overflow-hidden">
             <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center justify-between">
               <div className="flex flex-wrap gap-2 items-center">

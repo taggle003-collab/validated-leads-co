@@ -15,6 +15,8 @@ import { Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { auth } from "@/lib/firebase";
 import { getWaitlistUrl } from "@/lib/customDomain";
+import { secureWrite } from "@/lib/secureWrite";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 type EmailFields = {
   preheader: string;
@@ -70,12 +72,21 @@ const EmailsPage = () => {
   const [bodyView, setBodyView] = useState<"simple" | "preview" | "html">("simple");
   const [fields, setFields] = useState<EmailFields | null>(null);
   const [replyToEmail, setReplyToEmail] = useState<string>("");
+  const [fromEmail, setFromEmail] = useState<string>("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   // Default the reply-to to the signed-in owner's email so subscribers can
   // actually reply to the person running the waitlist. The owner can edit
   // it to a different inbox before sending.
   useEffect(() => {
     if (!replyToEmail && user?.email) setReplyToEmail(user.email);
+  }, [user?.email]);
+
+  // Default the visible "from email" to the owner's email so they can confirm
+  // or change which address is shown to subscribers. The actual envelope is
+  // sent through the verified platform domain.
+  useEffect(() => {
+    if (!fromEmail && user?.email) setFromEmail(user.email);
   }, [user?.email]);
 
   // Keep the rendered HTML in sync whenever the Simple fields change.
@@ -153,7 +164,9 @@ const EmailsPage = () => {
     }
   };
 
-  const handleSend = async () => {
+  const VERIFIED_SENDER = "abhay@useroath.com";
+
+  const openConfirm = () => {
     if (!planFeatures.canBroadcastEmails) {
       toast.error("Broadcast emails are a Pro feature. Upgrade to send to your waitlist.");
       return;
@@ -161,15 +174,50 @@ const EmailsPage = () => {
     if (!selectedProject) { toast.error("Select a project first"); return; }
     if (!emailSubject || !emailBody) { toast.error("Subject and body are required"); return; }
     if (recipientCount === 0) { toast.error("No recipients for this filter"); return; }
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!re.test(replyToEmail.trim())) { toast.error("Enter a valid reply-to email"); return; }
+    if (!re.test(fromEmail.trim())) { toast.error("Enter a valid from email"); return; }
+    setConfirmOpen(true);
+  };
+
+  const recordConsent = async (decision: "accepted" | "rejected", reason?: string) => {
+    try {
+      await secureWrite({
+        type: "broadcastConsents.record",
+        payload: {
+          project_id: selectedProject,
+          project_name: currentProjectName,
+          sender_name: profile?.name || user?.displayName || null,
+          sender_email: user?.email || null,
+          from_address: fromEmail.trim(),
+          reply_to_email: replyToEmail.trim(),
+          subject: emailSubject,
+          target: emailTarget,
+          recipient_count: recipientCount,
+          decision,
+          reason: reason || null,
+        },
+      });
+    } catch (e) {
+      // Don't block the user flow on consent-log failure, but surface it.
+      console.warn("Failed to record broadcast consent", e);
+    }
+  };
+
+  const handleCancelConfirm = async () => {
+    setConfirmOpen(false);
+    await recordConsent("rejected", "Owner cancelled before send");
+    toast.message("Broadcast cancelled — decision saved to audit log.");
+  };
+
+  const handleSend = async () => {
+    setConfirmOpen(false);
 
     setSending(true);
     try {
       const trimmedReplyTo = replyToEmail.trim();
-      if (!trimmedReplyTo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedReplyTo)) {
-        toast.error("Enter a valid reply-to email — recipients will reply to this address");
-        setSending(false);
-        return;
-      }
+      const trimmedFrom = fromEmail.trim();
+      await recordConsent("accepted");
       const { data, error } = await supabase.functions.invoke("send-email", {
         body: {
           projectId: selectedProject,
@@ -179,11 +227,11 @@ const EmailsPage = () => {
           // Emails are about a specific waitlist — show the waitlist name
           // in the From, and route replies to the waitlist owner.
           fromName: currentProjectName,
-          fromEmail: trimmedReplyTo,
+          fromEmail: trimmedFrom,
           replyTo: trimmedReplyTo,
           projectName: currentProjectName,
           ownerName: profile?.name || user?.displayName || undefined,
-          ownerEmail: trimmedReplyTo,
+          ownerEmail: trimmedFrom,
           senderUserId: user?.uid,
         },
       });
@@ -474,23 +522,35 @@ const EmailsPage = () => {
           )}
         </div>
 
-        <div className="rounded-md border border-border bg-secondary/30 p-3 space-y-2">
-          <label className="text-sm font-medium block">Reply-to email <span className="text-xs text-muted-foreground font-normal">(confirm before sending)</span></label>
-          <Input
-            type="email"
-            placeholder="you@example.com"
-            value={replyToEmail}
-            onChange={(e) => setReplyToEmail(e.target.value)}
-            className="bg-background border-border"
-          />
+        <div className="rounded-md border border-border bg-secondary/30 p-3 space-y-3">
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium block">From email <span className="text-xs text-muted-foreground font-normal">(shown to subscribers)</span></label>
+            <Input
+              type="email"
+              placeholder="you@example.com"
+              value={fromEmail}
+              onChange={(e) => setFromEmail(e.target.value)}
+              className="bg-background border-border"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium block">Reply-to email</label>
+            <Input
+              type="email"
+              placeholder="you@example.com"
+              value={replyToEmail}
+              onChange={(e) => setReplyToEmail(e.target.value)}
+              className="bg-background border-border"
+            />
+          </div>
           <p className="text-[11px] text-muted-foreground">
-            When a subscriber clicks "Reply", their email goes here. This is also logged with your name and the waitlist in the platform admin audit log as proof of the send.
+            We'll ask you to confirm both addresses before sending. Your decision (accept or cancel) is recorded in the platform admin audit log as proof.
           </p>
         </div>
 
         <Button
           className="w-full sm:w-auto bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold"
-          onClick={handleSend}
+          onClick={openConfirm}
           disabled={sending || !selectedProject}
         >
           <Send className="h-4 w-4" /> {sending ? "Sending..." : "Send Broadcast"}
@@ -498,6 +558,52 @@ const EmailsPage = () => {
 
         <p className="text-[11px] text-muted-foreground">Emails are sent via backend. Individual addresses are never exposed in the frontend.</p>
       </Card>
+
+      <Dialog open={confirmOpen} onOpenChange={(o) => { if (!o && !sending) handleCancelConfirm(); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirm broadcast</DialogTitle>
+            <DialogDescription>
+              Review the addresses subscribers will see. Your decision is logged in the admin audit trail.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between gap-3 border-b border-border pb-2">
+              <span className="text-muted-foreground">Waitlist</span>
+              <span className="font-medium text-right break-all">{currentProjectName}</span>
+            </div>
+            <div className="flex justify-between gap-3 border-b border-border pb-2">
+              <span className="text-muted-foreground">Recipients</span>
+              <span className="font-medium">{recipientCount} ({emailTarget})</span>
+            </div>
+            <div className="flex justify-between gap-3 border-b border-border pb-2">
+              <span className="text-muted-foreground">From name</span>
+              <span className="font-medium text-right break-all">{currentProjectName}</span>
+            </div>
+            <div className="flex justify-between gap-3 border-b border-border pb-2">
+              <span className="text-muted-foreground">From email</span>
+              <span className="font-medium text-right break-all">{fromEmail}</span>
+            </div>
+            <div className="flex justify-between gap-3 border-b border-border pb-2">
+              <span className="text-muted-foreground">Reply-to</span>
+              <span className="font-medium text-right break-all">{replyToEmail}</span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span className="text-muted-foreground">Subject</span>
+              <span className="font-medium text-right break-all">{emailSubject}</span>
+            </div>
+            <p className="text-[11px] text-muted-foreground pt-2">
+              Sent through our verified domain ({VERIFIED_SENDER}). The address you chose above is shown in the header and as Reply-To so subscribers know it's from you.
+            </p>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={handleCancelConfirm} disabled={sending}>Cancel</Button>
+            <Button onClick={handleSend} disabled={sending} className="bg-gradient-to-r from-primary to-accent text-primary-foreground">
+              {sending ? "Sending..." : "Confirm & Send"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
