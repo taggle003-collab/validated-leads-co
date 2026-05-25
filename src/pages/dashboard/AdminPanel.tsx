@@ -70,6 +70,22 @@ interface FeedbackAdminRow {
   created_at: string;
 }
 
+interface BroadcastAuditRow {
+  id: string;
+  project_id: string | null;
+  project_name: string | null;
+  sender_user_id: string | null;
+  sender_name: string | null;
+  sender_email: string | null;
+  reply_to_email: string | null;
+  subject: string;
+  body_html: string | null;
+  target: string | null;
+  recipient_count: number;
+  success_count: number;
+  created_at: string;
+}
+
 const AdminPanel = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -87,6 +103,10 @@ const AdminPanel = () => {
   const [feedbackFilter, setFeedbackFilter] = useState<"all" | "open" | "in_progress" | "resolved" | "closed">("all");
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [broadcasts, setBroadcasts] = useState<BroadcastAuditRow[]>([]);
+  const [broadcastsLoading, setBroadcastsLoading] = useState(true);
+  const [broadcastSearch, setBroadcastSearch] = useState("");
+  const [expandedBroadcast, setExpandedBroadcast] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -168,6 +188,7 @@ const AdminPanel = () => {
     loadNotifications();
     loadAudience();
     loadFeedback();
+    loadBroadcasts();
   }, []);
 
   const loadNotifications = async () => {
@@ -245,6 +266,29 @@ const AdminPanel = () => {
       setFeedbackLoading(false);
     }
   };
+
+  const loadBroadcasts = async () => {
+    setBroadcastsLoading(true);
+    try {
+      const res = await secureWrite<{ rows: BroadcastAuditRow[] }>({ type: "waitlistBroadcasts.listAll", limit: 200 });
+      setBroadcasts(res.rows || []);
+    } catch (e) {
+      console.error("broadcasts load error", e);
+    } finally {
+      setBroadcastsLoading(false);
+    }
+  };
+
+  const filteredBroadcasts = broadcasts.filter((b) => {
+    const q = broadcastSearch.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      (b.project_name || "").toLowerCase().includes(q) ||
+      (b.sender_email || "").toLowerCase().includes(q) ||
+      (b.sender_name || "").toLowerCase().includes(q) ||
+      (b.subject || "").toLowerCase().includes(q)
+    );
+  });
 
   const filteredFeedback = feedback.filter((f) =>
     feedbackFilter === "all" ? true : f.status === feedbackFilter
