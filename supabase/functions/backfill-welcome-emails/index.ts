@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
 
   const url = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
+  const anonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVoeWV1eWp6dmhpd3V6YmF1dXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwODE2NDQsImV4cCI6MjA5MTY1NzY0NH0.xqvcNSttf_0wP-sAFCSN6izlkJ-3Exn3eX8E5q2k4P8'
   const supabase = createClient(url, serviceKey)
 
   let body: any = {}
