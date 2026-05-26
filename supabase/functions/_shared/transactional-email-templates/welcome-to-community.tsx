@@ -8,7 +8,7 @@ interface Props {
   projectName?: string
 }
 
-const WelcomeToCommunityEmail = ({ projectName = 'the waitlist' }: Props) => (
+const WelcomeToCommunityEmail = (_props: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>Welcome to UserOath — I read every reply</Preview>
@@ -17,8 +17,7 @@ const WelcomeToCommunityEmail = ({ projectName = 'the waitlist' }: Props) => (
         <Heading style={h1}>Welcome to UserOath 👋</Heading>
         <Text style={text}>Hey,</Text>
         <Text style={text}>
-          Thanks for joining the <strong>{projectName}</strong> waitlist through
-          UserOath. Really glad to have you here.
+          Thanks for joining UserOath. Really glad to have you here.
         </Text>
         <Text style={text}>
           I'm Abhay, founder of UserOath, and I personally read every reply that lands in this inbox.
