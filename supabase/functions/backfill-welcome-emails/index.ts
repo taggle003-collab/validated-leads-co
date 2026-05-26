@@ -19,13 +19,18 @@ Deno.serve(async (req) => {
 
   let body: any = {}
   try { body = await req.json() } catch {}
-  const { testEmail, dryRun } = body || {}
+  const { testEmail, dryRun, projectId: testProjectId, projectName: testProjectName } = body || {}
 
   // Build recipient list
   let recipients: { email: string; projectId: string | null; projectName: string }[] = []
 
   if (testEmail) {
-    recipients = [{ email: String(testEmail).toLowerCase(), projectId: null, projectName: 'the waitlist' }]
+    let pname = testProjectName || ''
+    if (!pname && testProjectId) {
+      const { data: p } = await supabase.from('projects').select('name').eq('id', testProjectId).maybeSingle()
+      pname = p?.name || ''
+    }
+    recipients = [{ email: String(testEmail).toLowerCase(), projectId: testProjectId || null, projectName: pname || 'our community' }]
   } else {
     const { data: signups, error } = await supabase
       .from('waitlist_signups')
