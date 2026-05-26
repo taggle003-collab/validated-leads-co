@@ -1,6 +1,6 @@
 import * as React from 'npm:react@18.3.1'
 import {
-  Body, Container, Head, Heading, Html, Preview, Text,
+  Body, Container, Head, Heading, Hr, Html, Img, Preview, Section, Text,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
@@ -8,25 +8,36 @@ interface Props {
   projectName?: string
 }
 
+const LOGO_URL = 'https://uhyeuyjzvhiwuzbauuwe.supabase.co/storage/v1/object/public/project-logos/email%2Fuseroath-logo.png'
+const HERO_URL = 'https://uhyeuyjzvhiwuzbauuwe.supabase.co/storage/v1/object/public/project-logos/email%2Fwelcome-hero.jpg'
+const DIVIDER_URL = 'https://uhyeuyjzvhiwuzbauuwe.supabase.co/storage/v1/object/public/project-logos/email%2Fwelcome-divider.jpg'
+const EMERALD = '#0d7a5f'
+
 const WelcomeToCommunityEmail = (_props: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>Welcome to UserOath — I read every reply</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Welcome to UserOath 👋</Heading>
-        <Text style={text}>Hey,</Text>
+        <Section style={brandRow}>
+          <Img src={LOGO_URL} alt="UserOath" width="28" height="28" style={logoImg} />
+          <Text style={brandText}>UserOath</Text>
+        </Section>
+
+        <Img src={HERO_URL} alt="" width="560" height="280" style={hero} />
+
+        <Section style={accentBar} />
+
+        <Heading style={h1}>Welcome.</Heading>
+        <Text style={lede}>
+          Glad to have you here.
+        </Text>
+
         <Text style={text}>
-          Thanks for joining UserOath. Really glad to have you here.
+          I'm Abhay, founder of UserOath. I read every reply that lands in this inbox personally.
         </Text>
         <Text style={text}>
-          I'm Abhay, founder of UserOath, and I personally read every reply that lands in this inbox.
-          So if you have feedback, questions, or just want to share what brought
-          you in, hit reply and tell me. Even one line helps me build something
-          you'll actually love.
-        </Text>
-        <Text style={text}>
-          A few things I'd love to hear:
+          If you have a minute, I'd love to hear from you:
         </Text>
         <ul style={list}>
           <li style={listItem}>What problem are you hoping this solves for you?</li>
@@ -34,11 +45,16 @@ const WelcomeToCommunityEmail = (_props: Props) => (
           <li style={listItem}>Anything you wish existed but doesn't yet?</li>
         </ul>
         <Text style={text}>
-          You'll hear from me again when we have something worth showing you.
-          No spam, no fluff.
+          Just hit reply. Even one line genuinely helps me build something you'll love.
         </Text>
-        <Text style={signoff}>Welcome aboard,<br />Abhay</Text>
-        <Text style={footer}>Sent personally from abhay@useroath.com</Text>
+
+        <Img src={DIVIDER_URL} alt="" width="560" height="60" style={divider} />
+
+        <Text style={signoff}>
+          Warmly,<br />
+          <span style={signature}>Abhay</span>
+        </Text>
+        <Text style={footer}>Founder, UserOath · abhay@useroath.com</Text>
       </Container>
     </Body>
   </Html>
@@ -52,11 +68,19 @@ export const template = {
   previewData: { projectName: 'My SaaS' },
 } satisfies TemplateEntry
 
-const main = { backgroundColor: '#ffffff', fontFamily: 'Georgia, "Times New Roman", serif' }
-const container = { padding: '40px 28px', maxWidth: '560px', margin: '0 auto' }
-const h1 = { fontSize: '26px', fontWeight: 400, color: '#0a0a0a', margin: '0 0 24px', fontStyle: 'italic' as const }
-const text = { fontSize: '16px', color: '#262626', lineHeight: '1.7', margin: '0 0 18px' }
-const list = { paddingLeft: '20px', margin: '0 0 18px', color: '#404040' }
-const listItem = { fontSize: '15px', lineHeight: '1.7', marginBottom: '6px' }
-const signoff = { fontSize: '16px', color: '#0a0a0a', margin: '32px 0 8px', lineHeight: '1.6' }
-const footer = { fontSize: '12px', color: '#999', margin: '32px 0 0', fontFamily: 'Inter, Arial, sans-serif' }
+const main = { backgroundColor: '#f7f5f0', fontFamily: 'Georgia, "Times New Roman", serif', margin: 0, padding: '32px 12px' }
+const container = { backgroundColor: '#ffffff', padding: '0', maxWidth: '560px', margin: '0 auto', borderRadius: '6px', overflow: 'hidden' as const, border: '1px solid #ececec' }
+const brandRow = { padding: '24px 32px 18px', display: 'flex' as const, alignItems: 'center' as const }
+const logoImg = { display: 'inline-block', verticalAlign: 'middle' as const, marginRight: '10px' }
+const brandText = { display: 'inline-block', fontSize: '15px', fontWeight: 500, color: EMERALD, letterSpacing: '0.02em', margin: 0, verticalAlign: 'middle' as const, fontFamily: 'Inter, Arial, sans-serif' }
+const hero = { display: 'block', width: '100%', height: 'auto' as const, objectFit: 'cover' as const }
+const accentBar = { height: '3px', backgroundColor: EMERALD, width: '48px', margin: '32px 32px 24px' }
+const h1 = { fontSize: '34px', fontWeight: 400, color: '#0a0a0a', margin: '0 32px 8px', fontStyle: 'italic' as const, lineHeight: '1.15' }
+const lede = { fontSize: '17px', color: EMERALD, margin: '0 32px 28px', fontStyle: 'italic' as const }
+const text = { fontSize: '16px', color: '#262626', lineHeight: '1.7', margin: '0 32px 18px' }
+const list = { paddingLeft: '20px', margin: '0 32px 18px', color: '#404040' }
+const listItem = { fontSize: '15px', lineHeight: '1.75', marginBottom: '8px' }
+const divider = { display: 'block', width: '100%', height: 'auto' as const, margin: '32px 0 8px', objectFit: 'cover' as const }
+const signoff = { fontSize: '16px', color: '#0a0a0a', margin: '24px 32px 6px', lineHeight: '1.6' }
+const signature = { fontFamily: 'Georgia, serif', fontStyle: 'italic' as const, fontSize: '22px', color: EMERALD }
+const footer = { fontSize: '12px', color: '#9a9a9a', margin: '8px 32px 32px', fontFamily: 'Inter, Arial, sans-serif', letterSpacing: '0.02em' }
