@@ -73,18 +73,24 @@ Deno.serve(async (req) => {
       // original welcome was previously delivered.
       const stamp = new Date().toISOString().slice(0, 10)
       const idem = `welcome-backfill-${stamp}-${r.projectId || 'na'}-${r.email}`
-      const { error } = await supabase.functions.invoke('send-transactional-email', {
-        body: {
+      const resp = await fetch(`${url}/functions/v1/send-transactional-email`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${serviceKey}`,
+          apikey: serviceKey,
+        },
+        body: JSON.stringify({
           templateName: 'welcome-to-community',
           recipientEmail: r.email,
           idempotencyKey: idem,
           from: `Abhay <abhay@useroath.com>`,
           replyTo: 'abhay@useroath.com',
           templateData: { projectName: r.projectName },
-        },
-        headers: { Authorization: `Bearer ${serviceKey}` },
+        }),
       })
-      if (error) { failed++; errors.push(`${r.email}: ${error.message}`) }
+      const txt = await resp.text()
+      if (!resp.ok) { failed++; errors.push(`${r.email}: ${resp.status} ${txt.slice(0,200)}`) }
       else sent++
     } catch (e: any) {
       failed++
