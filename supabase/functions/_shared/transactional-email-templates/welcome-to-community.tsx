@@ -11,17 +11,17 @@ interface Props {
 const WelcomeToCommunityEmail = ({ projectName = 'the waitlist' }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Welcome to {projectName}, I read every reply</Preview>
+    <Preview>Welcome to UserOath — I read every reply</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Welcome to the community 👋</Heading>
+        <Heading style={h1}>Welcome to UserOath 👋</Heading>
         <Text style={text}>Hey,</Text>
         <Text style={text}>
-          Thanks for joining the waitlist for <strong>{projectName}</strong>. Really
-          glad to have you here.
+          Thanks for joining the <strong>{projectName}</strong> waitlist through
+          UserOath. Really glad to have you here.
         </Text>
         <Text style={text}>
-          I'm Abhay, and I personally read every reply that lands in this inbox.
+          I'm Abhay, founder of UserOath, and I personally read every reply that lands in this inbox.
           So if you have feedback, questions, or just want to share what brought
           you in, hit reply and tell me. Even one line helps me build something
           you'll actually love.
@@ -48,7 +48,7 @@ const WelcomeToCommunityEmail = ({ projectName = 'the waitlist' }: Props) => (
 export const template = {
   component: WelcomeToCommunityEmail,
   subject: (data: Record<string, any>) =>
-    `Welcome to ${data?.projectName ?? 'the community'}, I read every reply`,
+    `Welcome to UserOath — I read every reply`,
   displayName: 'Welcome to the community',
   previewData: { projectName: 'My SaaS' },
 } satisfies TemplateEntry
