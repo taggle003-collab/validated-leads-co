@@ -1,6 +1,6 @@
 import * as React from 'npm:react@18.3.1'
 import {
-  Body, Container, Head, Heading, Hr, Html, Img, Preview, Section, Text,
+  Body, Container, Head, Heading, Html, Img, Preview, Section, Text,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
@@ -9,8 +9,6 @@ interface Props {
 }
 
 const LOGO_URL = 'https://uhyeuyjzvhiwuzbauuwe.supabase.co/storage/v1/object/public/project-logos/email%2Fuseroath-logo.png'
-const HERO_URL = 'https://uhyeuyjzvhiwuzbauuwe.supabase.co/storage/v1/object/public/project-logos/email%2Fwelcome-hero.jpg'
-const DIVIDER_URL = 'https://uhyeuyjzvhiwuzbauuwe.supabase.co/storage/v1/object/public/project-logos/email%2Fwelcome-divider.jpg'
 const EMERALD = '#0d7a5f'
 
 const WelcomeToCommunityEmail = (_props: Props) => (
@@ -23,8 +21,6 @@ const WelcomeToCommunityEmail = (_props: Props) => (
           <Img src={LOGO_URL} alt="UserOath" width="28" height="28" style={logoImg} />
           <Text style={brandText}>UserOath</Text>
         </Section>
-
-        <Img src={HERO_URL} alt="" width="560" height="280" style={hero} />
 
         <Section style={accentBar} />
 
@@ -48,7 +44,7 @@ const WelcomeToCommunityEmail = (_props: Props) => (
           Just hit reply. Even one line genuinely helps me build something you'll love.
         </Text>
 
-        <Img src={DIVIDER_URL} alt="" width="560" height="60" style={divider} />
+        <Section style={dividerBar} />
 
         <Text style={signoff}>
           Warmly,<br />
@@ -73,14 +69,13 @@ const container = { backgroundColor: '#ffffff', padding: '0', maxWidth: '560px',
 const brandRow = { padding: '24px 32px 18px', display: 'flex' as const, alignItems: 'center' as const }
 const logoImg = { display: 'inline-block', verticalAlign: 'middle' as const, marginRight: '10px' }
 const brandText = { display: 'inline-block', fontSize: '15px', fontWeight: 500, color: EMERALD, letterSpacing: '0.02em', margin: 0, verticalAlign: 'middle' as const, fontFamily: 'Inter, Arial, sans-serif' }
-const hero = { display: 'block', width: '100%', height: 'auto' as const, objectFit: 'cover' as const }
 const accentBar = { height: '3px', backgroundColor: EMERALD, width: '48px', margin: '32px 32px 24px' }
 const h1 = { fontSize: '34px', fontWeight: 400, color: '#0a0a0a', margin: '0 32px 8px', fontStyle: 'italic' as const, lineHeight: '1.15' }
 const lede = { fontSize: '17px', color: EMERALD, margin: '0 32px 28px', fontStyle: 'italic' as const }
 const text = { fontSize: '16px', color: '#262626', lineHeight: '1.7', margin: '0 32px 18px' }
 const list = { paddingLeft: '20px', margin: '0 32px 18px', color: '#404040' }
 const listItem = { fontSize: '15px', lineHeight: '1.75', marginBottom: '8px' }
-const divider = { display: 'block', width: '100%', height: 'auto' as const, margin: '32px 0 8px', objectFit: 'cover' as const }
+const dividerBar = { height: '1px', backgroundColor: '#e0ded8', width: '100%', margin: '32px 0 8px' }
 const signoff = { fontSize: '16px', color: '#0a0a0a', margin: '24px 32px 6px', lineHeight: '1.6' }
 const signature = { fontFamily: 'Georgia, serif', fontStyle: 'italic' as const, fontSize: '22px', color: EMERALD }
 const footer = { fontSize: '12px', color: '#9a9a9a', margin: '8px 32px 32px', fontFamily: 'Inter, Arial, sans-serif', letterSpacing: '0.02em' }
