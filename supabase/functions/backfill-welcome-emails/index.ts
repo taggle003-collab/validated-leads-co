@@ -82,6 +82,7 @@ Deno.serve(async (req) => {
           replyTo: 'abhay@useroath.com',
           templateData: { projectName: r.projectName },
         },
+        headers: { Authorization: `Bearer ${serviceKey}` },
       })
       if (error) { failed++; errors.push(`${r.email}: ${error.message}`) }
       else sent++
