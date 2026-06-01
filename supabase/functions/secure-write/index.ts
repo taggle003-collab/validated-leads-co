@@ -761,7 +761,7 @@ Deno.serve(async (req) => {
         if (!isAdmin) return json(403, { error: "Admin only" });
         const days = Math.min(Math.max(Number(action.days) || 30, 1), 365);
         const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-        const [{ data: consent }, { data: views }] = await Promise.all([
+        const [{ data: consent }, { data: views }, { data: signups }] = await Promise.all([
           db.from("cookie_consent_log")
             .select("decision, visitor_id, path, referrer, user_agent, created_at")
             .gte("created_at", since)
@@ -771,7 +771,12 @@ Deno.serve(async (req) => {
             .select("visitor_id, path, referrer, user_agent, created_at")
             .gte("created_at", since)
             .order("created_at", { ascending: false })
-            .limit(1000),
+            .limit(5000),
+          db.from("waitlist_signups")
+            .select("visitor_id, email, created_at")
+            .gte("created_at", since)
+            .not("visitor_id", "is", null)
+            .limit(5000),
         ]);
         const consentRows = consent || [];
         const viewRows = views || [];
@@ -787,6 +792,112 @@ Deno.serve(async (req) => {
           .map(([path, count]) => ({ path, count }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 10);
+
+        // === Drop-off analytics ===
+        // Group pageviews into sessions per visitor (30min inactivity gap).
+        const signedUpVisitorIds = new Set<string>((signups || []).map((s: any) => s.visitor_id).filter(Boolean));
+        const byVisitor = new Map<string, any[]>();
+        // Sort ascending for session grouping
+        const sortedViews = [...viewRows].sort((a: any, b: any) =>
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        );
+        sortedViews.forEach((v: any) => {
+          if (!v.visitor_id) return;
+          const arr = byVisitor.get(v.visitor_id) || [];
+          arr.push(v);
+          byVisitor.set(v.visitor_id, arr);
+        });
+        const SESSION_GAP_MS = 30 * 60 * 1000;
+        interface Sess {
+          visitor_id: string;
+          startedAt: string;
+          endedAt: string;
+          durationSec: number;
+          pageCount: number;
+          entryPath: string;
+          exitPath: string;
+          referrer: string | null;
+          signedUp: boolean;
+          dropoffReason: string;
+        }
+        const sessions: Sess[] = [];
+        for (const [vid, evs] of byVisitor.entries()) {
+          let cur: any[] = [];
+          const flush = () => {
+            if (!cur.length) return;
+            const start = new Date(cur[0].created_at).getTime();
+            const end = new Date(cur[cur.length - 1].created_at).getTime();
+            const durationSec = Math.round((end - start) / 1000);
+            const signedUp = signedUpVisitorIds.has(vid);
+            const exitPath = cur[cur.length - 1].path || "";
+            // Inferred drop-off reason for non-signups
+            let dropoffReason = "Signed up";
+            if (!signedUp) {
+              if (cur.length === 1 && durationSec < 10) dropoffReason = "Instant bounce (≤10s)";
+              else if (cur.length === 1) dropoffReason = "Single page, didn't explore";
+              else if (durationSec < 30) dropoffReason = "Quick exit (<30s)";
+              else if (!cur.some((e: any) => /waitlist|signup|join/i.test(e.path || "")))
+                dropoffReason = "Never reached signup page";
+              else dropoffReason = "Reached signup but didn't submit";
+            }
+            sessions.push({
+              visitor_id: vid,
+              startedAt: cur[0].created_at,
+              endedAt: cur[cur.length - 1].created_at,
+              durationSec,
+              pageCount: cur.length,
+              entryPath: cur[0].path || "",
+              exitPath,
+              referrer: cur[0].referrer || null,
+              signedUp,
+              dropoffReason,
+            });
+            cur = [];
+          };
+          for (const e of evs) {
+            if (!cur.length) { cur.push(e); continue; }
+            const last = new Date(cur[cur.length - 1].created_at).getTime();
+            const now = new Date(e.created_at).getTime();
+            if (now - last > SESSION_GAP_MS) { flush(); cur = [e]; }
+            else cur.push(e);
+          }
+          flush();
+        }
+        const totalSessions = sessions.length;
+        const signedUpSessions = sessions.filter((s) => s.signedUp).length;
+        const notSignedUpSessions = totalSessions - signedUpSessions;
+        const avgTimeOnSiteSec = totalSessions
+          ? Math.round(sessions.reduce((a, s) => a + s.durationSec, 0) / totalSessions)
+          : 0;
+        const avgPagesPerSession = totalSessions
+          ? Number((sessions.reduce((a, s) => a + s.pageCount, 0) / totalSessions).toFixed(2))
+          : 0;
+        const conversionRate = totalSessions
+          ? Number(((signedUpSessions / totalSessions) * 100).toFixed(1))
+          : 0;
+        // Drop-off reason breakdown (non-signups only)
+        const reasonCounts = new Map<string, number>();
+        sessions.filter((s) => !s.signedUp).forEach((s) => {
+          reasonCounts.set(s.dropoffReason, (reasonCounts.get(s.dropoffReason) || 0) + 1);
+        });
+        const dropoffReasons = Array.from(reasonCounts.entries())
+          .map(([reason, count]) => ({ reason, count }))
+          .sort((a, b) => b.count - a.count);
+        // Top exit paths (non-signups)
+        const exitCounts = new Map<string, number>();
+        sessions.filter((s) => !s.signedUp).forEach((s) => {
+          exitCounts.set(s.exitPath, (exitCounts.get(s.exitPath) || 0) + 1);
+        });
+        const topExitPaths = Array.from(exitCounts.entries())
+          .map(([path, count]) => ({ path, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 10);
+        // Recent non-signup sessions for the table (most recent first)
+        const recentDropoffs = sessions
+          .filter((s) => !s.signedUp)
+          .sort((a, b) => new Date(b.endedAt).getTime() - new Date(a.endedAt).getTime())
+          .slice(0, 50);
+
         return json(200, {
           summary: {
             accepted,
@@ -799,6 +910,17 @@ Deno.serve(async (req) => {
           consent: consentRows.slice(0, 100),
           pageviews: viewRows.slice(0, 100),
           topPaths,
+          dropoff: {
+            totalSessions,
+            signedUpSessions,
+            notSignedUpSessions,
+            conversionRate,
+            avgTimeOnSiteSec,
+            avgPagesPerSession,
+            reasons: dropoffReasons,
+            topExitPaths,
+            recent: recentDropoffs,
+          },
         });
       }
 
