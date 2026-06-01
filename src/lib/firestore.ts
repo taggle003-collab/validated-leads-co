@@ -118,10 +118,16 @@ const rowToSignup = (row: any): WaitlistSignup => ({
 });
 
 export const addWaitlistSignup = async (projectId: string, email: string, plan: "paid" | "free") => {
+  let visitor_id: string | null = null;
+  try {
+    const { getOrCreateVisitorId } = await import("@/lib/visitor");
+    visitor_id = getOrCreateVisitorId();
+  } catch {}
   const { data, error } = await supabase.from("waitlist_signups").insert({
     project_id: projectId,
     email,
     plan,
+    visitor_id,
   }).select("id").single();
   if (error) throw error;
   return data.id;
