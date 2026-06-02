@@ -129,6 +129,8 @@ type Action =
   | { type: "notifications.markRead"; id: string }
   // Admin-only: unified audience emails (newsletter + waitlist + creators)
   | { type: "audience.listEmails" }
+  // Admin-only: manually send one welcome email to a specific recipient
+  | { type: "emails.sendWelcome"; recipientEmail: string; projectName?: string; test?: boolean }
   // Feedback (any signed-in user can submit & list own; admin can list/respond/update status)
   | { type: "feedback.submit"; category: string; message: string }
   | { type: "feedback.listMine" }
@@ -755,6 +757,31 @@ Deno.serve(async (req) => {
           (a, b) => new Date(b.first_seen).getTime() - new Date(a.first_seen).getTime(),
         );
         return json(200, { rows, total: rows.length });
+      }
+
+      case "emails.sendWelcome": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const a = action as Extract<Action, { type: "emails.sendWelcome" }>;
+        const recipientEmail = (a.recipientEmail || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
+          return json(400, { error: "Enter a valid email address" });
+        }
+        const projectName = (a.projectName || "UserOath community").trim().slice(0, 120) || "UserOath community";
+        const idempotencyKey = `admin-welcome-${a.test ? "test" : "manual"}-${Date.now()}-${crypto.randomUUID()}`;
+        const { data, error } = await db.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "welcome-to-community",
+            recipientEmail,
+            idempotencyKey,
+            from: "Abhay <abhay@useroath.com>",
+            replyTo: "abhay@useroath.com",
+            templateData: { projectName },
+          },
+        });
+        if (error || (data as any)?.error) {
+          return json(400, { error: (data as any)?.error || error?.message || "Email failed" });
+        }
+        return json(200, { ok: true, queued: true, test: !!a.test });
       }
 
       case "cookies.overview": {
