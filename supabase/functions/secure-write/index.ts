@@ -768,18 +768,28 @@ Deno.serve(async (req) => {
         }
         const projectName = (a.projectName || "UserOath community").trim().slice(0, 120) || "UserOath community";
         const idempotencyKey = `admin-welcome-${a.test ? "test" : "manual"}-${Date.now()}-${crypto.randomUUID()}`;
-        const { data, error } = await db.functions.invoke("send-transactional-email", {
-          body: {
+        const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+        const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+        const resp = await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${serviceKey}`,
+            apikey: serviceKey,
+          },
+          body: JSON.stringify({
             templateName: "welcome-to-community",
             recipientEmail,
             idempotencyKey,
             from: "Abhay <abhay@useroath.com>",
             replyTo: "abhay@useroath.com",
             templateData: { projectName },
-          },
+          }),
         });
-        if (error || (data as any)?.error) {
-          return json(400, { error: (data as any)?.error || error?.message || "Email failed" });
+        if (!resp.ok) {
+          const txt = await resp.text();
+          console.error("send-transactional-email failed", resp.status, txt);
+          return json(400, { error: `Email failed (${resp.status}): ${txt.slice(0, 200)}` });
         }
         return json(200, { ok: true, queued: true, test: !!a.test });
       }
