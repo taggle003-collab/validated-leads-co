@@ -50,6 +50,14 @@ const WaitlistSignup = ({ overrideProjectId }: { overrideProjectId?: string } = 
           description:
             "UserOath lets you charge $1 for early access so you can separate real customers from tire-kickers. This is a live demo waitlist so you can experience exactly how UserOath looks and feels for your real users.",
           category: resolvedProject.category || "SaaS",
+          features: [
+            "Charge $1 to filter tire-kickers from real buyers",
+            "Two tiers: paid early access + free waitlist",
+            "90% of every $1 goes straight to you",
+            "Branded waitlist page with your logo and timeline",
+            "Visitor and conversion analytics built in",
+            "Send broadcasts to your audience from one place",
+          ],
         } as Project;
       }
       if (cancelled) return;
