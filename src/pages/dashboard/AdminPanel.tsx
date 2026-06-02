@@ -126,6 +126,9 @@ const AdminPanel = () => {
   const [expandedBroadcast, setExpandedBroadcast] = useState<string | null>(null);
   const [consents, setConsents] = useState<BroadcastConsentRow[]>([]);
   const [consentsLoading, setConsentsLoading] = useState(true);
+  const [welcomeEmail, setWelcomeEmail] = useState("");
+  const [welcomeProjectName, setWelcomeProjectName] = useState("UserOath community");
+  const [welcomeSending, setWelcomeSending] = useState<"test" | "send" | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -346,6 +349,28 @@ const AdminPanel = () => {
     }
   };
 
+  const sendWelcomeEmail = async (mode: "test" | "send") => {
+    const recipientEmail = welcomeEmail.trim().toLowerCase();
+    if (!recipientEmail || !recipientEmail.includes("@")) {
+      toast.error("Enter a valid email");
+      return;
+    }
+    setWelcomeSending(mode);
+    try {
+      await secureWrite({
+        type: "emails.sendWelcome",
+        recipientEmail,
+        projectName: welcomeProjectName.trim() || "UserOath community",
+        test: mode === "test",
+      });
+      toast.success(mode === "test" ? "Test email queued" : "Welcome email queued");
+    } catch (e: any) {
+      toast.error(e.message || "Email failed");
+    } finally {
+      setWelcomeSending(null);
+    }
+  };
+
   const unreadCount = notifications.filter((n) => !n.read_at).length;
 
   const platformStats = [
@@ -408,6 +433,9 @@ const AdminPanel = () => {
           <TabsTrigger value="projects">All Projects</TabsTrigger>
           <TabsTrigger value="audience" className="gap-1.5">
             <Mail className="h-3.5 w-3.5" />Audience
+          </TabsTrigger>
+          <TabsTrigger value="welcome" className="gap-1.5">
+            <Mail className="h-3.5 w-3.5" />Welcome Email
           </TabsTrigger>
           <TabsTrigger value="feedback" className="gap-1.5">
             <MessageSquare className="h-3.5 w-3.5" />Feedback
@@ -596,6 +624,61 @@ const AdminPanel = () => {
                   Showing first 500 of {filteredAudience.length}. Use search to narrow down or export CSV.
                 </div>
               )}
+            </div>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="welcome">
+          <Card className="glass rounded-2xl border-border p-5 max-w-2xl">
+            <div className="flex items-start gap-3 mb-5">
+              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                <Mail className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-base font-semibold">Send welcome email</h3>
+                <p className="text-xs text-muted-foreground mt-1">Send one welcome email to a specific address. Use test first, then send when it looks right.</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="grid gap-2">
+                <label className="text-xs font-medium text-muted-foreground">Recipient email</label>
+                <Input
+                  type="email"
+                  placeholder="name@example.com"
+                  className="bg-secondary border-border"
+                  value={welcomeEmail}
+                  onChange={(e) => setWelcomeEmail(e.target.value)}
+                />
+              </div>
+              <div className="grid gap-2">
+                <label className="text-xs font-medium text-muted-foreground">Project name shown in email</label>
+                <Input
+                  placeholder="Indie Chains"
+                  className="bg-secondary border-border"
+                  value={welcomeProjectName}
+                  onChange={(e) => setWelcomeProjectName(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                <Button
+                  variant="outline"
+                  onClick={() => sendWelcomeEmail("test")}
+                  disabled={!!welcomeSending}
+                  className="sm:w-auto"
+                >
+                  {welcomeSending === "test" ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Mail className="h-4 w-4 mr-1.5" />}
+                  Send test
+                </Button>
+                <Button
+                  onClick={() => sendWelcomeEmail("send")}
+                  disabled={!!welcomeSending}
+                  className="sm:w-auto"
+                >
+                  {welcomeSending === "send" ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Send className="h-4 w-4 mr-1.5" />}
+                  Send welcome email
+                </Button>
+              </div>
             </div>
           </Card>
         </TabsContent>
