@@ -16,8 +16,17 @@ export async function secureWrite<T = any>(action: Record<string, unknown>): Pro
   });
   if (error) {
     // supabase.functions.invoke wraps non-2xx as error; try to surface server message
+    let responseMsg: string | undefined;
+    const context = (error as any)?.context;
+    if (context && typeof context.json === "function") {
+      try {
+        const body = await context.clone().json();
+        responseMsg = body?.error || body?.message;
+      } catch {}
+    }
     const serverMsg =
       (data as any)?.error ||
+      responseMsg ||
       (error as any)?.context?.error ||
       error.message;
     throw new Error(serverMsg || "Request failed");
