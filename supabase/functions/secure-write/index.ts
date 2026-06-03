@@ -18,6 +18,14 @@ const FIREBASE_JWKS = createRemoteJWKSet(
   ),
 );
 
+const LEGACY_ANON_JWT =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVoeWV1eWp6dmhpd3V6YmF1dXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwODE2NDQsImV4cCI6MjA5MTY1NzY0NH0.xqvcNSttf_0wP-sAFCSN6izlkJ-3Exn3eX8E5q2k4P8";
+
+const getFunctionGatewayJwt = () => {
+  const envAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+  return envAnonKey.split(".").length === 3 ? envAnonKey : LEGACY_ANON_JWT;
+};
+
 async function verifyFirebaseToken(token: string): Promise<string | null> {
   try {
     const { payload } = await jwtVerify(token, FIREBASE_JWKS, {
@@ -769,8 +777,7 @@ Deno.serve(async (req) => {
         const projectName = (a.projectName || "UserOath community").trim().slice(0, 120) || "UserOath community";
         const idempotencyKey = `admin-welcome-${a.test ? "test" : "manual"}-${Date.now()}-${crypto.randomUUID()}`;
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-        const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ||
-          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVoeWV1eWp6dmhpd3V6YmF1dXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwODE2NDQsImV4cCI6MjA5MTY1NzY0NH0.xqvcNSttf_0wP-sAFCSN6izlkJ-3Exn3eX8E5q2k4P8";
+        const anonKey = getFunctionGatewayJwt();
         const resp = await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
           method: "POST",
           headers: {
