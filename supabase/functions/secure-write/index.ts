@@ -143,7 +143,12 @@ type Action =
   | { type: "feedback.submit"; category: string; message: string }
   | { type: "feedback.listMine" }
   | { type: "feedback.listAll"; status?: string }
-  | { type: "feedback.respond"; id: string; admin_response?: string; status?: string };
+  | { type: "feedback.respond"; id: string; admin_response?: string; status?: string }
+  // SEO keyword tracking (admin only)
+  | { type: "seo.list" }
+  | { type: "seo.upsert"; id?: string; keyword: string; target_url?: string; priority?: string; status?: string; current_position?: number | null; notes?: string }
+  | { type: "seo.delete"; id: string }
+  | { type: "seo.suggestTopics"; keyword: string; count?: number };
 
 
 Deno.serve(async (req) => {
