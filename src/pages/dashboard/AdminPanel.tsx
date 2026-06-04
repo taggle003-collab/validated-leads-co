@@ -813,6 +813,9 @@ const AdminPanel = () => {
         <TabsContent value="cookies">
           <AdminCookiesTab />
         </TabsContent>
+        <TabsContent value="seo">
+          <AdminSeoTab />
+        </TabsContent>
         <TabsContent value="broadcasts">
           <Card className="glass rounded-2xl border-border overflow-hidden mb-4">
             <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center justify-between">
