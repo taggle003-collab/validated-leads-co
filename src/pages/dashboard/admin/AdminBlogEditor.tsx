@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ const AdminBlogEditor = () => {
   const isNew = !id || id === "new";
   const navigate = useNavigate();
   const { user, profile } = useAuth();
+  const [searchParams] = useSearchParams();
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
@@ -37,6 +38,13 @@ const AdminBlogEditor = () => {
   const [aiTopic, setAiTopic] = useState("");
   const [generating, setGenerating] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
+
+  // Prefill AI topic from ?topic= query param (e.g. from SEO tab)
+  useEffect(() => {
+    if (!isNew) return;
+    const t = searchParams.get("topic");
+    if (t) setAiTopic(t);
+  }, [isNew, searchParams]);
 
   useEffect(() => {
     if (isNew) return;

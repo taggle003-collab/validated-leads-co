@@ -593,6 +593,45 @@ export type Database = {
         }
         Relationships: []
       }
+      seo_keywords: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          current_position: number | null
+          id: string
+          keyword: string
+          notes: string | null
+          priority: string
+          status: string
+          target_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          current_position?: number | null
+          id?: string
+          keyword: string
+          notes?: string | null
+          priority?: string
+          status?: string
+          target_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          current_position?: number | null
+          id?: string
+          keyword?: string
+          notes?: string | null
+          priority?: string
+          status?: string
+          target_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string

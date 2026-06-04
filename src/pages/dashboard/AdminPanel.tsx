@@ -5,11 +5,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie, Bell, Crown, Infinity as InfinityIcon, Mail, Copy, Download, Send, MessageSquare, Loader2 } from "lucide-react";
+import { ShieldCheck, Users, FolderKanban, DollarSign, Cookie, Bell, Crown, Infinity as InfinityIcon, Mail, Copy, Download, Send, MessageSquare, Loader2, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import AdminWithdrawalsTab from "@/components/dashboard/AdminWithdrawalsTab";
 import AdminCookiesTab from "@/components/dashboard/AdminCookiesTab";
+import AdminSeoTab from "@/components/dashboard/AdminSeoTab";
 import { secureWrite } from "@/lib/secureWrite";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -454,6 +455,9 @@ const AdminPanel = () => {
           </TabsTrigger>
           <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
           <TabsTrigger value="cookies"><Cookie className="h-3.5 w-3.5 mr-1.5" />Cookies</TabsTrigger>
+          <TabsTrigger value="seo" className="gap-1.5">
+            <Search className="h-3.5 w-3.5" />SEO
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="users">
@@ -808,6 +812,9 @@ const AdminPanel = () => {
         </TabsContent>
         <TabsContent value="cookies">
           <AdminCookiesTab />
+        </TabsContent>
+        <TabsContent value="seo">
+          <AdminSeoTab />
         </TabsContent>
         <TabsContent value="broadcasts">
           <Card className="glass rounded-2xl border-border overflow-hidden mb-4">
