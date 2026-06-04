@@ -1071,6 +1071,131 @@ Deno.serve(async (req) => {
         return json(200, { ok: true });
       }
 
+      case "seo.list": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const { data, error } = await db
+          .from("seo_keywords")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { rows: data || [] });
+      }
+
+      case "seo.upsert": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const a = action as Extract<Action, { type: "seo.upsert" }>;
+        const keyword = (a.keyword || "").trim().slice(0, 200);
+        if (!keyword) return json(400, { error: "Keyword required" });
+        const allowedPriority = ["low", "medium", "high"];
+        const allowedStatus = ["tracking", "ranking", "needs_content", "archived"];
+        const patch: Record<string, unknown> = {
+          keyword,
+          target_url: a.target_url ? a.target_url.slice(0, 500) : null,
+          priority: allowedPriority.includes(a.priority || "") ? a.priority : "medium",
+          status: allowedStatus.includes(a.status || "") ? a.status : "tracking",
+          current_position: typeof a.current_position === "number" ? a.current_position : null,
+          notes: a.notes ? a.notes.slice(0, 2000) : null,
+        };
+        if (a.id) {
+          const { error } = await db.from("seo_keywords").update(patch).eq("id", a.id);
+          if (error) return json(400, { error: error.message });
+          return json(200, { ok: true, id: a.id });
+        }
+        const { data, error } = await db
+          .from("seo_keywords")
+          .insert({ ...patch, created_by: uid })
+          .select("id")
+          .single();
+        if (error) return json(400, { error: error.message });
+        return json(200, { ok: true, id: data.id });
+      }
+
+      case "seo.delete": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const a = action as Extract<Action, { type: "seo.delete" }>;
+        const { error } = await db.from("seo_keywords").delete().eq("id", a.id);
+        if (error) return json(400, { error: error.message });
+        return json(200, { ok: true });
+      }
+
+      case "seo.suggestTopics": {
+        if (!isAdmin) return json(403, { error: "Admin only" });
+        const a = action as Extract<Action, { type: "seo.suggestTopics" }>;
+        const keyword = (a.keyword || "").trim().slice(0, 200);
+        if (!keyword) return json(400, { error: "Keyword required" });
+        const count = Math.min(Math.max(a.count || 6, 3), 10);
+        const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+        if (!LOVABLE_API_KEY) return json(500, { error: "LOVABLE_API_KEY not configured" });
+
+        const system = `You are an SEO strategist for UserOath, a SaaS that helps founders validate ideas with paid waitlists. Generate ${count} blog post ideas that target the given keyword and would realistically rank on Google. Each idea must include:
+- a click-worthy SEO title (<=65 chars) using the keyword naturally
+- a primary search intent (informational, commercial, transactional, navigational)
+- a difficulty estimate (easy, medium, hard) based on how competitive the term is
+- 3-5 related long-tail keywords to weave into the post
+- a one-sentence angle explaining what unique perspective the post will take.`;
+
+        const tool = {
+          type: "function",
+          function: {
+            name: "return_ideas",
+            description: "Return blog post ideas optimized for the keyword.",
+            parameters: {
+              type: "object",
+              properties: {
+                ideas: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      title: { type: "string" },
+                      intent: { type: "string" },
+                      difficulty: { type: "string" },
+                      related_keywords: { type: "array", items: { type: "string" } },
+                      angle: { type: "string" },
+                    },
+                    required: ["title", "intent", "difficulty", "related_keywords", "angle"],
+                    additionalProperties: false,
+                  },
+                },
+              },
+              required: ["ideas"],
+              additionalProperties: false,
+            },
+          },
+        };
+
+        const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${LOVABLE_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "google/gemini-2.5-flash",
+            messages: [
+              { role: "system", content: system },
+              { role: "user", content: `Target keyword: "${keyword}". Generate ${count} ranked blog ideas.` },
+            ],
+            tools: [tool],
+            tool_choice: { type: "function", function: { name: "return_ideas" } },
+          }),
+        });
+
+        if (!aiRes.ok) {
+          if (aiRes.status === 429) return json(429, { error: "AI rate-limited. Try again in a minute." });
+          if (aiRes.status === 402) return json(402, { error: "AI credits exhausted. Add credits in Settings → Workspace → Usage." });
+          const t = await aiRes.text();
+          console.error("AI gateway error", aiRes.status, t);
+          return json(500, { error: "AI generation failed" });
+        }
+        const data = await aiRes.json();
+        const call = data?.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+        if (!call) return json(500, { error: "AI returned no ideas" });
+        let parsed: any;
+        try { parsed = JSON.parse(call); } catch { return json(500, { error: "AI returned invalid JSON" }); }
+        return json(200, { ideas: Array.isArray(parsed.ideas) ? parsed.ideas : [] });
+      }
+
       default:
         return json(400, { error: "Unknown action type" });
     }
