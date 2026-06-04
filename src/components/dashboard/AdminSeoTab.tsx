@@ -52,13 +52,22 @@ const statusLabel: Record<string, string> = {
   archived: "Archived",
 };
 
-const blank = {
+type EditState = {
+  id: string;
+  keyword: string;
+  target_url: string;
+  priority: "low" | "medium" | "high";
+  status: "tracking" | "ranking" | "needs_content" | "archived";
+  current_position: string | number;
+  notes: string;
+};
+const blank: EditState = {
   id: "",
   keyword: "",
   target_url: "",
-  priority: "medium" as const,
-  status: "tracking" as const,
-  current_position: "" as string | number,
+  priority: "medium",
+  status: "tracking",
+  current_position: "",
   notes: "",
 };
 
@@ -66,7 +75,7 @@ const AdminSeoTab = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<SeoKeyword[]>([]);
-  const [editing, setEditing] = useState<typeof blank | null>(null);
+  const [editing, setEditing] = useState<EditState | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [ideaKeyword, setIdeaKeyword] = useState("");
