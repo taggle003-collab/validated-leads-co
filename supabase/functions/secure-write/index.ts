@@ -110,6 +110,7 @@ type Action =
   // Payments (project owner / admin)
   | { type: "payments.listByProject"; projectId: string }
   | { type: "payments.listMine" }
+  | { type: "payments.refund"; paymentId: string; reason?: string }
   // Broadcasts (admin only)
   | { type: "broadcast.history"; limit?: number }
   | { type: "broadcast.events"; broadcastIds: string[] }
@@ -552,6 +553,84 @@ Deno.serve(async (req) => {
           .order("created_at", { ascending: false });
         if (error) return json(400, { error: error.message });
         return json(200, { rows: data || [] });
+      }
+
+      case "payments.refund": {
+        if (!action.paymentId) return json(400, { error: "paymentId required" });
+        const { data: payment, error: pErr } = await db
+          .from("payments")
+          .select("id, project_id, email, amount, status, provider, provider_id")
+          .eq("id", action.paymentId)
+          .maybeSingle();
+        if (pErr) return json(400, { error: pErr.message });
+        if (!payment) return json(404, { error: "Payment not found" });
+
+        const { data: proj } = await db
+          .from("projects").select("user_id").eq("id", payment.project_id).maybeSingle();
+        if (!proj) return json(404, { error: "Project not found" });
+        if (proj.user_id !== uid && !isAdmin) return json(403, { error: "Forbidden" });
+
+        if (payment.status === "refunded") {
+          return json(400, { error: "Payment already refunded" });
+        }
+        if (payment.status !== "completed") {
+          return json(400, { error: `Cannot refund a payment with status "${payment.status}"` });
+        }
+        if (payment.provider !== "dodo" || !payment.provider_id) {
+          return json(400, { error: "This payment cannot be refunded automatically (missing provider id)" });
+        }
+
+        const apiKey = Deno.env.get("DODO_PAYMENTS_API_KEY");
+        if (!apiKey) return json(500, { error: "Payment provider not configured" });
+
+        const TEST_BASE_URL = "https://test.dodopayments.com";
+        const LIVE_BASE_URL = "https://live.dodopayments.com";
+        const mode = (Deno.env.get("DODO_PAYMENTS_ENVIRONMENT") || "test_mode").toLowerCase();
+        const preferred = mode === "live" || mode === "live_mode" ? LIVE_BASE_URL : TEST_BASE_URL;
+        const fallback = preferred === LIVE_BASE_URL ? TEST_BASE_URL : LIVE_BASE_URL;
+
+        const callRefund = async (baseUrl: string) => {
+          const res = await fetch(`${baseUrl}/refunds`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              payment_id: payment.provider_id,
+              reason: action.reason || "Creator-initiated refund via UserOath",
+            }),
+          });
+          return { res, text: await res.text() };
+        };
+
+        let attempt = await callRefund(preferred);
+        if (attempt.res.status === 401 || attempt.res.status === 404) {
+          const retry = await callRefund(fallback);
+          if (retry.res.ok) attempt = retry;
+        }
+        if (!attempt.res.ok) {
+          console.error("Dodo refund failed", attempt.res.status, attempt.text);
+          return json(400, { error: `Refund failed (${attempt.res.status}): ${attempt.text.slice(0, 200)}` });
+        }
+
+        let refundId: string | null = null;
+        try {
+          const parsed = JSON.parse(attempt.text);
+          refundId = parsed?.refund_id || parsed?.id || null;
+        } catch { /* ignore */ }
+
+        await db.from("payments")
+          .update({ status: "refunded" })
+          .eq("id", payment.id);
+
+        // Remove the paid signup so they no longer occupy the priority list.
+        await db.from("waitlist_signups")
+          .update({ plan: "free" })
+          .eq("project_id", payment.project_id)
+          .eq("email", payment.email);
+
+        return json(200, { ok: true, refundId });
       }
 
       case "broadcast.history": {
