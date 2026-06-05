@@ -21,12 +21,7 @@ const ProductPreviewSection = () => {
             </p>
           </div>
           <div className="lg:col-span-3 order-1 lg:order-2 relative">
-            {/* subtle emerald shadow behind the image, not on it */}
-            <div
-              aria-hidden="true"
-              className="absolute -inset-4 sm:-inset-6 rounded-3xl bg-primary/10 blur-2xl opacity-60 -z-10"
-            />
-            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40 shadow-[0_20px_60px_-30px_hsl(160_84%_39%/0.35)]">
+            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40">
               <img
                 src={waitlistPreview}
                 alt="Waitlist signup page with $1 Early Access tier and free tier"
@@ -44,11 +39,7 @@ const ProductPreviewSection = () => {
         {/* Dashboard visual */}
         <div ref={b} className={`grid lg:grid-cols-5 gap-8 lg:gap-12 items-center transition-all duration-700 ${bIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
           <div className="lg:col-span-3 relative">
-            <div
-              aria-hidden="true"
-              className="absolute -inset-4 sm:-inset-6 rounded-3xl bg-primary/10 blur-2xl opacity-60 -z-10"
-            />
-            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40 shadow-[0_20px_60px_-30px_hsl(160_84%_39%/0.35)]">
+            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40">
               <img
                 src={dashboardPreview}
                 alt="Creator dashboard with live signups, paid count, revenue and conversion chart"

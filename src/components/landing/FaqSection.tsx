@@ -23,6 +23,31 @@ const faqs = [
       "Revenue from paid waitlist signups accumulates in your dashboard. You can request a withdrawal once your balance reaches the minimum threshold. Payouts are processed securely via our integrated payment system.",
   },
   {
+    question: "What's the platform commission?",
+    answer:
+      "We take a flat 10% on every $1 paid signup. You keep 90%. No monthly fees, no per-seat pricing - we only make money when you do.",
+  },
+  {
+    question: "What if a user requests a refund?",
+    answer:
+      "You can refund any paid signup directly from your dashboard. The user is removed from the priority list and both the user's $0.90 and our $0.10 fee are returned. Refunds are processed through the same payment system that collected the original $1.",
+  },
+  {
+    question: "Can I export my waitlist data?",
+    answer:
+      "Yes. You can export your full subscriber list (with hashed identifiers, signup date, paid/free tier, source) as a CSV from the dashboard at any time. Raw email addresses stay protected - we send broadcasts on your behalf so you never need to hold the list yourself.",
+  },
+  {
+    question: "How do I communicate with people who paid?",
+    answer:
+      "From the Broadcasts tab you can send targeted emails to your paid tier, your free tier, or everyone. We deliver them server-side using your sender identity, track opens and clicks, and handle unsubscribes automatically.",
+  },
+  {
+    question: "How do I verify which waitlist signups became real customers when I launch?",
+    answer:
+      "Each subscriber gets a unique launch token you can include in your launch email's CTA link. When they convert on your product, you ping our conversion endpoint (or paste the tokens back in) and the dashboard shows exactly which paid vs free signups turned into customers, plus the overall waitlist-to-customer conversion rate.",
+  },
+  {
     question: "Is there a free plan?",
     answer:
       "Yes. You can create a waitlist, collect free signups, and use core features at no cost. The $1 priority tier and some advanced features are available when you are ready to unlock them.",

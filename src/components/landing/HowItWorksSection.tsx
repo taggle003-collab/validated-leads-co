@@ -1,9 +1,5 @@
-import { useState } from "react";
 import { useInView } from "@/hooks/useInView";
-import { TestimonialCard } from "@/components/ui/testimonial-cards";
 import { Rocket, Share2, BarChart3 } from "lucide-react";
-
-type Position = "front" | "middle" | "back";
 
 const steps = [
   {
@@ -37,14 +33,6 @@ const steps = [
 
 const HowItWorksSection = () => {
   const { ref, isVisible } = useInView();
-  const [positions, setPositions] = useState<Position[]>(["front", "middle", "back"]);
-
-  const handleShuffle = () => {
-    const next = [...positions];
-    const last = next.pop()!;
-    next.unshift(last);
-    setPositions(next);
-  };
 
   return (
     <section id="how-it-works" className="relative py-16 sm:py-24 border-t border-border overflow-hidden">
@@ -58,25 +46,14 @@ const HowItWorksSection = () => {
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-light leading-tight">
             Three steps to <span className="italic text-primary">validated</span> demand
           </h2>
-          <p className="text-sm text-muted-foreground mt-4">
-            Drag the top card to the left to shuffle through the steps
-          </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Steps list */}
-          <div className="space-y-6 order-2 lg:order-1">
-            {steps.map((s, i) => {
-              const pos = positions[i];
-              const isActive = pos === "front";
-              return (
+        <div className="max-w-3xl mx-auto">
+          <div className="space-y-4">
+            {steps.map((s, i) => (
                 <div
                   key={s.n}
-                  className={`p-5 sm:p-6 rounded-xl border transition-all duration-500 ${
-                    isActive
-                      ? "border-primary/40 bg-card/60"
-                      : "border-border bg-card/20 opacity-60"
-                  } ${
+                  className={`p-5 sm:p-6 rounded-xl border border-border bg-card/40 transition-all duration-500 ${
                     isVisible
                       ? "opacity-100 translate-x-0"
                       : "opacity-0 -translate-x-8"
@@ -84,11 +61,7 @@ const HowItWorksSection = () => {
                   style={{ transitionDelay: isVisible ? `${150 + i * 120}ms` : "0ms" }}
                 >
                   <div className="flex items-start gap-4">
-                    <span
-                      className={`text-xs font-mono tracking-wider mt-1 ${
-                        isActive ? "text-primary" : "text-muted-foreground"
-                      }`}
-                    >
+                    <span className="text-xs font-mono tracking-wider mt-1 text-primary">
                       {s.n}
                     </span>
                     <div className="flex-1">
@@ -104,32 +77,7 @@ const HowItWorksSection = () => {
                     </div>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Shuffle cards */}
-          <div
-            className={`order-1 lg:order-2 flex justify-center lg:justify-end transition-all duration-700 ${
-              isVisible ? "opacity-100 translate-x-0 scale-100" : "opacity-0 translate-x-8 scale-95"
-            }`}
-            style={{ transitionDelay: isVisible ? "300ms" : "0ms" }}
-          >
-            <div className="relative h-[450px] w-[350px]">
-              {steps.map((s, i) => (
-                <TestimonialCard
-                  key={s.id}
-                  handleShuffle={handleShuffle}
-                  testimonial={s.testimonial}
-                  author={s.author}
-                  role={s.role}
-                  id={s.id}
-                  icon={s.icon}
-                  stepNumber={`Step ${s.n}`}
-                  position={positions[i]}
-                />
-              ))}
-            </div>
+            ))}
           </div>
         </div>
       </div>
