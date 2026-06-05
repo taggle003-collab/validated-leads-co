@@ -1,13 +1,11 @@
-import { Suspense, lazy, useState, useEffect } from "react";
+import { Suspense, lazy, useState } from "react";
 import { HeroSection } from "@/components/ui/hero-section-1";
-import CompanyMarquee from "@/components/landing/CompanyMarquee";
 import { ArrowUpRight, X } from "lucide-react";
 
 // Lazy load below-the-fold sections to keep the initial JS bundle small.
 const ProductPreviewSection = lazy(() => import("@/components/landing/ProductPreviewSection"));
 const SolutionSection = lazy(() => import("@/components/landing/SolutionSection"));
 const HowItWorksSection = lazy(() => import("@/components/landing/HowItWorksSection"));
-const TestimonialsSection = lazy(() => import("@/components/landing/TestimonialsSection"));
 const PricingSection = lazy(() => import("@/components/landing/PricingSection"));
 const FaqSection = lazy(() => import("@/components/landing/FaqSection"));
 const Footer = lazy(() => import("@/components/landing/Footer"));
@@ -50,12 +48,10 @@ const Index = () => {
         </div>
       )}
       <HeroSection />
-      <CompanyMarquee />
       <Suspense fallback={<SectionFallback />}>
         <ProductPreviewSection />
         <SolutionSection />
         <HowItWorksSection />
-        <TestimonialsSection />
         <PricingSection />
         <FaqSection />
         <Footer />
