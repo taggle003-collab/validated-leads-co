@@ -44,7 +44,7 @@ const RefundsPage = () => {
   const projectMap = Object.fromEntries(projects.map((p) => [p.id, p.name]));
 
   const refundable = payments.filter((p) => p.status === "completed");
-  const refunded = payments.filter((p) => p.status === "refunded");
+  const refunded = payments.filter((p) => (p.status as string) === "refunded");
 
   const handleRefund = async () => {
     if (!target) return;
