@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState, useEffect } from "react";
+import { Suspense, lazy, useState } from "react";
 import { HeroSection } from "@/components/ui/hero-section-1";
 import { ArrowUpRight, X } from "lucide-react";
 
