@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, FolderKanban, PlusCircle, Users, Mail, BarChart3,
   CreditCard, Settings, LogOut, ShieldCheck, FileText, Send, Bookmark, Wallet, Home,
-  MessageSquare,
+  MessageSquare, RotateCcw,
 } from "lucide-react";
 import { NavLink, useLocation, Link } from "react-router-dom";
 import {
@@ -26,6 +26,7 @@ const creatorNav = [
   { title: "Emails", url: "/dashboard/emails", icon: Mail },
   { title: "Analytics", url: "/dashboard/analytics", icon: BarChart3 },
   { title: "Payments", url: "/dashboard/payments", icon: CreditCard },
+  { title: "Refunds", url: "/dashboard/refunds", icon: RotateCcw },
   { title: "Withdrawals", url: "/dashboard/withdrawals", icon: Wallet },
   { title: "Feedback", url: "/dashboard/feedback", icon: MessageSquare },
   { title: "Settings", url: "/dashboard/settings", icon: Settings },
