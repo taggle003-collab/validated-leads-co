@@ -25,6 +25,7 @@ const EmailsPage = lazy(() => import("./pages/dashboard/EmailsPage"));
 const FeedbackPage = lazy(() => import("./pages/dashboard/FeedbackPage"));
 const AnalyticsPage = lazy(() => import("./pages/dashboard/AnalyticsPage"));
 const PaymentsPage = lazy(() => import("./pages/dashboard/PaymentsPage"));
+const RefundsPage = lazy(() => import("./pages/dashboard/RefundsPage"));
 const WithdrawalsPage = lazy(() => import("./pages/dashboard/WithdrawalsPage"));
 const SettingsPage = lazy(() => import("./pages/dashboard/SettingsPage"));
 const JoinedWaitlistsPage = lazy(() => import("./pages/dashboard/JoinedWaitlistsPage"));
@@ -195,6 +196,7 @@ const App = () => (
               <Route path="feedback" element={<FeedbackPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="payments" element={<PaymentsPage />} />
+              <Route path="refunds" element={<RefundsPage />} />
               <Route path="withdrawals" element={<WithdrawalsPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="joined" element={<JoinedWaitlistsPage />} />
