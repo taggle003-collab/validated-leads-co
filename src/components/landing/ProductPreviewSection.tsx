@@ -7,7 +7,7 @@ const ProductPreviewSection = () => {
   const { ref: b, isVisible: bIn } = useInView(0.2);
 
   return (
-    <section className="relative py-20 sm:py-24 overflow-hidden">
+    <section className="relative pt-4 pb-20 sm:pt-6 sm:pb-24 overflow-hidden">
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10 space-y-20 sm:space-y-28">
         {/* Waitlist visual */}
         <div ref={a} className={`grid lg:grid-cols-5 gap-8 lg:gap-12 items-center transition-all duration-700 ${aIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
