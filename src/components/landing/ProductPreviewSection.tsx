@@ -21,7 +21,7 @@ const ProductPreviewSection = () => {
             </p>
           </div>
           <div className="lg:col-span-3 order-1 lg:order-2 relative">
-            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40">
+            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40 shadow-[0_12px_40px_-16px_hsl(160_84%_39%_/_0.10)]">
               <img
                 src={waitlistPreview}
                 alt="Waitlist signup page with $1 Early Access tier and free tier"
