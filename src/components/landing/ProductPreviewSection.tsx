@@ -21,7 +21,7 @@ const ProductPreviewSection = () => {
             </p>
           </div>
           <div className="lg:col-span-3 order-1 lg:order-2 relative">
-            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40">
+            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40 shadow-[0_12px_40px_-16px_hsl(160_84%_39%_/_0.10)]">
               <img
                 src={waitlistPreview}
                 alt="Waitlist signup page with $1 Early Access tier and free tier"
@@ -39,7 +39,7 @@ const ProductPreviewSection = () => {
         {/* Dashboard visual */}
         <div ref={b} className={`grid lg:grid-cols-5 gap-8 lg:gap-12 items-center transition-all duration-700 ${bIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
           <div className="lg:col-span-3 relative">
-            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40">
+            <div className="relative rounded-2xl overflow-hidden border border-border bg-card/40 shadow-[0_12px_40px_-16px_hsl(160_84%_39%_/_0.10)]">
               <img
                 src={dashboardPreview}
                 alt="Creator dashboard with live signups, paid count, revenue and conversion chart"
