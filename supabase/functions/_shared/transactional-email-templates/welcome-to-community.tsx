@@ -15,7 +15,7 @@ const EMERALD = '#0d7a5f'
 const WelcomeToCommunityEmail = ({ name }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Welcome to UserOath — I read every reply</Preview>
+    <Preview>Welcome to UserOath - I read every reply</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={brandRow}>
@@ -28,7 +28,7 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         <Text style={greeting}>Hi {name || 'there'},</Text>
 
         <Text style={text}>
-          When I launched my last product, the waitlist grew fast and I got excited. But when it came time to email everyone, most of those signups went nowhere. The real fans — the ones who actually saw value — were buried under bots and freebie hunters.
+          When I launched my last product, the waitlist grew fast and I got excited. But when it came time to email everyone, most of those signups went nowhere. The real fans, the ones who actually saw value, were buried under bots and freebie hunters.
         </Text>
 
         <Text style={text}>
@@ -40,17 +40,26 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         </Text>
 
         <Text style={text}>
-          As for how it'll filter them, you need to answer these questions:
+          Here is how I got here, and the three questions I asked myself before building this:
         </Text>
 
-        <ul style={list}>
-          <li style={listItem}>What have you tried before that didn't work?</li>
-          <li style={listItem}>What problem are you hoping this solves for you?</li>
-          <li style={listItem}>Anything you wish existed but doesn't yet?</li>
-        </ul>
+        <Text style={question}>What have you tried before that didn't work?</Text>
+        <Text style={answer}>
+          I ran the usual playbooks. Free lead magnets, referral giveaways, "join the waitlist" pages. The numbers looked great on paper, but when I finally launched, the open rates were brutal. Most emails bounced or went unread. I realized I had collected contacts, not commitment.
+        </Text>
+
+        <Text style={question}>What problem are you hoping this solves for you?</Text>
+        <Text style={answer}>
+          I want to know who actually cares. Not who clicked a button for a freebie, but who is willing to put even a dollar down to say "I am in." That small act filters out the noise and leaves you with a list of people who are ready to become paid subscribers when you launch.
+        </Text>
+
+        <Text style={question}>Anything you wish existed but doesn't yet?</Text>
+        <Text style={answer}>
+          A simple, honest tool that turns a waitlist into a signal. No complicated funnels. No fake scarcity. Just a clean way to separate the curious from the committed, so you can focus on the people who truly want what you are building.
+        </Text>
 
         <Text style={text}>
-          Just hit reply. Even one line helps me build something you'll love.
+          That is why I built UserOath. And now I would love to hear from you. What does your waitlist look like right now? Just hit reply. Even one line helps me make this better for you.
         </Text>
 
         <Section style={dividerBar} />
@@ -59,7 +68,7 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
           Warmly,<br />
           <span style={signature}>Abhay</span>
         </Text>
-        <Text style={footer}>Founder, UserOath · abhay@useroath.com</Text>
+        <Text style={footer}>Founder, UserOath - abhay@useroath.com</Text>
         <Text style={ps}>PS. Don't worry about length. I read every one.</Text>
       </Container>
     </Body>
@@ -69,7 +78,7 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
 export const template = {
   component: WelcomeToCommunityEmail,
   subject: (data: Record<string, any>) =>
-    `Welcome to UserOath — I read every reply`,
+    `Welcome to UserOath - I read every reply`,
   displayName: 'Welcome to the community',
   previewData: { projectName: 'My SaaS', name: 'Henry' },
 } satisfies TemplateEntry
