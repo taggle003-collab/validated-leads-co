@@ -1,0 +1,2 @@
+CREATE POLICY "Deny all client access" ON public.broadcast_consents AS RESTRICTIVE FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+CREATE POLICY "Deny all client access" ON public.waitlist_broadcasts AS RESTRICTIVE FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
