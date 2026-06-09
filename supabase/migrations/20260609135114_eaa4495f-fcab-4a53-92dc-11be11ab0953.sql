@@ -1,0 +1,1 @@
+CREATE POLICY "Deny all client access to creator_subscriptions" ON public.creator_subscriptions AS RESTRICTIVE FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
