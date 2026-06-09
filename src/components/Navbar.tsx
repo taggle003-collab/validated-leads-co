@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import ThemeToggle from "@/components/ThemeToggle";
 import logo from "@/assets/useroath-logo.png";
 
 const Navbar = () => {
@@ -13,7 +12,6 @@ const Navbar = () => {
         </Link>
 
         <div className="flex items-center gap-3">
-          <ThemeToggle className="h-8 w-8 text-muted-foreground hover:text-foreground" />
           <Button variant="ghost" size="sm" className="text-muted-foreground text-[13px]" asChild>
             <Link to="/dashboard">Dashboard</Link>
           </Button>

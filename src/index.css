@@ -4,49 +4,6 @@
 
 @layer base {
   :root {
-    /* Light theme (default) — warm off-white with emerald accents */
-    --background: 150 25% 98%;
-    --foreground: 160 25% 10%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 160 25% 10%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 160 25% 10%;
-
-    --primary: 160 84% 30%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 150 20% 94%;
-    --secondary-foreground: 160 25% 20%;
-
-    --muted: 150 18% 95%;
-    --muted-foreground: 160 10% 38%;
-
-    --accent: 152 70% 36%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 72% 50%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 150 15% 88%;
-    --input: 150 15% 90%;
-    --ring: 160 84% 30%;
-
-    --radius: 0.75rem;
-
-    --sidebar-background: 150 25% 97%;
-    --sidebar-foreground: 160 20% 22%;
-    --sidebar-primary: 160 84% 30%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 150 20% 92%;
-    --sidebar-accent-foreground: 160 25% 15%;
-    --sidebar-border: 150 15% 88%;
-    --sidebar-ring: 160 84% 30%;
-  }
-
-  .dark {
-    /* Dark theme (opt-in) */
     --background: 0 0% 0%;
     --foreground: 0 0% 93%;
 
@@ -74,6 +31,8 @@
     --border: 0 0% 10%;
     --input: 0 0% 10%;
     --ring: 160 84% 39%;
+
+    --radius: 0.75rem;
 
     --sidebar-background: 0 0% 3%;
     --sidebar-foreground: 0 0% 78%;
@@ -138,14 +97,13 @@
   }
 }
 
-/* Tune utility classes per theme so emerald glow stays subtle on white */
-.dark .glow {
+.glow {
   box-shadow: 0 0 20px -16px hsl(160 84% 39% / 0.10);
 }
-.dark .glow-sm {
+.glow-sm {
   box-shadow: 0 0 10px -8px hsl(160 84% 39% / 0.06);
 }
-.dark .glow-text {
+.glow-text {
   color: hsl(160 60% 55%);
 }
 
