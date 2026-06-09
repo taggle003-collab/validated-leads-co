@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import ThemeToggle from "@/components/ThemeToggle";
 
 export function DashboardTopNav() {
   const navigate = useNavigate();
@@ -29,7 +28,6 @@ export function DashboardTopNav() {
       </div>
 
       <div className="flex items-center gap-2">
-        <ThemeToggle className="h-9 w-9 text-muted-foreground" />
         <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground relative">
           <Bell className="h-4 w-4" />
           <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-primary rounded-full" />
