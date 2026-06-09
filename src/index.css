@@ -4,45 +4,45 @@
 
 @layer base {
   :root {
-    /* Light theme (default) */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 10%;
+    /* Light theme (default) — warm off-white with emerald accents */
+    --background: 150 25% 98%;
+    --foreground: 160 25% 10%;
 
-    --card: 0 0% 99%;
-    --card-foreground: 0 0% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 160 25% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover-foreground: 160 25% 10%;
 
-    --primary: 160 84% 36%;
+    --primary: 160 84% 30%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 25%;
+    --secondary: 150 20% 94%;
+    --secondary-foreground: 160 25% 20%;
 
-    --muted: 0 0% 95%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 150 18% 95%;
+    --muted-foreground: 160 10% 38%;
 
-    --accent: 152 76% 42%;
+    --accent: 152 70% 36%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 92%;
-    --ring: 160 84% 36%;
+    --border: 150 15% 88%;
+    --input: 150 15% 90%;
+    --ring: 160 84% 30%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 0 0% 25%;
-    --sidebar-primary: 160 84% 36%;
+    --sidebar-background: 150 25% 97%;
+    --sidebar-foreground: 160 20% 22%;
+    --sidebar-primary: 160 84% 30%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 94%;
-    --sidebar-accent-foreground: 0 0% 20%;
-    --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 160 84% 36%;
+    --sidebar-accent: 150 20% 92%;
+    --sidebar-accent-foreground: 160 25% 15%;
+    --sidebar-border: 150 15% 88%;
+    --sidebar-ring: 160 84% 30%;
   }
 
   .dark {
@@ -119,16 +119,16 @@
   }
 
   .glow {
-    box-shadow: 0 0 20px -16px hsl(160 84% 39% / 0.10);
+    box-shadow: 0 10px 30px -18px hsl(160 84% 30% / 0.25);
   }
 
   .glow-sm {
-    box-shadow: 0 0 10px -8px hsl(160 84% 39% / 0.06);
+    box-shadow: 0 6px 18px -12px hsl(160 84% 30% / 0.18);
   }
 
   .glow-text {
     font-style: italic;
-    color: hsl(160 60% 55%);
+    color: hsl(var(--primary));
     text-shadow: none;
   }
 
@@ -136,6 +136,17 @@
     overflow-wrap: anywhere;
     word-break: break-word;
   }
+}
+
+/* Tune utility classes per theme so emerald glow stays subtle on white */
+.dark .glow {
+  box-shadow: 0 0 20px -16px hsl(160 84% 39% / 0.10);
+}
+.dark .glow-sm {
+  box-shadow: 0 0 10px -8px hsl(160 84% 39% / 0.06);
+}
+.dark .glow-text {
+  color: hsl(160 60% 55%);
 }
 
 @keyframes float-blob-1 {
