@@ -32,34 +32,23 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         </Text>
 
         <Text style={text}>
-          Your waitlist has bots and people who signed up just because. And they buried users who signed up because they see value in your newsletters.
+          I had tried all the usual playbooks before that. Free lead magnets, referral giveaways, polished "join the waitlist" pages. The numbers looked great on paper, but at launch the open rates were brutal and most emails bounced or went unread. I had collected contacts, not commitment.
         </Text>
 
         <Text style={text}>
-          But UserOath will help you filter the bots from the people worth keeping. People who can become paid subscribers.
+          What I actually wanted was a way to know who really cared. Not who clicked a button for a freebie, but who was willing to put even a dollar down to say "I am in." That small act filters out the noise and leaves you with people who are ready to become paid subscribers when you launch.
         </Text>
 
         <Text style={text}>
-          Here is how I got here, and the three questions I asked myself before building this:
-        </Text>
-
-        <Text style={question}>What have you tried before that didn't work?</Text>
-        <Text style={answer}>
-          I ran the usual playbooks. Free lead magnets, referral giveaways, "join the waitlist" pages. The numbers looked great on paper, but when I finally launched, the open rates were brutal. Most emails bounced or went unread. I realized I had collected contacts, not commitment.
-        </Text>
-
-        <Text style={question}>What problem are you hoping this solves for you?</Text>
-        <Text style={answer}>
-          I want to know who actually cares. Not who clicked a button for a freebie, but who is willing to put even a dollar down to say "I am in." That small act filters out the noise and leaves you with a list of people who are ready to become paid subscribers when you launch.
-        </Text>
-
-        <Text style={question}>Anything you wish existed but doesn't yet?</Text>
-        <Text style={answer}>
-          A simple, honest tool that turns a waitlist into a signal. No complicated funnels. No fake scarcity. Just a clean way to separate the curious from the committed, so you can focus on the people who truly want what you are building.
+          I kept waiting for a simple, honest tool to do exactly that. No complicated funnels, no fake scarcity, just a clean way to separate the curious from the committed. It did not exist, so I built UserOath.
         </Text>
 
         <Text style={text}>
-          That is why I built UserOath. And now I would love to hear from you. What does your waitlist look like right now? Just hit reply. Even one line helps me make this better for you.
+          Your waitlist right now has bots and people who signed up just because. UserOath helps you filter them out so the people worth keeping, the ones who can become paid subscribers, actually rise to the top.
+        </Text>
+
+        <Text style={text}>
+          I would love to hear from you. What does your waitlist look like right now? Just hit reply. Even one line helps me make this better for you.
         </Text>
 
         <Section style={dividerBar} />
