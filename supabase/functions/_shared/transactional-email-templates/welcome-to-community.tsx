@@ -28,27 +28,19 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         <Text style={greeting}>Hi {name || 'there'},</Text>
 
         <Text style={text}>
-          When I launched my last product, the waitlist grew fast and I got excited. But when it came time to email everyone, most of those signups went nowhere. The real fans, the ones who actually saw value, were buried under bots and freebie hunters.
+          Quick story. I launched a product last year and my waitlist looked huge. Then I actually emailed it and almost no one opened. The list was bots and people who joined for free stuff.
         </Text>
 
         <Text style={text}>
-          I had tried all the usual playbooks before that. Free lead magnets, referral giveaways, polished "join the waitlist" pages. The numbers looked great on paper, but at launch the open rates were brutal and most emails bounced or went unread. I had collected contacts, not commitment.
+          I wanted a simple way to see who actually cared. Not clicks, not freebies. Just one dollar to say "yeah, I want this." That one dollar changes everything.
         </Text>
 
         <Text style={text}>
-          What I actually wanted was a way to know who really cared. Not who clicked a button for a freebie, but who was willing to put even a dollar down to say "I am in." That small act filters out the noise and leaves you with people who are ready to become paid subscribers when you launch.
+          Nothing out there did this cleanly so I built UserOath. That's it. No funnels, no fake countdowns.
         </Text>
 
         <Text style={text}>
-          I kept waiting for a simple, honest tool to do exactly that. No complicated funnels, no fake scarcity, just a clean way to separate the curious from the committed. It did not exist, so I built UserOath.
-        </Text>
-
-        <Text style={text}>
-          Your waitlist right now has bots and people who signed up just because. UserOath helps you filter them out so the people worth keeping, the ones who can become paid subscribers, actually rise to the top.
-        </Text>
-
-        <Text style={text}>
-          I would love to hear from you. What does your waitlist look like right now? Just hit reply. Even one line helps me make this better for you.
+          So tell me, what does your waitlist look like right now? Hit reply, one line is enough. I actually read them.
         </Text>
 
         <Section style={dividerBar} />
