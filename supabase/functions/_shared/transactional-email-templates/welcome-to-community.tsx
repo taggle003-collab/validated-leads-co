@@ -28,7 +28,7 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         <Text style={greeting}>Hi {name || 'there'},</Text>
 
         <Text style={text}>
-          Quick story before anything else. Last year I launched something I'd been building for months. My waitlist looked massive on paper and I was hyped. Then I sent the launch email and barely anyone opened it. Half the people didn't even remember signing up. My "huge waitlist" was mostly bots, dead emails, and folks who joined for the free stuff.
+          Last year I launched something I'd been building for months. My waitlist looked massive on paper and I was hyped. Then I sent the launch email and barely anyone opened it. Half the people didn't even remember signing up. My "huge waitlist" was mostly bots, dead emails, and folks who joined for the free stuff.
         </Text>
 
         <Text style={text}>
