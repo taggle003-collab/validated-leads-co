@@ -32,7 +32,11 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         </Text>
 
         <Text style={text}>
-          That broke me a little. I'd poured months into something real and had no clue who actually cared. So I sat there thinking what would actually prove someone meant it. Not another click. Not another form. Something small but real.
+          That broke me a little. I'd poured months into something real and had no clue who actually cared. I'd tried the usual playbook before that — referral widgets, viral loops, lead magnets — they padded my list but the open rates stayed sad. More emails, less signal. I was collecting noise instead of intent.
+        </Text>
+
+        <Text style={text}>
+          What I needed was a way to know who actually meant it. Not vanity metrics. Not a big number to screenshot. Real intent I could count on when launch day finally showed up.
         </Text>
 
         <Text style={text}>
@@ -40,7 +44,7 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         </Text>
 
         <Text style={text}>
-          I looked for a tool that did this cleanly and everything I found was bloated. Funnel builders, fake countdowns, scarcity widgets, all that noise. I just wanted a simple page where someone could drop a dollar and say "yeah, I'm in." So I built it myself. That's UserOath.
+          I looked for a tool that did this cleanly and everything I found was bloated. Funnel builders, fake countdowns, scarcity widgets, all that noise. What I actually wanted was dead simple — a clean page where someone could drop a dollar and say "yeah, I'm in." No funnel required. So I built it myself. That's UserOath.
         </Text>
 
         <Text style={text}>
