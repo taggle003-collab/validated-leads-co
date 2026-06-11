@@ -28,19 +28,31 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         <Text style={greeting}>Hi {name || 'there'},</Text>
 
         <Text style={text}>
-          Quick story. I launched a product last year and my waitlist looked huge. Then I actually emailed it and almost no one opened. The list was bots and people who joined for free stuff.
+          I want to tell you a quick story. Last year I launched a product I'd been working on for months. My waitlist looked massive on paper. I was excited.
         </Text>
 
         <Text style={text}>
-          I wanted a simple way to see who actually cared. Not clicks, not freebies. Just one dollar to say "yeah, I want this." That one dollar changes everything.
+          Then I actually sent the launch email. Barely anyone opened it. Most people didn't even remember signing up. My "huge waitlist" was mostly bots, dead emails, and people who joined just to get free stuff.
         </Text>
 
         <Text style={text}>
-          Nothing out there did this cleanly so I built UserOath. That's it. No funnels, no fake countdowns.
+          That hit me hard. I'd spent all that time building something real, but I had no idea who actually cared.
         </Text>
 
         <Text style={text}>
-          So tell me, what does your waitlist look like right now? Hit reply, one line is enough. I actually read them.
+          I started thinking about what would actually prove someone was serious. Not another click. Not another form fill. Something small but real. And I landed on one dollar. Just one dollar. It sounds almost stupid, but it changes everything. One dollar filters out the noise. The bots can't pay. The freebie hunters bounce. What's left is people who genuinely want what you're building.
+        </Text>
+
+        <Text style={text}>
+          I looked around for a tool that did this simply. Everything I found was bloated. Funnel builders, fake countdown timers, "scarcity" widgets. I didn't want any of that. I just wanted a clean page where someone could pay a dollar and say "yeah, I'm in." So I built it myself. That's UserOath.
+        </Text>
+
+        <Text style={text}>
+          So here's what happens next for you. You set up your waitlist, decide if you want the paid priority tier or just the free one, and that's it. You start collecting people who actually mean it. No fluff, no dark patterns, just real intent.
+        </Text>
+
+        <Text style={text}>
+          Anyway, that's the story behind this. I would love to hear from you. What does your waitlist look like right now? Just hit reply. Even one line helps me make this better for you.
         </Text>
 
         <Section style={dividerBar} />
