@@ -28,31 +28,27 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         <Text style={greeting}>Hi {name || 'there'},</Text>
 
         <Text style={text}>
-          I want to tell you a quick story. Last year I launched a product I'd been working on for months. My waitlist looked massive on paper. I was excited.
+          Quick story before anything else. Last year I launched something I'd been building for months. My waitlist looked massive on paper and I was hyped. Then I sent the launch email and barely anyone opened it. Half the people didn't even remember signing up. My "huge waitlist" was mostly bots, dead emails, and folks who joined for the free stuff.
         </Text>
 
         <Text style={text}>
-          Then I actually sent the launch email. Barely anyone opened it. Most people didn't even remember signing up. My "huge waitlist" was mostly bots, dead emails, and people who joined just to get free stuff.
+          That broke me a little. I'd poured months into something real and had no clue who actually cared. So I sat there thinking what would actually prove someone meant it. Not another click. Not another form. Something small but real.
         </Text>
 
         <Text style={text}>
-          That hit me hard. I'd spent all that time building something real, but I had no idea who actually cared.
+          One dollar. That's what I landed on. Sounds almost dumb but it changes everything. Bots can't pay. Freebie hunters bounce. What's left is people who genuinely want what you're building. No more guessing on launch day.
         </Text>
 
         <Text style={text}>
-          I started thinking about what would actually prove someone was serious. Not another click. Not another form fill. Something small but real. And I landed on one dollar. Just one dollar. It sounds almost stupid, but it changes everything. One dollar filters out the noise. The bots can't pay. The freebie hunters bounce. What's left is people who genuinely want what you're building.
+          I looked for a tool that did this cleanly and everything I found was bloated. Funnel builders, fake countdowns, scarcity widgets, all that noise. I just wanted a simple page where someone could drop a dollar and say "yeah, I'm in." So I built it myself. That's UserOath.
         </Text>
 
         <Text style={text}>
-          I looked around for a tool that did this simply. Everything I found was bloated. Funnel builders, fake countdown timers, "scarcity" widgets. I didn't want any of that. I just wanted a clean page where someone could pay a dollar and say "yeah, I'm in." So I built it myself. That's UserOath.
+          From here it's easy. Set up your waitlist, pick paid priority or free, share the link. You'll start collecting people who actually mean it. No fluff, no dark patterns, just real intent.
         </Text>
 
         <Text style={text}>
-          So here's what happens next for you. You set up your waitlist, decide if you want the paid priority tier or just the free one, and that's it. You start collecting people who actually mean it. No fluff, no dark patterns, just real intent.
-        </Text>
-
-        <Text style={text}>
-          Anyway, that's the story behind this. I would love to hear from you. What does your waitlist look like right now? Just hit reply. Even one line helps me make this better for you.
+          So tell me, what does your waitlist look like right now? Just hit reply, one line is enough. I actually read them.
         </Text>
 
         <Section style={dividerBar} />
