@@ -28,31 +28,31 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
         <Text style={greeting}>Hi {name || 'there'},</Text>
 
         <Text style={text}>
-          Last year I launched something I'd been building for months. My waitlist looked massive on paper and I was hyped. Then I sent the launch email and barely anyone opened it. Half the people didn't even remember signing up. My "huge waitlist" was mostly bots, dead emails, and folks who joined for the free stuff.
+          Last year I launched something I'd worked on for months. My waitlist looked huge and I was so pumped. Then I hit send on the launch email and almost no one opened it. Half the people didn't even remember signing up. My "big waitlist" was mostly bots, dead emails, and people who only joined for the freebie.
         </Text>
 
         <Text style={text}>
-          That broke me a little. I'd poured months into something real and had no clue who actually cared. I'd tried the usual playbook before that, referral widgets and viral loops and lead magnets. They padded my list but the open rates stayed sad. More emails, less signal. I was collecting noise instead of intent.
+          That hurt. I'd put months into something I cared about and had no idea who actually wanted it. Before that I tried all the usual stuff, referral widgets, viral loops, lead magnets. The list grew but the opens stayed low. More emails, less signal. I was just collecting noise.
         </Text>
 
         <Text style={text}>
-          What I needed was a way to know who actually meant it. Not vanity metrics. Not a big number to screenshot. Real intent I could count on when launch day finally showed up.
+          What I really needed was a way to know who actually meant it. Not a big number to brag about. Just real people I could count on when launch day came.
         </Text>
 
         <Text style={text}>
-          One dollar. That's what I landed on. Sounds almost dumb but it changes everything. Bots can't pay. Freebie hunters bounce. What's left is people who genuinely want what you're building. No more guessing on launch day.
+          One dollar. That's what I landed on. Sounds silly but it changes everything. Bots can't pay. Freebie hunters leave. What's left is people who actually want what you're building. No more guessing.
         </Text>
 
         <Text style={text}>
-          I looked for a tool that did this cleanly and everything I found was bloated. Funnel builders, fake countdowns, scarcity widgets, all that noise. What I actually wanted was dead simple. A clean page where someone could drop a dollar and say "yeah, I'm in." No funnel required. So I built it myself. That's UserOath.
+          I went looking for a tool that did this in a clean way and everything out there was bloated. Funnel builders, fake countdowns, scarcity popups, all that junk. I just wanted something simple. One clean page where someone drops a dollar and says "yeah, I'm in." No funnel needed. So I built it myself. That's UserOath.
         </Text>
 
         <Text style={text}>
-          From here it's easy. Set up your waitlist, pick paid priority or free, share the link. You'll start collecting people who actually mean it. No fluff, no dark patterns, just real intent.
+          From here it's easy. Set up your waitlist, pick paid or free, share the link. You'll start getting people who actually mean it. No tricks, no fluff.
         </Text>
 
         <Text style={text}>
-          So tell me, what does your waitlist look like right now? Just hit reply, one line is enough. I actually read them.
+          So tell me, what does your waitlist look like right now? Just hit reply, one line is fine. I read every one.
         </Text>
 
         <Section style={dividerBar} />
