@@ -71,7 +71,7 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
 export const template = {
   component: WelcomeToCommunityEmail,
   subject: (data: Record<string, any>) =>
-    `Welcome to UserOath - I read every reply`,
+    `UserOath: I read your reply`,
   displayName: 'Welcome to the community',
   previewData: { projectName: 'My SaaS', name: 'Henry' },
 } satisfies TemplateEntry
