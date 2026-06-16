@@ -15,7 +15,7 @@ const EMERALD = '#0d7a5f'
 const WelcomeToCommunityEmail = ({ name }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Welcome to UserOath - I read every reply</Preview>
+    <Preview>I hit send and no one opened it</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={brandRow}>
