@@ -15,7 +15,7 @@ const EMERALD = '#0d7a5f'
 const WelcomeToCommunityEmail = ({ name }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Welcome to UserOath - I read every reply</Preview>
+    <Preview>I hit send and no one opened it</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={brandRow}>
@@ -71,7 +71,7 @@ const WelcomeToCommunityEmail = ({ name }: Props) => (
 export const template = {
   component: WelcomeToCommunityEmail,
   subject: (data: Record<string, any>) =>
-    `Welcome to UserOath - I read every reply`,
+    `UserOath: I read your reply`,
   displayName: 'Welcome to the community',
   previewData: { projectName: 'My SaaS', name: 'Henry' },
 } satisfies TemplateEntry
