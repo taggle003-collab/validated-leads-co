@@ -54,7 +54,7 @@ const AdminBroadcast = () => {
   // Mass blog: send a published blog post as an email
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [blogPostId, setBlogPostId] = useState<string>("");
-  const [blogAudience, setBlogAudience] = useState<Audience>("all_users");
+  const [blogAudience, setBlogAudience] = useState<Audience>("newsletter");
   const [sendingBlog, setSendingBlog] = useState(false);
   const [testEmail, setTestEmail] = useState("");
   const [sendingTest, setSendingTest] = useState(false);
@@ -251,6 +251,16 @@ const AdminBroadcast = () => {
     }
   };
 
+  const loadBlogIntoComposer = () => {
+    const post = posts.find((p) => p.id === blogPostId);
+    if (!post) { toast.error("Pick a published blog post"); return; }
+    setSubject(post.title);
+    setBodyHtml(buildBlogHtml(post));
+    setAudience(blogAudience);
+    toast.success("Blog loaded into composer above");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
@@ -404,9 +414,14 @@ const AdminBroadcast = () => {
               <SelectItem value="newsletter">Newsletter subscribers</SelectItem>
             </SelectContent>
           </Select>
-          <Button onClick={sendBlogAsEmail} disabled={sendingBlog || !blogPostId}>
-            <Send className="h-4 w-4 mr-2" /> {sendingBlog ? "Sending…" : "Send blog"}
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={loadBlogIntoComposer} disabled={!blogPostId}>
+              Load into composer
+            </Button>
+            <Button onClick={sendBlogAsEmail} disabled={sendingBlog || !blogPostId}>
+              <Send className="h-4 w-4 mr-2" /> {sendingBlog ? "Sending…" : "Send blog"}
+            </Button>
+          </div>
         </div>
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
           <Label className="flex items-center gap-1.5 text-xs font-semibold text-primary">
