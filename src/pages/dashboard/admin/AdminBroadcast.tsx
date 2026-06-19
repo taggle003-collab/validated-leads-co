@@ -414,9 +414,14 @@ const AdminBroadcast = () => {
               <SelectItem value="newsletter">Newsletter subscribers</SelectItem>
             </SelectContent>
           </Select>
-          <Button onClick={sendBlogAsEmail} disabled={sendingBlog || !blogPostId}>
-            <Send className="h-4 w-4 mr-2" /> {sendingBlog ? "Sending…" : "Send blog"}
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={loadBlogIntoComposer} disabled={!blogPostId}>
+              Load into composer
+            </Button>
+            <Button onClick={sendBlogAsEmail} disabled={sendingBlog || !blogPostId}>
+              <Send className="h-4 w-4 mr-2" /> {sendingBlog ? "Sending…" : "Send blog"}
+            </Button>
+          </div>
         </div>
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
           <Label className="flex items-center gap-1.5 text-xs font-semibold text-primary">
