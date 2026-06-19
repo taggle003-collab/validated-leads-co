@@ -54,7 +54,7 @@ const AdminBroadcast = () => {
   // Mass blog: send a published blog post as an email
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [blogPostId, setBlogPostId] = useState<string>("");
-  const [blogAudience, setBlogAudience] = useState<Audience>("all_users");
+  const [blogAudience, setBlogAudience] = useState<Audience>("newsletter");
   const [sendingBlog, setSendingBlog] = useState(false);
   const [testEmail, setTestEmail] = useState("");
   const [sendingTest, setSendingTest] = useState(false);
@@ -249,6 +249,16 @@ const AdminBroadcast = () => {
     } finally {
       setSendingBlog(false);
     }
+  };
+
+  const loadBlogIntoComposer = () => {
+    const post = posts.find((p) => p.id === blogPostId);
+    if (!post) { toast.error("Pick a published blog post"); return; }
+    setSubject(post.title);
+    setBodyHtml(buildBlogHtml(post));
+    setAudience(blogAudience);
+    toast.success("Blog loaded into composer above");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
