@@ -83,6 +83,7 @@ type Action =
   | { type: "project.create"; payload: Record<string, unknown> }
   | { type: "project.update"; projectId: string; payload: Record<string, unknown> }
   | { type: "project.delete"; projectId: string }
+  | { type: "project.listMine" }
   // Custom domain ops (project owner only)
   | { type: "domain.create"; projectId: string; domain: string }
   | { type: "domain.delete"; domainId: string }
