@@ -215,6 +215,18 @@ Deno.serve(async (req) => {
         return json(200, { ok: true });
       }
 
+      case "project.listMine": {
+        const query = db
+          .from("projects")
+          .select("*")
+          .order("created_at", { ascending: false });
+        const { data, error } = isAdmin
+          ? await query
+          : await query.eq("user_id", uid);
+        if (error) return json(400, { error: error.message });
+        return json(200, { projects: data || [] });
+      }
+
       case "domain.create": {
         const { data: proj } = await db
           .from("projects")
