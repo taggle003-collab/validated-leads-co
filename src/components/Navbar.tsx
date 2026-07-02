@@ -13,6 +13,9 @@ const Navbar = () => {
 
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="sm" className="text-muted-foreground text-[13px]" asChild>
+            <Link to="/blog">Blog</Link>
+          </Button>
+          <Button variant="ghost" size="sm" className="text-muted-foreground text-[13px]" asChild>
             <Link to="/dashboard">Dashboard</Link>
           </Button>
           <Button size="sm" className="text-[13px] rounded-lg" asChild>
