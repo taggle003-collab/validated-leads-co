@@ -83,6 +83,7 @@ type Action =
   | { type: "project.create"; payload: Record<string, unknown> }
   | { type: "project.update"; projectId: string; payload: Record<string, unknown> }
   | { type: "project.delete"; projectId: string }
+  | { type: "project.listMine" }
   // Custom domain ops (project owner only)
   | { type: "domain.create"; projectId: string; domain: string }
   | { type: "domain.delete"; domainId: string }
@@ -212,6 +213,16 @@ Deno.serve(async (req) => {
         const { error } = await db.from("projects").delete().eq("id", action.projectId);
         if (error) return json(400, { error: error.message });
         return json(200, { ok: true });
+      }
+
+      case "project.listMine": {
+        const { data, error } = await db
+          .from("projects")
+          .select("*")
+          .eq("user_id", uid)
+          .order("created_at", { ascending: false });
+        if (error) return json(400, { error: error.message });
+        return json(200, { projects: data || [] });
       }
 
       case "domain.create": {

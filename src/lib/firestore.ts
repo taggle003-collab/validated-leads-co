@@ -60,24 +60,26 @@ export const createProject = async (userId: string, data: Omit<Project, "id" | "
 };
 
 export const getUserProjects = async (userId: string) => {
-  const { data, error } = await supabase.from("projects").select("*").eq("user_id", userId).order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data || []).map(rowToProject);
+  void userId; // server derives owner from verified Firebase token
+  const res = await secureWrite<{ projects: any[] }>({ type: "project.listMine" });
+  return (res.projects || []).map(rowToProject);
 };
 
 export const getProject = async (projectId: string) => {
   // UUID check
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuidRegex.test(projectId)) return null;
-  const { data, error } = await supabase.from("projects").select("*").eq("id", projectId).maybeSingle();
+  const { data, error } = await supabase.rpc("get_public_project_by_id", { p_id: projectId });
   if (error) throw error;
-  return data ? rowToProject(data) : null;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row ? rowToProject({ ...row, user_id: "" }) : null;
 };
 
 export const getProjectBySlug = async (slug: string) => {
-  const { data, error } = await supabase.from("projects").select("*").eq("slug", slug).maybeSingle();
+  const { data, error } = await supabase.rpc("get_public_project_by_slug", { p_slug: slug });
   if (error) throw error;
-  return data ? rowToProject(data) : null;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row ? rowToProject({ ...row, user_id: "" }) : null;
 };
 
 export const updateProject = async (projectId: string, data: Partial<Project>) => {
