@@ -216,13 +216,11 @@ Deno.serve(async (req) => {
       }
 
       case "project.listMine": {
-        const query = db
+        const { data, error } = await db
           .from("projects")
           .select("*")
+          .eq("user_id", uid)
           .order("created_at", { ascending: false });
-        const { data, error } = isAdmin
-          ? await query
-          : await query.eq("user_id", uid);
         if (error) return json(400, { error: error.message });
         return json(200, { projects: data || [] });
       }
