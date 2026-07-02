@@ -873,6 +873,42 @@ export type Database = {
         Args: { p_hostname: string }
         Returns: string
       }
+      get_public_project_by_id: {
+        Args: { p_id: string }
+        Returns: {
+          category: string
+          created_at: string
+          description: string
+          early_access_date: string
+          features: string[]
+          id: string
+          launch_date: string
+          logo_url: string
+          name: string
+          slug: string
+          status: string
+          tagline: string
+          website_url: string
+        }[]
+      }
+      get_public_project_by_slug: {
+        Args: { p_slug: string }
+        Returns: {
+          category: string
+          created_at: string
+          description: string
+          early_access_date: string
+          features: string[]
+          id: string
+          launch_date: string
+          logo_url: string
+          name: string
+          slug: string
+          status: string
+          tagline: string
+          website_url: string
+        }[]
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
