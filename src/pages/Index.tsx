@@ -55,6 +55,7 @@ const Index = () => {
         <HowItWorksSection />
         <PricingSection />
         <FaqSection />
+        <LatestBlogSection />
         <Footer />
       </Suspense>
     </div>
