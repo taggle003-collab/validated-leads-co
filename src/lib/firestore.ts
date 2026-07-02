@@ -125,10 +125,14 @@ export const addWaitlistSignup = async (projectId: string, email: string, plan: 
     const { getOrCreateVisitorId } = await import("@/lib/visitor");
     visitor_id = getOrCreateVisitorId();
   } catch {}
+  // Direct client inserts are restricted by RLS to plan = 'free'. "paid"
+  // signups are created exclusively server-side (Dodo webhook /
+  // sync-dodo-payment) after a real payment is confirmed. We hard-force
+  // 'free' here so a tampered call can never even attempt a paid insert.
   const { data, error } = await supabase.from("waitlist_signups").insert({
     project_id: projectId,
     email,
-    plan,
+    plan: "free",
     visitor_id,
   }).select("id").single();
   if (error) throw error;

@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Environment files — never commit secrets.
+# (VITE_ vars are bundled into the client anyway, but keeping .env out of
+# git prevents accidentally committing real server secrets later.)
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
