@@ -11,9 +11,18 @@ const json = (s: number, b: unknown) =>
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
+    // Ops-only endpoint: require the internal function secret.
+    const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET");
+    if (!INTERNAL_SECRET || req.headers.get("x-internal-secret") !== INTERNAL_SECRET) {
+      return json(401, { error: "unauthorized" });
+    }
     const apiKey = Deno.env.get("DODO_PAYMENTS_API_KEY")!;
     const { paymentId, mode } = await req.json();
     if (!paymentId) return json(400, { error: "paymentId required" });
+    // Validate paymentId shape to prevent path injection into the Dodo API URL.
+    if (typeof paymentId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(paymentId)) {
+      return json(400, { error: "invalid paymentId" });
+    }
     const base = mode === "live" ? "https://live.dodopayments.com" : "https://test.dodopayments.com";
     // Try preferred, fall back
     const tryGet = async (b: string) => {

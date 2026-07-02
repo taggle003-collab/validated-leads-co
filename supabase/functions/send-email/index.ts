@@ -1,12 +1,50 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { jwtVerify, createRemoteJWKSet } from "https://esm.sh/jose@5.9.6";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-firebase-token",
 };
 
 const RESEND_GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+
+const FIREBASE_PROJECT_ID = "validator-757ba";
+const FIREBASE_JWKS = createRemoteJWKSet(
+  new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
+);
+
+async function verifyFirebaseToken(token: string): Promise<{ uid: string; email?: string } | null> {
+  try {
+    const { payload } = await jwtVerify(token, FIREBASE_JWKS, {
+      issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
+      audience: FIREBASE_PROJECT_ID,
+    });
+    if (typeof payload.sub !== "string") return null;
+    return { uid: payload.sub, email: typeof payload.email === "string" ? payload.email : undefined };
+  } catch {
+    return null;
+  }
+}
+
+async function isAdmin(db: any, uid: string, email?: string): Promise<boolean> {
+  const { data: byUid } = await db
+    .from("user_roles").select("role").eq("user_id", uid).eq("role", "admin").maybeSingle();
+  if (byUid) return true;
+  if (email) {
+    const { data: byEmail } = await db
+      .from("user_roles").select("id, role")
+      .eq("email", email.toLowerCase())
+      .eq("user_id", "pending")
+      .maybeSingle();
+    if (byEmail?.role === "admin") {
+      await db.from("user_roles").update({ user_id: uid }).eq("id", byEmail.id);
+      return true;
+    }
+  }
+  return false;
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -20,7 +58,56 @@ serve(async (req) => {
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
 
+    // ---- AUTH: require a valid Firebase ID token ----
+    const fbToken = req.headers.get("x-firebase-token");
+    if (!fbToken) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const verified = await verifyFirebaseToken(fbToken);
+    if (!verified) {
+      return new Response(JSON.stringify({ error: "Invalid token" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const authDb = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const callerIsAdmin = await isAdmin(authDb, verified.uid, verified.email);
+
     const { projectId, subject, body, target, to, html, fromName, fromEmail, replyTo, projectName, ownerName, ownerEmail, senderUserId } = await req.json();
+
+    // ---- AUTHORIZATION ----
+    // Direct arbitrary-recipient sends ("to") are admin-only — they are a
+    // spam/phishing vector otherwise. Project broadcasts require that the
+    // caller OWNS the project (or is an admin).
+    if (to && !projectId) {
+      if (!callerIsAdmin) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    } else if (projectId) {
+      const { data: ownerRow } = await authDb
+        .from("projects").select("user_id").eq("id", projectId).maybeSingle();
+      if (!ownerRow) {
+        return new Response(JSON.stringify({ error: "Project not found" }), {
+          status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (ownerRow.user_id !== verified.uid && !callerIsAdmin) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    } else {
+      return new Response(JSON.stringify({ error: "projectId or to is required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const clean = (s: string, n = 80) => String(s || "").replace(/[<>\"]/g, "").slice(0, n);
 
     // Support both direct `to/html` and project-based broadcast
@@ -190,7 +277,7 @@ serve(async (req) => {
       await db.from("waitlist_broadcasts").insert({
         project_id: projectId || null,
         project_name: resolvedProjectName || null,
-        sender_user_id: senderUserId || projectOwnerUserId || null,
+        sender_user_id: verified.uid,
         sender_name: resolvedOwnerName || null,
         sender_email: resolvedOwnerEmail || null,
         reply_to_email: effectiveReplyTo || null,

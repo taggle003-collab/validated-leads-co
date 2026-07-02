@@ -218,7 +218,10 @@ const EmailsPage = () => {
       const trimmedReplyTo = replyToEmail.trim();
       const trimmedFrom = fromEmail.trim();
       await recordConsent("accepted");
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) throw new Error("Sign in required");
       const { data, error } = await supabase.functions.invoke("send-email", {
+        headers: { "x-firebase-token": idToken },
         body: {
           projectId: selectedProject,
           subject: emailSubject,

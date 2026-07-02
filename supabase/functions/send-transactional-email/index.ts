@@ -56,6 +56,21 @@ Deno.serve(async (req) => {
     )
   }
 
+  // AUTH: only server-side callers presenting the service role key may send.
+  // verify_jwt=true lets any holder of the public anon key reach this function,
+  // so we must additionally require the service role key here. This blocks
+  // anyone from sending templated emails from our verified domain.
+  const bearer = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')
+  if (bearer !== supabaseServiceKey) {
+    return new Response(
+      JSON.stringify({ error: 'Unauthorized' }),
+      {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    )
+  }
+
   // Parse request body
   let templateName: string
   let recipientEmail: string

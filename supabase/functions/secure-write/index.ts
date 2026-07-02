@@ -873,13 +873,13 @@ Deno.serve(async (req) => {
         const projectName = (a.projectName || "UserOath community").trim().slice(0, 120) || "UserOath community";
         const idempotencyKey = `admin-welcome-${a.test ? "test" : "manual"}-${Date.now()}-${crypto.randomUUID()}`;
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-        const anonKey = getFunctionGatewayJwt();
+        const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
         const resp = await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${anonKey}`,
-            apikey: anonKey,
+            Authorization: `Bearer ${serviceKey}`,
+            apikey: serviceKey,
           },
           body: JSON.stringify({
             templateName: "welcome-to-community",

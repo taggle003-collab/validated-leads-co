@@ -39,6 +39,11 @@ const normalizeEmail = (value: unknown) => typeof value === "string" ? value.tri
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
+    // Ops-only endpoint: require the internal function secret.
+    const INTERNAL_SECRET = Deno.env.get("INTERNAL_FUNCTION_SECRET");
+    if (!INTERNAL_SECRET || req.headers.get("x-internal-secret") !== INTERNAL_SECRET) {
+      return json(401, { error: "unauthorized" });
+    }
     const apiKey = Deno.env.get("DODO_PAYMENTS_API_KEY");
     if (!apiKey) throw new Error("DODO_PAYMENTS_API_KEY is not configured");
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);

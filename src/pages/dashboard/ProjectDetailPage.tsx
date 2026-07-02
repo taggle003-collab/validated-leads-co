@@ -14,6 +14,7 @@ import { getProject, getProjectSignups, updateProject, deleteProject, getProject
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { getWaitlistUrl } from "@/lib/customDomain";
+import { auth } from "@/lib/firebase";
 
 const ProjectDetailPage = () => {
   const { id } = useParams();
@@ -55,7 +56,10 @@ const ProjectDetailPage = () => {
     if (!emailSubject || !emailBody) { toast.error("Subject and body required"); return; }
     setSending(true);
     try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) throw new Error("Sign in required");
       const { error } = await supabase.functions.invoke("send-email", {
+        headers: { "x-firebase-token": idToken },
         body: { projectId: id, subject: emailSubject, body: emailBody, target: emailTarget },
       });
       if (error) throw error;

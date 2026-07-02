@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { secureWrite } from "@/lib/secureWrite";
+import { auth } from "@/lib/firebase";
 
 export interface CustomDomain {
   id: string;
@@ -73,8 +74,11 @@ export const deleteCustomDomain = async (id: string) => {
 };
 
 export const verifyCustomDomain = async (id: string) => {
+  const idToken = await auth.currentUser?.getIdToken();
+  if (!idToken) throw new Error("You must be signed in.");
   const { data, error } = await supabase.functions.invoke("verify-custom-domain", {
     body: { domainId: id },
+    headers: { "x-firebase-token": idToken },
   });
   if (error) throw error;
   return data as { verified: boolean; error?: string };
